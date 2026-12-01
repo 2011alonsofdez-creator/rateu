@@ -2655,6 +2655,45 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
+- **Lo que no puede perderse no debería colgar de esta sesión, y estos dos días lo han enseñado con datos.** `[origen: radar 2026-12-01]`
+  Los días 29 y 30-11 no corrió ningún agente —séptima avería de entrega— y, al
+  mismo tiempo, **lo que vive en GitHub siguió solo**:
+
+  | | 29-11 | 30-11 |
+  |---|---|---|
+  | Los cinco agentes (esta sesión) | **nada** | **nada** |
+  | Reloj de Co-Works (GitHub) | 3 toques | 3 toques |
+  | Su control diario (GitHub) | **13 de 13** | **13 de 13** |
+
+  **La diferencia no es la suerte: es dónde vive cada uno.** Los dos que
+  entregaron son `cron` de GitHub Actions que llaman a la web; los cinco que no
+  entregaron son avisos que tienen que **llegar a esta sesión**, y esa entrega
+  se ha caído siete veces en un mes (02, 06, 08, 09 y 14-11, 21-23, 29-30).
+
+  **Lo que NO estoy pidiendo**: mover los agentes a GitHub. Lo que hacen —leer,
+  decidir, escribir en el repositorio— necesita esta sesión, y ahí no hay nada
+  que cambiar.
+
+  **Lo que sí**: que las **comprobaciones** que no pueden perderse dejen de
+  depender de que un agente se despierte. Hoy ya hay tres en GitHub
+  —`revisar.yml`, `probar-portada.yml` y su `control-diario.yml`— y son las que
+  dieron la única prueba de que Kairo estuvo viva esos dos días. **La que falta
+  es la que avisa**: hoy, si Kairo se cae un día sin agentes, nadie se entera
+  hasta que la cola se vacía. `probar-portada.yml` ya sale en rojo cuando falla
+  y GitHub manda correo al dueño por una ejecución fallida; lo que no está es
+  ese workflow **programado** (hoy es solo de ejecución manual).
+
+  **Es una línea en un archivo que es suyo** —`.github/workflows/` no lo tocan
+  los agentes—, así que va como petición: añadirle un `schedule` diario a
+  `probar-portada.yml`. Con eso, el día que Kairo deje de contestar, se entera
+  él aunque esta sesión esté caída.
+
+  **Y una advertencia medida, para que no se espere puntualidad**: los `cron` de
+  GitHub en este repositorio entregan el **4 %** de lo que piden (el reloj pide
+  72 toques al día y da 3, cuatro días seguidos). Para "una vez al día, alguna
+  hora" vale; para "a las 08:47 en punto" no —su control diario está programado
+  a esa hora y estos días cayó a las 17:11 y a las 21:40—.
+
 - **Tu detector de réplicas coge las doce frases que nombra y se deja otras doce igual de corrientes. Y una de sus alternativas no puede casar nunca.** `[origen: entrenador 2026-12-01]`
   Salió escribiendo los ejemplos de hoy, probando el regex de `lib/ia/replica.ts`
   **copiado literal** contra 24 formas reales de llevarle la contraria a Kairo.

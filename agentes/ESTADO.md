@@ -3,15 +3,28 @@
 > Panel vivo. Lo actualiza `kairo-radar` cada 3 días. El histórico completo
 > está en `informes/`.
 
-**Última revisión**: 2026-11-28 ([informe](informes/2026-11-28-estado.md)),
-la decimosexta
-**Semáforo general**: 🔴 **decimoquinto rojo, y el motivo de hoy es nuevo: está entrenando un modelo con una copia del prompt de hace tres días. `entrenamiento/prompt_kairo.txt` —el sistema con el que `generar_ejemplos.py` fabrica los ejemplos— tiene 229 líneas y 8 secciones contra las 324 y 12 de la rama, y le faltan los cuatro bloques de siempre, uno de ellos la defensa contra inyección. El generador estaba corriendo mientras se escribía este informe. Fusionar ha dejado de ser orden y limpieza: un merge arregla lo publicado, pero un modelo entrenado solo se arregla volviéndolo a entrenar. Lo demás sigue: cero documentos legales publicados, sin `robots.txt` ni `sitemap.xml` en producción (46 días), cero de las cinco páginas de intención, y 176 commits sin fusionar en 28 días. Y lo bueno, que es mucho: 21 commits suyos en tres días —su récord—, Kairo contestando cuatro días seguidos y la búsqueda aguantando con las tres claves de Gemini sin cuota**
+**Última revisión**: 2026-12-01 ([informe](informes/2026-12-01-estado.md)),
+la decimoséptima
+**Semáforo general**: 🔴 **decimosexto rojo, y el motivo de hoy es la quietud: tres días sin que nadie toque el producto. Él no empuja una línea desde el 28-11 a las 12:14, y de los cinco commits de agentes de estos tres días NINGUNO toca `kairo/` —la primera ventana sin un solo cambio de producto, contra 6, 1, 5 y 6 en las cuatro anteriores—, en parte porque los días 29 y 30 no corrió ningún agente (séptima avería de entrega). Nada nuevo roto: Kairo contesta, el reloj da sus tres toques y su control diario pasa 13 de 13 todos los días. Pero lo que bloquea el lanzamiento está intacto desde el 25-11: cero legales publicados, sin `robots.txt` ni `sitemap.xml` (48 días), sin defensa contra inyección y 182 commits sin fusionar. Lo bueno del día: lo que entrena a su modelo ya tiene dos verificadores, y encenderlos destapó dos puntos ciegos en nuestras propias redes**
+Lo de antes: 🔴 **decimoquinto rojo, y el motivo de hoy es nuevo: está entrenando un modelo con una copia del prompt de hace tres días. `entrenamiento/prompt_kairo.txt` —el sistema con el que `generar_ejemplos.py` fabrica los ejemplos— tiene 229 líneas y 8 secciones contra las 324 y 12 de la rama, y le faltan los cuatro bloques de siempre, uno de ellos la defensa contra inyección. El generador estaba corriendo mientras se escribía este informe. Fusionar ha dejado de ser orden y limpieza: un merge arregla lo publicado, pero un modelo entrenado solo se arregla volviéndolo a entrenar. Lo demás sigue: cero documentos legales publicados, sin `robots.txt` ni `sitemap.xml` en producción (46 días), cero de las cinco páginas de intención, y 176 commits sin fusionar en 28 días. Y lo bueno, que es mucho: 21 commits suyos en tres días —su récord—, Kairo contestando cuatro días seguidos y la búsqueda aguantando con las tres claves de Gemini sin cuota**
 Lo de antes: 🔴 **decimocuarto rojo, y por primera vez el motivo no son preguntas sin contestar sino UNA SOLA ACCIÓN sin hacer. El retroceso de ayer está deshecho —las puertas vuelven a 2 de 22 porque Kairo contesta otra vez— y lo más viejo del backlog quedó cerrado anoche. Lo que bloquea el lanzamiento es que producción no tiene ni un documento legal publicado, no tiene la defensa contra inyección, y su propia FAQ de anoche manda a una política de privacidad que en producción NO EXISTE. Las tres se arreglan con una fusión que desde hoy no tiene conflictos**
 Lo de antes: 🔴 decimotercer rojo, y por primera vez en catorce revisiones Kairo ha ido HACIA ATRÁS: una puerta de lanzamiento que estaba abierta se ha cerrado. Las puertas pasan de 2 a 1 de 22, porque la que medía que un desconocido recibe su primera respuesta —la única que mide lo que convierte— lleva cuatro días en rojo**
 Lo de antes: 🔴 duodécimo rojo, y el motivo ya no se puede decir más corto: no falta trabajo, falta él. Todo lo que los agentes pueden tocar se está arreglando; todo lo que necesita una decisión suya está congelado, y lo más viejo lleva diecinueve días**
 Lo de antes: 🔴 undécimo rojo, por tres documentos legales terminados y cero publicados (sigue igual, quince días la política de cookies)
 
-> **Lo que ha cambiado de verdad (28-11)**: tres días y **21 commits suyos**,
+> **Lo que ha cambiado de verdad (01-12)**: poco, y ese es el hallazgo. Tres
+> commits suyos el sábado por la mañana —tema oscuro por defecto y *"contesta a
+> todo menos daño"*, que quita al modo adolescente la negativa a ayudar con los
+> deberes— y silencio desde las 12:14. Dos días sin agentes. Y hoy, tres turnos:
+> el registro de los días perdidos, dos ejemplos para sus dos reglas nuevas y
+> **los dos verificadores de la copia con la que entrena el modelo**.
+>
+> **Y un número corregido**, porque este panel lo venía dando con el nombre
+> equivocado: los "días sin fusionar" eran **días desde que se pide** (31-10).
+> Hoy son **31** así contados, y la edad real de lo que espera es de **51 días**
+> (primer commit sin fusionar, 11-10).
+>
+> Lo de antes (28-11): tres días y **21 commits suyos**,
 > su récord. Buscador sin clave (DuckDuckGo, Fandom, YouTube), respuestas
 > instantáneas que no buscan, el dominio citado junto a cada dato, Tavily
 > funcionando en producción, y **un sistema de entrenamiento propio** que este
