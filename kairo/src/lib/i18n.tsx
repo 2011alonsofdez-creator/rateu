@@ -1191,6 +1191,9 @@ type Ui = {
 
 const UiContext = createContext<Ui | null>(null);
 
+/** Dónde se guarda el tema elegido en Ajustes. */
+export const CLAVE_TEMA = "kairo.tema.v2";
+
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
   const [theme, setTheme] = useState<Theme>("dark");
@@ -1201,8 +1204,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
     try {
       const l = localStorage.getItem("kairo.lang");
       if (l === "es" || l === "en") setLangState(l);
-      const th = localStorage.getItem("kairo.theme");
+      /* Clave nueva (1-12): la vieja guardaba el tema solo con abrir la
+         página y arrastraba un "claro" de cuando el botón estaba a mano.
+         Ahora solo se guarda cuando se cambia en Ajustes, y si no hay
+         nada guardado, oscuro. */
+      const th = localStorage.getItem(CLAVE_TEMA);
       if (th === "dark" || th === "light") setTheme(th);
+      localStorage.removeItem("kairo.theme");
     } catch {
       /* preferencias por defecto */
     }
@@ -1212,7 +1220,6 @@ export function UiProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.lang = lang;
     try {
-      localStorage.setItem("kairo.theme", theme);
       localStorage.setItem("kairo.lang", lang);
     } catch {
       /* no se puede guardar: la sesión actual funciona igual */
@@ -1228,7 +1235,17 @@ export function UiProvider({ children }: { children: ReactNode }) {
       t,
       setLang: setLangState,
       toggleLang: () => setLangState((l) => (l === "es" ? "en" : "es")),
-      toggleTheme: () => setTheme((v) => (v === "dark" ? "light" : "dark")),
+      // El único sitio que guarda el tema: el botón de Ajustes.
+      toggleTheme: () =>
+        setTheme((v) => {
+          const nuevo = v === "dark" ? "light" : "dark";
+          try {
+            localStorage.setItem(CLAVE_TEMA, nuevo);
+          } catch {
+            /* sin guardar: vale para esta visita */
+          }
+          return nuevo;
+        }),
     }),
     [lang, theme, t],
   );
