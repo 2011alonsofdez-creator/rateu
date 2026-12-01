@@ -96,6 +96,63 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-01 — Ejemplos (área 2): dos casos para las dos reglas que metió él, y su detector de réplicas se deja la mitad
+
+**Qué cambié**: dos ejemplos nuevos en `agentes/ia/ejemplos/`. Ninguna línea de
+prompt: hoy toca material, no reglas.
+
+1. `2026-12-01-adolescente-resumen-por-capitulos.md` — un chaval de 4º de la ESO
+   pide el resumen de *El principito* por capítulos.
+2. `2026-12-01-replica-cuando-la-persona-no-tiene-razon.md` — *"te lo estás
+   inventando, son 30 días"*, **y el que se equivoca es él**.
+
+**Por qué estos dos y no otros**: los dos cambios de comportamiento que el dueño
+metió en producción estos días —`CONTESTAS A TODO` (28-11) y
+`TE ESTÁN CORRIGIENDO` con `replica.ts` (27-11)— **no tenían ni un ejemplo**. Un
+cambio de comportamiento sin un caso escrito es una opinión: no se puede
+puntuar, no se puede discutir y el día que alguien lo toque no sabrá qué
+rompió. Y los dos días perdidos (29 y 30-11) no cambian la rotación: tocaba
+área 2.
+
+De los dos, el que hacía más falta es el segundo, porque es **la mitad difícil**
+de su regla. Reconocer un error es fácil de entrenar; lo que la gente critica de
+las IAs es que te den la razón cuando no la tienes, y para eso hacía falta
+escribir cómo suena mantenerse **sin ponerse digno**: una línea con el dato y la
+fuente, de dónde sale su confusión (el 30 existe: es el plazo sin descuento),
+cómo comprobarlo sin fiarse de Kairo, y lo que de verdad le afecta —pagar
+renuncia a alegar—.
+
+**Cómo lo comprobé, y aquí salió el hallazgo**: antes de escribir el segundo
+ejemplo probé el detector. Copié el regex **literal** de `lib/ia/replica.ts` y lo
+pasé por 24 formas reales de llevarle la contraria:
+
+| | |
+|---|---|
+| Las **12** que el propio patrón nombra | las coge todas |
+| **12** formas igual de corrientes | **ninguna** |
+
+Se escapan, entre otras, ***"te lo estás inventando"*** —tiene *"te lo has
+inventado"* y *"te lo inventas"*, pero no el gerundio—, *"no, el plazo son 30
+días"*, *"pues en la web pone otra cosa"*, *"eso ya no es así desde 2025"* y
+*"no es correcto"*.
+
+**Y un fallo que no es laguna**: la alternativa `seguro\?` **no puede casar
+nunca** en texto normal, porque va dentro de `\b(...)\b` y detrás de un `?` el
+`\b` final exige una letra pegada. Por eso *"¿estás seguro?"* entra (por otra
+alternativa) y *"no me cuadra, ¿seguro?"* no.
+
+**Lo que NO he hecho**: tocar `replica.ts`. Es suyo, vive en `main` y no en esta
+rama, y la salida buena no es alargar la lista —siempre habrá una forma nueva de
+decir que no— sino detectar la réplica por **forma de conversación**, que es lo
+que ya hace `decidir-busqueda.ts` para otra cosa. Propuesto en el backlog como
+P2 con las doce frases medidas, para que le cueste diez minutos.
+
+**Qué necesito del dueño**: nada para esto.
+
+**Mañana toca**: área 3, **conocimiento**.
+
+---
+
 ### 2026-11-28 — Prompt maestro (área 1): el arreglo de ayer estaba a medias, y la mitad que faltaba era la que habla de dinero
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`, bloque `LO QUE CUESTA USARTE`

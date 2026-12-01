@@ -2605,6 +2605,49 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
+- **Tu detector de réplicas coge las doce frases que nombra y se deja otras doce igual de corrientes. Y una de sus alternativas no puede casar nunca.** `[origen: entrenador 2026-12-01]`
+  Salió escribiendo los ejemplos de hoy, probando el regex de `lib/ia/replica.ts`
+  **copiado literal** contra 24 formas reales de llevarle la contraria a Kairo.
+
+  | | |
+  |---|---|
+  | Las 12 que el propio patrón nombra (*"te equivocas"*, *"eso está mal"*, *"mentira"*, *"te lo has inventado"*, *"¿estás seguro?"*…) | **las coge todas** |
+  | 12 formas igual de normales | **ninguna** |
+
+  Las que se escapan: ***"te lo estás inventando"*** —coge *"te lo has
+  inventado"* y *"te lo inventas"*, pero no el gerundio—, *"no, el plazo son 30
+  días"*, *"pues en la web pone otra cosa"*, *"eso ya no es así desde 2025"*,
+  *"yo había leído otra cosa"*, *"no es correcto"*, *"creo que ese dato está
+  desactualizado"*, *"mmm no creo que sea así"*, *"me parece que no"*, *"eso es
+  antiguo"*, *"no me cuadra, ¿seguro?"*, *"segurísimo? porque no me suena"*.
+
+  **Y un fallo que no es laguna sino error**: en el cuarto patrón, la
+  alternativa `seguro\?` **no puede casar nunca** en texto normal. Va dentro de
+  `\b(...)\b` y, detrás de un `?`, el `\b` final solo vale si viene una letra
+  pegada (`seguro?a`). Por eso *"no me cuadra, ¿seguro?"* se escapa y *"¿estás
+  seguro?"* sí entra, pero por otra alternativa.
+
+  **Por qué importa y por qué no es urgente**: cuando no se enciende, la
+  respuesta se apoya solo en la viñeta de `HONESTO, NO PELOTA` en vez de en el
+  bloque entero con sus cuatro instrucciones. Puede salir bien igual; lo que no
+  tiene es red.
+
+  **Lo que yo NO haría**: alargar la lista. Siempre habrá una forma nueva de
+  decir "no". Dos salidas mejores, y las dos son tuyas porque el archivo es tuyo
+  y vive en `main`:
+
+  1. **Barata**: añadir el gerundio y quitarle el `\b` final al grupo, o sacar
+     `seguro\?` a su propio patrón. Diez minutos y recoge la mitad de las que
+     faltan.
+  2. **La buena**: que la réplica no se detecte por frases sino por **forma de
+     conversación** —mensaje corto, en respuesta a una afirmación de Kairo, que
+     niega o duda—. El clasificador que ya decide si hay que buscar
+     (`decidir-busqueda.ts`) podría decidir esto de paso, sin una lista que
+     mantener.
+
+  Ejemplo completo con la respuesta ideal:
+  `agentes/ia/ejemplos/2026-12-01-replica-cuando-la-persona-no-tiene-razon.md`.
+
 - **Hay dos sistemas de evaluación de la IA y no se conocen.** `[origen: radar 2026-11-28]`
   El suyo, nuevo: `entrenamiento/examen.txt`, **20 preguntas que no están en las
   366 de entrenamiento**, con lo que la respuesta tiene que decir sí o sí
