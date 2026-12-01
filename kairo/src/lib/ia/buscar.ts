@@ -182,7 +182,16 @@ export async function buscarHechos(
     : principal?.busco && principal.fuentes.length
       ? await buscarYLeer(consulta, clave, 3000, principal.fuentes.filter((f) => f.tipo === "web").map((f) => f.url).slice(0, 2)).catch(() => [])
       : [];
-  const web = webs.filter((w) => w.leida || habla(`${w.titulo} ${w.texto}`, clave));
+  /* Fuera lo viejo: si la pregunta no habla de un año concreto, una
+     página con un año de hace dos o más en la dirección o el título
+     ("/2016/10/…", "elecciones 2019") es de otra cosa. Con "quién ganó
+     las elecciones" salían Trump en 2016 y México en 2021. */
+  const anioActual = new Date().getFullYear();
+  const pideAnio = /\b(19|20)\d{2}\b/.test(pregunta);
+  const vieja = (t: string) =>
+    !pideAnio &&
+    [...t.matchAll(/(?:^|[^\d])((?:19|20)\d{2})(?:[^\d]|$)/g)].some((m) => Number(m[1]) <= anioActual - 2);
+  const web = webs.filter((w) => !vieja(`${w.url} ${w.titulo}`) && (w.leida || habla(`${w.titulo} ${w.texto}`, clave)));
   /* Fuera lo que no habla de lo que se pregunta: un artículo de Beckham
      no responde nada sobre DjMario, y si llega al prompt el modelo saca
      conclusiones de él ("no aparece por FIFA"). */
@@ -273,7 +282,7 @@ export function suelto(texto: string): string {
 }
 
 /** ¿Es una pregunta que se apoya en lo anterior? */
-function esSeguimiento(pregunta: string): boolean {
+export function esSeguimiento(pregunta: string): boolean {
   const t = pregunta.trim().toLowerCase();
   if (t.split(/\s+/).length <= 4) return true;
   if (/^(y|pero|entonces|vale|ok|osea|o sea)\b/.test(t)) return true;

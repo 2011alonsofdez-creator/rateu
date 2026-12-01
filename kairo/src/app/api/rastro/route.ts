@@ -53,7 +53,22 @@ function dominio(origen: string | null): string | null {
   }
 }
 
+/* Tope por IP (1-12): sin él, cualquiera podía llenar la tabla de
+   eventos falsos en bucle y estropear las métricas. */
+const porIp = new Map<string, number[]>();
+function demasiados(ip: string): boolean {
+  const ahora = Date.now();
+  const previos = (porIp.get(ip) ?? []).filter((t) => ahora - t < 60_000);
+  if (previos.length >= 30) return true;
+  previos.push(ahora);
+  porIp.set(ip, previos);
+  if (porIp.size > 5000) porIp.clear();
+  return false;
+}
+
 export async function POST(request: Request) {
+  const ip = (request.headers.get("x-forwarded-for") ?? "?").split(",")[0].trim();
+  if (demasiados(ip)) return new Response(null, { status: 204 });
   try {
     const { evento, ruta } = (await request.json()) as { evento?: string; ruta?: string };
     if (!evento || !EVENTOS.has(evento)) return new Response(null, { status: 204 });

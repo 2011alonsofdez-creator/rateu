@@ -23,6 +23,7 @@ import {
 import { marcaDeArchivos, revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { esReplica } from "@/lib/ia/replica";
+import { esSeguimiento } from "@/lib/ia/buscar";
 import { veredicto } from "@/lib/ia/ahora";
 import { hayQueBuscar, modoValido } from "@/lib/buscar-modo";
 import { detectarRecuerdo, RECUERDOS_EN_PROMPT, mismoRecuerdo } from "@/lib/memoria";
@@ -571,6 +572,12 @@ export async function POST(req: Request) {
           modoBusqueda === "nunca" || conArchivos
             ? false
             : (replica && Boolean(anteriorPregunta) && veredicto(anteriorPregunta) !== "no") ||
+              /* "¿solo o con vox?", "¿y cuántos escaños?": seguir hablando
+                 de algo que había que buscar es seguir necesitando datos.
+                 Sin esto, la pregunta corta no buscaba y el modelo se
+                 inventaba la cifra (1-12, elecciones del 29N). */
+              (Boolean(anteriorPregunta) && esSeguimiento(ultima) && veredicto(ultima) !== "no" &&
+                veredicto(anteriorPregunta) === "si") ||
               (await decidirBusqueda(ultima, contexto));
 
         if (hayQueBuscar(modoBusqueda, pinta, conArchivos)) {

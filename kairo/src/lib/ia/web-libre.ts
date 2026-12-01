@@ -1,4 +1,5 @@
 import type { Fuente } from "@/lib/tipos";
+import { traerPublica } from "@/lib/red-segura";
 
 /* MÁS FUENTES: BUSCADORES DE VERDAD Y LEER LAS PÁGINAS.
  *
@@ -369,20 +370,15 @@ export function parrafosDe(html: string, clave: string[], max = 1400): string {
 
 async function leerPagina(url: string, clave: string[], plazo: number): Promise<string> {
   if (NO_LEER.test(dominioDe(url)) || /\.pdf($|\?)/i.test(url)) return "";
-  try {
-    const r = await fetch(url, {
-      signal: AbortSignal.timeout(plazo),
-      headers: { "user-agent": UA, accept: "text/html", "accept-language": "es-ES,es;q=0.9,en;q=0.6" },
-      redirect: "follow",
-      cache: "no-store",
-    });
-    if (!r.ok || !/text\/html/i.test(r.headers.get("content-type") ?? "")) return "";
-    // Como mucho 800 KB: lo que importa está arriba y algunas pesan megas.
-    const html = (await r.text()).slice(0, 800_000);
-    return parrafosDe(html, clave);
-  } catch {
-    return "";
-  }
+  /* Solo direcciones públicas, redirecciones comprobadas y como mucho
+     800 KB: ver red-segura.ts. */
+  const r = await traerPublica(url, {
+    headers: { "user-agent": UA, accept: "text/html", "accept-language": "es-ES,es;q=0.9,en;q=0.6" },
+    plazo,
+    maxBytes: 800_000,
+  });
+  if (!r.ok || !/text\/html/i.test(r.tipo)) return "";
+  return parrafosDe(r.texto, clave);
 }
 
 /* ---------- Todo junto ---------- */
