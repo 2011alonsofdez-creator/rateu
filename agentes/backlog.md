@@ -13,6 +13,46 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🔴 Dos días enteros perdidos, 29 y 30-11. Séptima avería de entrega, y la segunda de dos días.** `[origen: guardian 2026-12-01]`
+  **Cero commits de la rama** los dos días. Dispararon **ocho** turnos —guardián,
+  entrenador, constructor y **crecimiento** el 29; guardián, entrenador y
+  constructor el 30; guardián hoy— y **los ocho avisos llegaron juntos hoy a las
+  06:13**, con hasta **dos días** de espera.
+
+  **No falló ningún agente ni ninguna rutina**, y esta vez la causa se ve en los
+  avisos del sistema: **el proceso de esta sesión se reinició varias veces** y
+  la cola no se vació hasta el reinicio bueno. Es la séptima vez (02, 06, 08,
+  09 y 14-11, 21 a 23-11, y ahora 29 y 30).
+
+  **Lo que siguió funcionando sin nosotros**, y conviene tenerlo delante antes
+  de alarmarse:
+
+  | | 29-11 | 30-11 |
+  |---|---|---|
+  | Reloj de Co-Works | 3 toques | 3 toques |
+  | **Su control diario de la búsqueda** | **13 de 13** (17:11) | **13 de 13** (21:40) |
+  | Commits suyos en `main` | 0 | 0 |
+
+  O sea: **Kairo funcionó los dos días y no construyó nadie**, ni él ni los
+  agentes. Los partes están escritos diciendo que no los hubo
+  (`agentes/diario/2026-11-29.md` y `2026-11-30.md`), no inventados.
+
+  **El daño que se arrastra, y es el único concreto**: `kairo-crecimiento` no
+  mira el mercado desde el **26-11**. Son **cinco días** con una cadencia de
+  tres, y su turno del 29 no se recupera solo: el siguiente le toca el 02-12.
+  Si quieres el informe de mercado antes, se puede lanzar a mano; si no, se
+  recupera en su turno y lo dirá.
+
+  **Lo que este sistema no puede arreglar por su cuenta**: la entrega de los
+  avisos depende de la máquina que ejecuta esta sesión, no de los `cron`. La
+  petición de siempre —**un cron diario para los cinco agentes**, 21 días—
+  tampoco arregla esto: los cron dispararon bien; lo que falló fue la entrega.
+
+  **Y la observación que sí es nueva y vale para decidir**: hoy hay **dos
+  relojes independientes de esta sesión** que sí entregaron —el de Co-Works y su
+  control diario— y los dos viven en GitHub. Todo lo que de verdad no puede
+  perderse debería colgar de ahí, no de esta sesión.
+
 - **🔴 Está entrenando un modelo con una copia del prompt de hace tres días, y nada vigila esa copia.** `[origen: radar 2026-11-28]`
   Apareció buscando qué había hecho estos tres días, y no estaba en ningún sitio
   de este repositorio de agentes: **`entrenamiento/` es suyo y es nuevo**. Está
@@ -48,6 +88,16 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **Lo que pido, en una línea que se contesta con un sí**: ¿pongo
   `prompt_kairo.txt` al día con el prompt renderizado de `main`? Es una copia de
   texto, no toca el entrenamiento ni el modelo, y la dejo igual de legible.
+
+  **ACTUALIZADO EL 01-12, Y LA MITAD DE ESTO YA ESTÁ HECHA POR ÉL.** El 28-11 a
+  las 12:00 tocó `prompt.ts` y `entrenamiento/prompt_kairo.txt` **en el mismo
+  commit**, así que la copia ya no va tres días por detrás: va **a cero**, y
+  tiene la sección nueva `CONTESTAS A TODO` igual que el prompt. La pregunta de
+  si la pongo al día **queda contestada por los hechos y la retiro**.
+
+  **Lo que no cambia**: sigue siendo una copia a mano sin nada que la vigile, y
+  le siguen faltando los cuatro bloques que solo están en la rama. Que esta vez
+  se acordara no es un mecanismo.
 
   **Y lo que hago yo sin preguntar, porque es nuestro y cabe en un día** (va
   como tarea del constructor): **un verificador en `agentes/comprobar/` que
