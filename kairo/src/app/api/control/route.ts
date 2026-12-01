@@ -30,6 +30,7 @@ const CONTROLES: Control[] = [
   { pregunta: "precio del euríbor hoy", busca: true, debe: /eur(í|i)bor/i },
   { pregunta: "plazo para presentar la declaración de la renta", busca: true, debe: /renta/i },
   { pregunta: "resumen del principito por capitulos", busca: true, debe: /principito/i },
+  { pregunta: "qn gano las elecciones", busca: true, debe: /elecciones/i },
   { pregunta: "escríbeme un poema corto sobre el otoño", busca: false },
   { pregunta: "calcula el 15% de 240", busca: false },
   { pregunta: "5x5", busca: false },
