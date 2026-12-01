@@ -199,6 +199,26 @@ PANELES = [
 # (`/sin-suscripcion` también), y se vigila el `page.tsx` además del
 # `contenido.tsx`, porque la cifra que mintió estaba en los metadatos —lo que
 # sale en Google— y no en el cuerpo de la página.
+# Y EL TEXTO CON EL QUE SE ENTRENA EL MODELO, AÑADIDO EL 01-12.
+#
+# `entrenamiento/prompt_kairo.txt` es el sistema con el que
+# `generar_ejemplos.py` le pregunta a Gemini para fabricar los ejemplos de
+# entrenamiento del modelo propio (`alonsofg29/Kairo` en Hugging Face). O sea
+# que ese archivo no se lee: **se aprende**.
+#
+# Y no es una copia literal de `prompt.ts`: su apartado "SOBRE KAIRO" junta a
+# mano lo que en el código son dos bloques interpolados, con las cifras
+# **escritas a mano**: "40 créditos al día", "9,99 €", "Rápido (2 créditos)",
+# "Mega-Prompt (240)". Es exactamente la forma de envejecer que este script
+# existe para cazar —la escala se dobló entera el 05-11—, un piso más abajo:
+# allí una página decía una cifra vieja; aquí la cifra vieja **entrena**, y un
+# modelo entrenado no se arregla con un merge.
+#
+# Vive fuera de `kairo/`, así que va en su propia lista y con su propia vuelta.
+ENTRENA = [
+    "entrenamiento/prompt_kairo.txt",
+]
+
 COPIA = [
     "src/lib/i18n.tsx",
     "src/lib/mock.ts",
@@ -398,14 +418,29 @@ VIEJAS = {
 # El `(?![,.]\d|\s*€)` del final es lo que distingue un crédito de un precio:
 # sin él, "Kairo+ 9,99 €/mes" se leía como "Kairo+ 9" y cantaba un desajuste
 # contra los 2.000 créditos. Salió en la primera ejecución, en `CONTEXTO.md:76`.
-PEGADO = r"[\s:=]*`?(?:cuesta|son|trae|da)?[\s:=]*`?(\d[\d.]*)\b(?![,.]\d|\s*€)"
+# Y EL PARÉNTESIS, AÑADIDO EL 01-12 CON SU FALLO DELANTE. Probando la red
+# contra el texto que entrena al modelo, "Mega-Prompt (120: pregunta a varios
+# modelos..." NO saltaba con el MEGA puesto a 120: el paréntesis se metía entre
+# el nombre y la cifra y deshacía lo "pegado". En la app no pasa porque ahí la
+# cifra se interpola; en prosa escrita a mano, "Rápido (2 créditos)" es la
+# forma natural de escribirlo. Un paréntesis no separa dos cosas: las une.
+PEGADO = r"[\s:=]*\(?[\s:=]*`?(?:cuesta|son|trae|da)?[\s:=]*`?(\d[\d.]*)\b(?![,.]\d|\s*€)"
 
 def _n(txt: str) -> int:
     return int(txt.replace(".", ""))
 
 
-def cifras_pegadas(linea: str) -> list[str]:
-    """Nombres de cifra seguidos de un número que no es el del código."""
+def cifras_pegadas(linea: str, contexto: str | None = None) -> list[str]:
+    """Nombres de cifra seguidos de un número que no es el del código.
+
+    `contexto` es la frase entera donde vive la línea, y solo se usa para la
+    excepción de los topes de abajo. Hace falta porque en un texto escrito a
+    mano la frase se parte: el 01-12, "· Co-Works: encargos con hora..."
+    acababa una línea y "Free 1, Kairo+ 5, Supreme 25." empezaba la siguiente,
+    así que mirando solo la línea del número no hay forma de saber que habla
+    de Co-Works. Es el mismo error de las plantillas que ya se cazó el 10-11
+    en los paneles, visto desde el otro lado.
+    """
     malas = []
     esperado = [
         (r"`?(?:fast|rápido)`?", NIVELES["fast"], "el nivel rápido"),
@@ -416,9 +451,33 @@ def cifras_pegadas(linea: str) -> list[str]:
         (r"`?(?:plus|Kairo\+)`?", PLANES["plus"], "Kairo+, al mes"),
         (r"`?(?:supreme|Supreme)`?", PLANES["supreme"], "Supreme, al mes"),
     ]
+    # UNA EXCEPCIÓN CON NOMBRE Y APELLIDOS, AÑADIDA EL 01-12.
+    #
+    # Al mirar por primera vez el texto con el que se entrena el modelo, esta
+    # red cantó seis desajustes y **los seis eran falsos**: la frase
+    # "Co-Works: ... Free 1, Kairo+ 5, Supreme 25" tiene el nombre de un plan
+    # pegado a un número, pero ese número no son créditos, es el TOPE de
+    # Co-Works de ese plan, y es correcto. En la app esto nunca saltó porque
+    # ahí las cifras se interpolan; en prosa escrita a mano, sí.
+    #
+    # Así que un nombre de plan pegado a un número NO es un desajuste cuando
+    # la frase habla de Co-Works, del Team o de Mentes y el número es
+    # exactamente el tope de ese plan. Si el número no es el tope, salta igual:
+    # la red no se afloja, se le dice de qué está hecho el suelo.
+    def es_un_tope(plan: str, n: str) -> bool:
+        if plan not in ("free", "plus", "supreme"):
+            return False
+        donde = contexto if contexto is not None else linea
+        de_coworks = re.search(r"[Cc]o-?[Ww]ork|TEAM|Team|team", donde)
+        de_mentes = re.search(r"[Mm]ente", donde)
+        return (bool(de_coworks) and _n(n) == _n(COWORKS[plan])) or (
+            bool(de_mentes) and _n(n) == _n(MENTES[plan])
+        )
+
+    clave = {"el plan gratis, al día": "free", "Kairo+, al mes": "plus", "Supreme, al mes": "supreme"}
     for patron, valor, nombre in esperado:
         for m in re.finditer(patron + PEGADO, linea):
-            if _n(m.group(1)) != _n(valor):
+            if _n(m.group(1)) != _n(valor) and not es_un_tope(clave.get(nombre, ""), m.group(1)):
                 malas.append(f"«{m.group(0).strip()}» y {nombre} son {valor}")
     # El regalo se escribe al revés que las demás: "los 300 de bienvenida".
     for m in re.finditer(r"(\d[\d.]*)\s+(?:créditos\s+)?de\s+(?:regalo|bienvenida)", linea):
@@ -627,6 +686,31 @@ def main() -> int:
             for mala in creditos_que_no_existen(cruda):
                 fallos.append(f"kairo/{rel}:{n} dice {mala}")
     print(f"Copia del producto: {len(COPIA)} archivos, comentarios aparte.")
+
+    # El texto con el que se entrena el modelo. Texto plano: no se le quitan
+    # comentarios porque no los tiene, y todo lo que diga lo aprende el modelo.
+    vistos = 0
+    for rel in ENTRENA:
+        ruta = RAIZ / rel
+        if not ruta.exists():
+            continue
+        vistos += 1
+        lineas = ruta.read_text(encoding="utf-8").splitlines()
+        for n, cruda in enumerate(lineas, 1):
+            # La frase donde vive la línea, para la excepción de los topes:
+            # dos líneas arriba y una abajo, que es lo que abarca una viñeta
+            # de este archivo envuelta a 72 columnas.
+            frase = " ".join(lineas[max(0, n - 3):n + 1])
+            for viejo, porque in VIEJAS.items():
+                if viejo in cruda:
+                    fallos.append(f"{rel}:{n} dice «{viejo}» y {porque.format(**CONTEXTO)}")
+            for mala in sorted(set(cifras_pegadas(cruda, frase))):
+                fallos.append(f"{rel}:{n} dice {mala}")
+            for mala in topes_sin_plan(cruda):
+                fallos.append(f"{rel}:{n} dice {mala}")
+            for mala in creditos_que_no_existen(cruda):
+                fallos.append(f"{rel}:{n} dice {mala}")
+    print(f"Lo que entrena al modelo: {vistos} archivo(s) de {len(ENTRENA)}.")
 
     print(
         f"Paneles vivos: {len(PANELES)} archivos, "

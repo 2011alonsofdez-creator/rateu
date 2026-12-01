@@ -35,6 +35,46 @@ entero con la escala vieja —*"un mensaje rápido, 1 crédito; uno normal, 4…
 **cuatro días después** del repaso a mano del 06-11, que se hizo con cuidado y
 con 22 comprobaciones propias. A mano se nos escapó; al script, no.
 
+## `copia-del-prompt.py` (01-12)
+
+```bash
+python3 agentes/comprobar/copia-del-prompt.py
+```
+
+Comprueba que **el texto con el que se entrena el modelo diga lo mismo que el
+prompt de verdad**.
+
+**Por qué existe.** El dueño afina un modelo propio en Hugging Face:
+`entrenamiento/generar_ejemplos.py` arma el sistema con `prompt_kairo.txt`, le
+pregunta a Gemini y guarda las respuestas como ejemplos. Ese archivo no se
+lee: **se aprende**. El 28-11 el radar midió que iba tres días por detrás y le
+faltaban cuatro bloques; el dueño lo puso al día ese mismo día, en el mismo
+commit que el prompt. Que se acordara una vez no es un mecanismo.
+
+Y la diferencia con una página vieja es el plazo: una página se arregla con un
+*deploy*; **un modelo entrenado solo se arregla volviéndolo a entrenar.**
+
+**Qué compara.** Dos parejas, cada una consigo misma:
+
+| | Qué | Cuenta |
+|---|---|---|
+| **Producción** | la copia de `origin/main` contra el prompt de `origin/main` | **sí**: es la que genera los ejemplos |
+| **La rama** | la copia contra el prompt de este árbol de trabajo | todavía no: hoy difieren a propósito. Se enciende con `RAMA_CUENTA = True` el día de la fusión |
+
+**Qué es un fallo**: una sección que está en la copia y **dice otra cosa** en el
+prompt, o que está en la copia y **ya no existe** en el prompt. Lo que el prompt
+tiene y la copia no, se lista pero no suspende: la copia deja fuera a propósito
+los bloques que entran según la pregunta (la fecha, el buscador, los papeles).
+
+**Lo que NO mira, y hay que saberlo**: el apartado *"SOBRE KAIRO (datos
+reales…)"* de la copia junta a mano lo que en el código son dos bloques
+interpolados, **con las cifras escritas a mano**. Eso lo vigila `cifras.py`
+desde hoy (ver abajo), que es quien sabe de cifras.
+
+**Comprobado contra sí mismo** antes de darlo por bueno: cambiando una palabra
+de una sección de la copia, la señala; con los comodines de `${…}`, "cuesta 2
+créditos" casa con "cuesta `${CREDITOS.fast}` créditos" y "cuesta 2 euros" no.
+
 ## Qué mira, y las dos redes (11-11)
 
 **Los archivos**, dos grupos con reglas distintas:
@@ -44,6 +84,7 @@ con 22 comprobaciones propias. A mano se nos escapó; al script, no.
 | **Material** | `ia/conocimiento/`, el banco de pruebas y todos los `ia/ejemplos/` | entero, menos las notas de mantenimiento del final |
 | **Paneles vivos** | `CONTEXTO.md`, `ESTADO.md` y `lanzamiento/checklist.md` | de cada línea, **solo lo que afirma hoy** |
 | **Copia del producto** (12-11) | `lib/i18n.tsx`, `lib/mock.ts`, `precios/contenido.tsx`, `ElegirPlan.tsx` | **sin los comentarios**, que citan la historia a propósito |
+| **Lo que entrena al modelo** (01-12) | `entrenamiento/prompt_kairo.txt` | entero: es texto plano y **todo lo que diga lo aprende el modelo** |
 
 Los paneles se añadieron el **11-11** por un motivo medido: el 10-11 el radar,
 buscando a mano para su informe, encontró **cuatro cifras en presente y falsas**
@@ -101,6 +142,21 @@ Borrarlos del todo corre las líneas de abajo, y la primera versión de esta red
 acusaba a `mock.ts:130` —un trozo de SQL de ejemplo— de hablar de Co-Works. Un
 verificador que da bien el fallo y mal la línea manda a leer el archivo entero,
 que es justo lo que viene a ahorrar.
+
+**La cuarta red no es una red: es un permiso (01-12).** Al mirar por primera vez
+el texto de entrenamiento, `cifras_pegadas` cantó **seis desajustes y los seis
+eran falsos**: *"Co-Works: … Free 1, Kairo+ 5, Supreme 25"* tiene el nombre de
+un plan pegado a un número, pero ese número es el **tope**, no los créditos. En
+la app nunca saltó porque ahí las cifras se interpolan; en prosa escrita a mano,
+sí. Así que un plan pegado a un número no es desajuste **cuando la frase habla
+de Co-Works, Team o Mentes y el número es exactamente el tope de ese plan**. Si
+no lo es, salta igual: probado poniendo *"Free 7"*, *"Kairo+ 60"*, *"Rápido (4
+créditos)"*, *"Forja (80"*, *"Mega-Prompt (120"* y *"15 créditos al día"*, y los
+seis los caza.
+
+**Y un punto ciego que se vio en esa misma prueba**: el paréntesis separaba el
+nombre del número, así que *"Mega-Prompt (120"* se escapaba. Un paréntesis no
+separa dos cosas, las une: ahora `PEGADO` lo cruza.
 
 ### Quién lo pasa y cuándo
 

@@ -53,7 +53,57 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   control diario— y los dos viven en GitHub. Todo lo que de verdad no puede
   perderse debería colgar de ahí, no de esta sesión.
 
-- **🔴 Está entrenando un modelo con una copia del prompt de hace tres días, y nada vigila esa copia.** `[origen: radar 2026-11-28]`
+- **~~Está entrenando un modelo con una copia del prompt y nada vigila esa copia~~ — HECHO el 01-12: ya la vigilan dos verificadores, y al encenderlos salieron dos puntos ciegos más.** `[origen: radar 2026-11-28 · hecho 2026-12-01]`
+
+  **La mitad del dueño ya estaba hecha** (lo anotó el guardián el 01-12): el
+  28-11 tocó `prompt.ts` y `prompt_kairo.txt` en el **mismo commit**, así que
+  la copia está a cero de desfase. Lo que faltaba era el mecanismo, y es lo de
+  hoy.
+
+  **Entregado, y son dos cosas porque el archivo tiene dos mitades:**
+
+  1. **`agentes/comprobar/copia-del-prompt.py`**, nuevo. Compara **sección por
+     sección** la copia con el prompt, en dos parejas: producción
+     (`origin/main` contra `origin/main`, **la que decide**) y la rama (hoy
+     informativa, se enciende con `RAMA_CUENTA = True` el día de la fusión).
+     Falla si una sección de la copia dice otra cosa, o si ya no existe en el
+     prompt. Lo que el prompt tiene y la copia no, lo lista sin suspender: la
+     copia deja fuera a propósito los bloques que entran según la pregunta.
+  2. **`cifras.py` mira desde hoy `entrenamiento/prompt_kairo.txt`.** Porque la
+     copia **no es un calco**: su apartado *"SOBRE KAIRO"* junta a mano lo que
+     en el código son dos bloques interpolados, con las cifras **escritas a
+     mano** —"40 créditos al día", "9,99 €", "Rápido (2 créditos)"—. Ahí no hay
+     secciones que comparar: hay cifras que envejecen, y de eso ya sabía
+     `cifras.py`.
+
+  **Y encenderlo encontró dos cosas, las dos en nuestras propias redes:**
+
+  - **Seis desajustes falsos a la primera.** *"Co-Works: … Free 1, Kairo+ 5,
+    Supreme 25"* tiene un plan pegado a un número que **no son créditos, es el
+    tope**. En la app nunca saltó porque allí se interpola; en prosa escrita a
+    mano, sí. Arreglado con una excepción con nombre: vale si la frase habla de
+    Co-Works, Team o Mentes **y** el número es exactamente ese tope. Y como la
+    prosa va envuelta, la excepción mira la **frase entera**, no la línea: el
+    *"Co-Works:"* estaba una línea más arriba que el *"Free 1"*.
+  - **Un punto ciego de verdad**: el paréntesis separaba el nombre del número,
+    así que *"Mega-Prompt (120"* **no saltaba** con el MEGA puesto a la mitad.
+    Un paréntesis no separa dos cosas, las une. Arreglado en `PEGADO`, que es
+    la red que usa todo el script, así que esto también protege a las catorce
+    páginas de la app.
+
+  **Comprobado rompiéndolo a propósito**, que es lo único que valida un
+  verificador: *"Free 7"*, *"Kairo+ 60"*, *"Rápido (4 créditos)"*, *"Forja
+  (80"*, *"Mega-Prompt (120"* y *"15 créditos al día"* los caza los seis, y con
+  el archivo bueno los dos scripts salen en verde. El de secciones, probado
+  igual: cambiando una palabra de la copia, la señala.
+
+  **Lo que queda abierto y no es de aquí**: a la copia le siguen faltando los
+  cuatro bloques que solo existen en la rama. Eso no lo arregla un verificador,
+  lo arregla la fusión, y tiene su propio P1.
+
+  **Lo que decía esta entrada el 28-11:**
+
+  **🔴 Está entrenando un modelo con una copia del prompt de hace tres días, y nada vigila esa copia.** `[origen: radar 2026-11-28]`
   Apareció buscando qué había hecho estos tres días, y no estaba en ningún sitio
   de este repositorio de agentes: **`entrenamiento/` es suyo y es nuevo**. Está
   afinando un modelo propio en Hugging Face (`alonsofg29/Kairo`).
