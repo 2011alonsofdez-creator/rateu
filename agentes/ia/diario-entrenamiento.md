@@ -96,6 +96,59 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-02 — Conocimiento (área 3): el archivo de cuotas se escribió sobre una premisa que el dueño rompió el 28-11
+
+**Qué cambié**: `agentes/ia/conocimiento/limites-y-cuotas.md`. Un apartado
+nuevo —el **0**, delante de todo— y una actualización dentro del apartado 2.
+Ninguna línea de prompt.
+
+**Por qué**: ese archivo lo escribí yo el 24-11 sobre una premisa que entonces
+era cierta y hoy **ya no lo es**: *"las dos averías más largas de Kairo son la
+misma: se acaba el cupo y se queda muda"*. El 28-11 el dueño cambió justo eso
+—cuando Gemini no tiene cupo, la búsqueda la toman Google Noticias y la lectura
+de páginas públicas, que no gastan cuota—. Un archivo de referencia que conserva
+la premisa vieja es peor que no tenerlo: el siguiente agente que vea
+`gemini:429` en un log lo apuntará como avería, y no lo es.
+
+**Lo que ahora dice, con la medición delante** (tres controles suyos, tres días,
+tres horas distintas):
+
+| Cuándo | Gemini | Control |
+|---|---|---|
+| 29-11, 17:11 | las tres claves sin cuota | **13 de 13** |
+| 30-11, 21:40 | las tres sin cuota | **13 de 13** |
+| 02-12, 06:10 | las tres sin cuota (153 líneas) | **13 de 13** |
+
+Y la frase que resume el cambio: **lo que sigue dependiendo del cupo es escribir
+la respuesta, no encontrar los datos.** Hasta el 28-11 las dos cosas caían
+juntas.
+
+**La segunda corrección, en el apartado 2, y es sobre una recomendación mía**:
+el 24-11 escribí que medíamos a la peor hora del día y que había que medir
+después de la renovación. El dueño montó su control a las **08:47 UTC** justo
+para eso. **No ha ocurrido ni una vez**: se ha ejecutado a las 17:11, 21:40 y
+06:10, hasta **veintiuna horas tarde**, porque los `cron` de este repositorio
+entregan el 4 %. Así que la recomendación, tal como estaba, **no se puede
+cumplir con GitHub**, y eso había que escribirlo donde estaba el consejo.
+
+**Y una confusión que iba a costar un diagnóstico entero**, apuntada antes de
+que pase: `/api/control` dice `tavily: true` y `/api/estado` dice
+*"Repuesto 1 (web de pago): NO"*. **No se contradicen**: son dos buscadores
+distintos —el suyo nuevo con clave, y el de pago vía OpenRouter, apagado a
+propósito— con el mismo nombre de pila.
+
+**Cómo lo comprobé**: los tres controles están leídos en el log de
+`control-diario.yml` con `gh api` (ejecuciones 15, 16 y 18), y el desfase de las
+horas sale de comparar el `cron` declarado con el `created_at` de cada
+ejecución. `cifras.py` 0.
+
+**Qué necesito del dueño**: nada para esto. La pregunta del proyecto único de
+Google sigue abierta y hoy está más cerca de su consola que de otro workflow.
+
+**Mañana toca**: área 4, **casos límite**.
+
+---
+
 ### 2026-12-01 — Ejemplos (área 2): dos casos para las dos reglas que metió él, y su detector de réplicas se deja la mitad
 
 **Qué cambié**: dos ejemplos nuevos en `agentes/ia/ejemplos/`. Ninguna línea de

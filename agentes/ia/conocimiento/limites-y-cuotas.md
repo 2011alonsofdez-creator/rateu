@@ -1,6 +1,7 @@
 # Límites y cuotas de los motores de Kairo
 
-**Última revisión: 2026-11-24.** Lo escribió `kairo-entrenador` (área 3) el
+**Última revisión: 2026-12-02** (apartado 0, nuevo, que cambia la conclusión
+práctica de todo lo demás). **Escrito el 2026-11-24.** Lo escribió `kairo-entrenador` (área 3) el
 2026-11-24, después de que el guardián encontrara a Kairo muda cuatro días
 seguidos y de descubrir que **la pregunta que llevábamos 39 días dándonos por
 contestada no lo estaba**.
@@ -16,6 +17,49 @@ Es la referencia de los agentes y el sitio donde se comprueba un dato antes de
 escribirlo en `kairo/src/lib/ia/prompt.ts`.
 
 ---
+
+## 0. LO QUE HA CAMBIADO EL 28-11, Y HAY QUE LEERLO ANTES QUE NADA
+
+**"Se ha quedado sin cuota de Gemini" ya NO quiere decir "Kairo no contesta".**
+
+Este archivo se escribió el 24-11 sobre una premisa que entonces era cierta: las
+dos averías más largas de Kairo eran la misma —se acaba el cupo y se queda
+muda—. **El 28-11 el dueño cambió eso** (`Search: real web pages (official
+first) lead when Gemini had no quota`): cuando Gemini no tiene cupo, la búsqueda
+ya no se cae, la toman **Google Noticias por RSS y la lectura de páginas
+públicas**, que no gastan cuota de nadie.
+
+**Medido tres veces, en tres días y a tres horas distintas**, en el log de su
+`control-diario.yml`:
+
+| Cuándo | Gemini | Resultado del control |
+|---|---|---|
+| 29-11, 17:11 | las tres claves sin cuota | **13 de 13** |
+| 30-11, 21:40 | las tres claves sin cuota | **13 de 13** |
+| 02-12, 06:10 | las tres claves sin cuota (153 líneas de *"sin cuota"*) | **13 de 13** |
+
+Las ocho preguntas que deben buscar encontraron lo suyo —con fuentes de
+`sede.agenciatributaria.gob.es`, `lamoncloa.gob.es`, Wikipedia, prensa— y las
+cinco que no deben buscar no buscaron.
+
+**Qué significa esto para un agente que esté diagnosticando:**
+
+- Ver `gemini:429` en un log **ya no es un hallazgo por sí solo**. Lo que hay
+  que mirar es si la respuesta llegó, no por dónde llegó.
+- Lo que sigue dependiendo del cupo es **escribir la respuesta** (el modelo que
+  redacta), no **encontrar los datos**. Son dos cosas distintas y hasta el 28-11
+  caían juntas.
+- Y la prueba de la portada sigue siendo la que decide: el 02-12 contestó
+  `{"texto":"FUNCIONA"}` con las tres claves agotadas.
+
+**Y una pieza nueva en el tablero: Tavily.** Desde el 28-11 hay un buscador con
+clave propio, y su estado se ve en `/api/control` (`buscadores`): el 02-12 daba
+`tavily: true, estado 200, 2 resultados`, y `brave: false`.
+
+**Ojo a no confundirlo con el "Repuesto 1" de `/api/estado`**, que sigue
+diciendo **NO**: ese es el buscador de pago **vía OpenRouter**, apagado a
+propósito con `KAIRO_SIN_BUSCADOR_PAGADO`. Son dos cosas distintas con el mismo
+nombre de pila, y leerlas como una sola cuesta un diagnóstico entero.
 
 ## 1. Las cuotas de Gemini son POR PROYECTO, no por clave
 
@@ -69,6 +113,27 @@ renueve el día**. Mide a Kairo en el minuto en que la cuota lleva ~22 horas
 gastándose: el peor de las 24. Durante días hemos dado por "Kairo está muda" lo
 que estaba medido solo al final de la jornada de cuota. La prueba de la portada
 no mentía; mentía la hora a la que la mirábamos.
+
+**ACTUALIZADO EL 02-12: la hora buena para medir es la que NUNCA llega.** El
+dueño montó su `control-diario.yml` a las **08:47 UTC** a propósito —*"con la
+cuota de Gemini recién renovada"*, lo dice el comentario del workflow—, y es
+exactamente la medición que contestaría si las tres claves comparten proyecto.
+No ha ocurrido ni una vez: ese control se ha ejecutado a las **17:11** (29-11),
+**21:40** (30-11) y **06:10** (02-12), o sea **veintiuna horas tarde** respecto
+a su hora. No es cosa suya: los `cron` de GitHub en este repositorio entregan el
+**4 %** de lo que piden.
+
+Conclusión para quien vuelva a intentarlo: **no se puede medir "justo después de
+la renovación" con un `cron` de GitHub.** O lo mira él en la consola de Google
+Cloud, o se mide a mano lanzando el workflow a esa hora.
+
+**Y el recuento de lo medido hasta hoy**: las tres claves estaban sin cuota en
+las **cuatro** veces que se ha mirado —00:05 del 28-11, 17:11 del 29, 21:40 del
+30 y 06:10 del 02-12—, o sea a cuatro horas muy distintas del día. Eso **no
+prueba** el proyecto único, porque la cuarentena (`cuarentena.ts`) cachea "esta
+clave estaba agotada hace un rato" y las líneas salen a 0 ms sin llamar; pero
+cuatro de cuatro, a cuatro horas, es lo más cerca que se puede estar sin abrir
+la consola.
 
 Hay informes de usuarios de que el contador a veces no se reinicia a su hora.
 `(sin confirmar)`, y son foros, no Google. Conviene saber que existe antes de
