@@ -13,6 +13,39 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🟡 El verificador de ayer cazó su primera deriva a las veinticuatro horas: anoche cambiaste el prompt y la copia con la que entrenas se quedó atrás.** `[origen: guardian 2026-12-02]`
+  Lo encontró `agentes/comprobar/copia-del-prompt.py`, que el constructor
+  escribió ayer. **Primer día de servicio, primer hallazgo**, y del tamaño
+  exacto para el que se hizo: cuatro líneas.
+
+  **Qué pasó.** Anoche a las **21:12** añadiste a `NO TE INVENTAS NADA. NUNCA.`
+  esta regla, en `prompt.ts`:
+
+  > *"En una pregunta que sigue a otra («¿y solo o con Vox?», «¿y cuántos
+  > fueron?»), una cifra o un dato NUEVO solo si sale en lo buscado ahora
+  > mismo. Lo que no esté, no lo deduzcas: dilo («eso no lo tengo
+  > comprobado»)."*
+
+  **`entrenamiento/prompt_kairo.txt` no la tiene**: sigue en su versión del
+  **28-11 a las 12:00**. Es la única sección que difiere; el resto cuadra.
+
+  **Por qué importa justo esta y no otra**: es una regla **de conducta**, de las
+  que se aprenden de los ejemplos, y va precisamente de no inventarse cifras.
+  Un modelo entrenado sin ella sale con el defecto que la regla viene a quitar.
+
+  **Y el tiempo juega a favor, por poco**: la última tanda de ejemplos
+  (`Generar ejemplos` nº 15) corrió ayer a las **17:47**, o sea **antes** de tu
+  commit. Esa tanda no está afectada. La siguiente, sí, si se lanza sin copiar
+  esas cuatro líneas.
+
+  **Se arregla en un minuto y no lo hago yo**: el archivo es tuyo y vive en
+  `main`. Pegar esas cuatro líneas al final del bloque
+  `NO TE INVENTAS NADA. NUNCA.` de `prompt_kairo.txt` y listo. Para comprobarlo:
+
+  ```bash
+  python3 agentes/comprobar/copia-del-prompt.py   # tiene que salir en verde
+  ```
+
 - **🔴 Dos días enteros perdidos, 29 y 30-11. Séptima avería de entrega, y la segunda de dos días.** `[origen: guardian 2026-12-01]`
   **Cero commits de la rama** los dos días. Dispararon **ocho** turnos —guardián,
   entrenador, constructor y **crecimiento** el 29; guardián, entrenador y
@@ -217,6 +250,17 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   un rato"—, no de una llamada nueva. Simultaneidad cacheada no es
   simultaneidad. Es coherente con el límite por proyecto que recoge
   `agentes/ia/conocimiento/limites-y-cuotas.md`, y nada más por ahora.
+
+  **CUARTA MEDICIÓN, 02-12, y ya se puede decir algo más firme.** Las tres
+  claves estaban sin cuota también en los controles del **29-11 a las 17:11**,
+  del **30-11 a las 21:40** y del **02-12 a las 06:10** (153 líneas de "sin
+  cuota" en el último). O sea: **a las cuatro horas distintas en las que hemos
+  mirado, las tres agotadas**. Sigue sin ser prueba del proyecto único —la
+  cuarentena cachea el estado—, pero la hora que lo zanjaría, justo después de
+  las 08:00 UTC, **es precisamente la que el reloj de GitHub nunca entrega**:
+  el control programado a las 08:47 del 01-12 se ejecutó **hoy a las 06:10**,
+  veintiuna horas tarde. Si quieres la respuesta, hoy está más cerca en tu
+  consola de Google Cloud que en otro workflow.
 
   **La prueba buena llega sola y no cuesta nada**: su `control-diario.yml` corre
   **a las 08:47 UTC**, 47 minutos después de que la cuota se renueve (08:00), y
@@ -448,6 +492,14 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **Lo que no voy a hacer en ningún caso**: fusionar a `main`. Eso es suyo.
 
 - **🟡 El reloj, RECALIFICADO el 26-11 por su decisión de alcance: apuntaba a la mitad que acaba de esconder.** `[origen: guardian 2026-11-25 · recalificado 2026-11-26]`
+
+  **02-12: PEOR. Ya no son tres al día, y el hueco más grande medido es de
+  17,9 h.** La serie de toques por día: 3 (27-11), 3, 3, 3, **1** (01-12) y **0**
+  en lo que va de hoy. El último toque fue ayer a las 12:17. Lo que esto se
+  salta, dicho con precisión: la gracia de 8 h de la migración `0026` —o sea,
+  un Co-Work de los que están escondidos—; **los avisos de plazo de Paperwork
+  siguen cubiertos**, porque van por hitos de un solo envío y el cron de Vercel
+  pone un toque por día local.
 
   **MEDIDO ENTERO EL 28-11 A LAS 09:16, Y EL NÚMERO ES OTRO DEL QUE VENÍAMOS
   DANDO. El reloj pide 72 toques al día y recibe 3.**
@@ -2687,6 +2739,23 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   los agentes—, así que va como petición: añadirle un `schedule` diario a
   `probar-portada.yml`. Con eso, el día que Kairo deje de contestar, se entera
   él aunque esta sesión esté caída.
+
+  **AMPLIADO EL 02-12, y es el mismo archivo y la misma visita.** Anoche puso
+  **seis cabeceras de seguridad** en `next.config.ts` —`X-Frame-Options`,
+  `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy` y `Strict-Transport-Security`—. Están
+  bien puestas, leído el código, pero **una cabecera solo existe si llega al
+  navegador**, y eso depende de que Vercel la sirva: desde aquí no se puede
+  comprobar y ningún workflow las mira. Son **tres líneas** en el mismo
+  `probar-portada.yml`:
+
+  ```
+  curl -sS -D - -o /dev/null "$URL/" | grep -qi "x-frame-options: deny" \
+    && echo "ok · las cabeceras de seguridad llegan" \
+    || { echo "MAL · no llega X-Frame-Options"; exit 1; }
+  ```
+
+  Con el `schedule` de arriba, eso se comprueba solo todos los días.
 
   **Y una advertencia medida, para que no se espere puntualidad**: los `cron` de
   GitHub en este repositorio entregan el **4 %** de lo que piden (el reloj pide
