@@ -13,6 +13,36 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🟡 El motor de Kairo dobla de precio el 1 de enero, y tu ventana de lanzamiento empieza justo ahí. La cuenta ya está hecha.** `[origen: crecimiento 2026-12-02]`
+  Confirmado hoy en la tabla oficial de la API: **0,75 $ hasta el 31-12 y
+  1,50 $ desde el 1-1-2027** por millón de tokens de entrada; la salida, de
+  3,75 $ a 7,50 $. El informe del 05-11 lo vio venir `(sin verificar)`; hoy ya
+  no lo es.
+
+  **Hoy no te cuesta un euro** —Kairo va en la capa gratuita—. Importa por lo
+  contrario: es la cuenta del día que te pases, y a eso empuja la realidad (las
+  tres claves aparecen sin cuota en las cuatro veces que se ha mirado).
+
+  **La cuenta, con lo medido y lo estimado separado.** Medido: el prompt de
+  producción ocupa **13.373 caracteres**, y **19.316** con 4.000 de resultados
+  de búsqueda. Estimado a ~3,7 caracteres por token y 500 tokens de respuesta:
+
+  | | Hoy | Desde el 1 de enero |
+  |---|---|---|
+  | Un mensaje normal con búsqueda | ~0,0058 $ | **~0,0116 $** |
+  | **Un mes de un usuario gratis que agote sus 40 créditos cada día** | **~0,87 $** | **~1,74 $** |
+
+  **Y el umbral es tuyo**: la especificación dice *"si pasa de 1 €/mes en
+  usuarios free, hay fuga"*. Hoy, 0,87 $. En enero, **1,74 $**, casi el doble.
+
+  **Lo que NO dice esta entrada**: que haya que subir precios. Dice que el plan
+  gratuito está dimensionado para la capa gratuita, y que las salidas son tres y
+  son tuyas: **pasarse antes del 1 de enero no sirve** (no hay precio
+  congelado), bajar los créditos diarios del plan gratis, o aceptar el coste
+  como captación con un tope de gasto.
+
+  Todo el detalle y el método: `agentes/mercado/2026-12-02-mercado.md`.
+
 - **🟡 El verificador de ayer cazó su primera deriva a las veinticuatro horas: anoche cambiaste el prompt y la copia con la que entrenas se quedó atrás.** `[origen: guardian 2026-12-02]`
   Lo encontró `agentes/comprobar/copia-del-prompt.py`, que el constructor
   escribió ayer. **Primer día de servicio, primer hallazgo**, y del tamaño
@@ -2706,6 +2736,28 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   miente** y el P1 se queda abierto solo por el reloj.
 
 ## P2
+
+- **La primera de las tres métricas de lanzamiento ya no es "sin datos".** `[origen: crecimiento 2026-12-02]`
+  El checklist lleva desde que existe con *"Coste de API por usuario activo"* en
+  **sin datos**, y era verdad: no había de dónde sacarlo. Hoy sí lo hay —la
+  cuenta del informe de mercado, con los caracteres medidos y los tokens
+  estimados—.
+
+  **Qué hacer** *(media hora, nuestro)*: poner en esa fila la cifra **con su
+  método y su fecha**, y marcada como **estimación**, no como medición:
+  *"~0,87 $/mes por usuario gratuito a tope en la capa de pago de hoy; ~1,74 $
+  desde el 1-1-2027. Estimado el 02-12 sobre 13.373 caracteres de prompt
+  medidos; la cifra real solo sale de la facturación de Google"*.
+
+  **Por qué merece la pena**: una métrica en blanco no se discute, y esta
+  decide el tamaño del plan gratuito. Con la fecha y el método delante, se
+  puede discutir y se puede corregir cuando haya factura.
+
+  **Y de paso, una línea de texto que es verdad y es gratis**: la página de
+  precios de GovEasy dice que sus precios son **sin IVA** y que se añade el
+  21 % al pagar; los de Kairo son finales. Decirlo en `/precios`
+  —*"el precio que ves es el que pagas, IVA incluido"*— se nota justo en la
+  comparación que un visitante hace solo.
 
 - **Lo que no puede perderse no debería colgar de esta sesión, y estos dos días lo han enseñado con datos.** `[origen: radar 2026-12-01]`
   Los días 29 y 30-11 no corrió ningún agente —séptima avería de entrega— y, al
