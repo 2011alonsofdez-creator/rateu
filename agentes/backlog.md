@@ -3031,7 +3031,56 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   esto en "Kairo sí puede con Hacienda y los demás no". Eso es justo el discurso
   que la AEAT está señalando, y la ventaja de Kairo es la contraria.
 
-- **El argumento de precio de Kairo+ ha dejado de ser cierto: Google tiene un plan por debajo.** `[origen: crecimiento 2026-11-24]`
+- **~~El argumento de precio de Kairo+ ha dejado de ser cierto~~ — HECHA la parte que era nuestra el 02-12, y la premisa de esta entrada era falsa.** `[origen: crecimiento 2026-11-24 · hecho 2026-12-02]`
+
+  **Lo primero, porque llevaba ocho días frenando esto: la frase falsa no
+  existe.** La entrada decía que *"un argumento de precio falso en la página de
+  precios"* y que el mensaje de Kairo+ era *"la mitad de lo que cuesta
+  cualquier IA de pago"*. **Buscado hoy en toda la app** —`i18n.tsx`,
+  `/precios`, `/sin-suscripcion`, los componentes—: no hay ninguna comparación
+  de precio con nadie. Los dos únicos *"barato"* del producto son
+  `app.autoNote` (el nivel más barato que resuelva la pregunta, nada que ver) y
+  una frase de `/sin-suscripcion` que ya es honesta: *"no es caro ni barato: es
+  raro"*.
+
+  **O sea que no había nada que corregir, y por lo tanto nada que esperase a la
+  insignia.** El bloqueo que esta entrada se puso a sí misma el 24-11 —*"toca
+  las mismas frases que la insignia"*— **no era cierto**: la insignia es
+  `hero.badge`, en la portada, y esto es el bloque de paquetes de `/precios`.
+  Dos páginas, dos frases, ningún solape. Ocho días de espera por un supuesto
+  que nadie comprobó, y lo digo aquí porque el error es nuestro.
+
+  **Lo que sí había, y es lo que se ha hecho**: el único argumento que ninguno
+  de los cuatro grandes tiene —**que puedes usar Kairo sin suscribirte**—
+  estaba escrito **como una disculpa**. El bloque se titulaba *"¿Y si me quedo
+  sin créditos?"* y debajo, en letra pequeña, iba el dato que de verdad
+  distingue: *"los paquetes no caducan"*.
+
+  | | Antes | Ahora |
+  |---|---|---|
+  | Título | *"¿Y si me quedo sin créditos?"* | **"No hace falta suscribirse"** |
+  | Cuerpo | *"Compras un pack cuando lo necesites. No caducan nunca."* | *"El plan gratuito da **40** créditos cada día, sin tarjeta. Y si un mes te quedas corto, compras un paquete suelto: no caducan y la recarga diaria no te los pisa."* |
+
+  Los dos idiomas, y **el 40 sale interpolado de `CREDITOS_PLAN.free`**, no
+  escrito a mano: que esta frase envejezca sola es justo lo que `cifras.py`
+  existe para impedir.
+
+  **Y los dos hechos del cuerpo están medidos en el servidor, no en la página**:
+  *"no caducan ni se pisan con la recarga"* es literal de
+  `0006_pagos.sql:186`, que es el disparador que manda. Comprobado en el HTML
+  generado de `/precios`: sale el título nuevo, sale el 40 interpolado, no
+  queda rastro del título viejo ni del hueco `{n}`; el inglés viaja en el
+  paquete de cliente. `tsc` 0, `next build` 0, `cifras` 0.
+
+  **Lo que NO he tocado y sigue siendo suyo**: el precio de Supreme. Con la
+  tabla del 24-11 es el más caro de cinco —por encima de Legálitas Plus
+  (23,99 €, con abogados), ChatGPT Plus (~23 €), Google AI Pro (21,99 €) y
+  Legálitas Esencial (19,99 €)— y eso **sí** es una decisión: o baja de 23 €, o
+  la página explica qué da que no den los otros cuatro. **16 días.**
+
+  **Lo que decía esta entrada cuando se abrió:**
+
+  **El argumento de precio de Kairo+ ha dejado de ser cierto: Google tiene un plan por debajo.** `[origen: crecimiento 2026-11-24]`
   **Medido hoy**: Google AI Plus ha bajado a **4,99 €/mes** (una fuente dice
   7,99 €, así que la cifra exacta está en conflicto; las dos están por debajo de
   los **9,99 €** de Kairo+). Google AI Pro 21,99 €, ChatGPT Plus ~23 €.

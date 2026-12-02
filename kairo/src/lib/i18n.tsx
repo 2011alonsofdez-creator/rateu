@@ -128,9 +128,19 @@ const dict = {
     "pricing.seeAll": "Ver qué incluye cada plan →",
     "pricing.ctaFree": "Empezar gratis",
     "pricing.ctaPaid": "Elegir plan",
-    "pricing.creditsTitle": "¿Y si me quedo sin créditos?",
+    /* EL ÚNICO ARGUMENTO QUE NO TIENE NINGÚN COMPETIDOR, Y ESTABA ESCRITO
+       COMO UNA DISCULPA (02-12).
+       Decía "¿Y si me quedo sin créditos?" y debajo, en letra pequeña, el
+       dato que de verdad distingue a Kairo: los paquetes no caducan. O sea
+       que lo único que ninguno de los cuatro grandes ofrece —usar esto sin
+       suscribirse— estaba contado como el remedio de un apuro.
+       Lo que se dice ahora es lo mismo y es verdad, medido: el plan gratuito
+       da sus créditos cada día sin tarjeta, y los comprados "no caducan ni se
+       pisan con la recarga", que es literal de la migración 0006_pagos.sql:186
+       —el servidor, no la página—. El {n} lo rellena quien sabe la cifra. */
+    "pricing.creditsTitle": "No hace falta suscribirse",
     "pricing.creditsSub":
-      "Compras un pack cuando lo necesites. No caducan nunca.",
+      "El plan gratuito da {n} créditos cada día, sin tarjeta. Y si un mes te quedas corto, compras un paquete suelto: no caducan y la recarga diaria no te los pisa.",
 
     "footer.legal": "Aviso legal",
     "footer.privacy": "Privacidad",
@@ -796,8 +806,9 @@ const dict = {
     "pricing.seeAll": "See what each plan includes →",
     "pricing.ctaFree": "Start free",
     "pricing.ctaPaid": "Choose plan",
-    "pricing.creditsTitle": "What if I run out of credits?",
-    "pricing.creditsSub": "Buy a pack whenever you need it. They never expire.",
+    "pricing.creditsTitle": "No subscription needed",
+    "pricing.creditsSub":
+      "The free plan gives you {n} credits every day, no card. And if you come up short one month, buy a one-off pack: they never expire, and the daily top-up doesn't wipe them.",
 
     "footer.legal": "Legal notice",
     "footer.privacy": "Privacy",

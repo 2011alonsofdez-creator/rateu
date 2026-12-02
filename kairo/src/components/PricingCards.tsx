@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { miles } from "@/lib/formato";
 import { creditPacks, plans } from "@/lib/mock";
+import { CREDITOS_PLAN } from "@/lib/planes";
 import { HAY_TIENDA, comprar } from "@/lib/pagos/publico";
 import { Bolt, Check, Credito } from "./Icons";
 
@@ -111,7 +112,10 @@ export function PricingCards() {
               <Credito className="h-4 w-4 text-gold" />
               {t("pricing.creditsTitle")}
             </h3>
-            <p className="mt-1 text-[13px] text-faint">{t("pricing.creditsSub")}</p>
+            <p className="mt-1 text-[13px] text-faint">
+              {/* La cifra sale del código, no de la frase: ver cifras.py. */}
+              {t("pricing.creditsSub").replace("{n}", miles(CREDITOS_PLAN.free, lang))}
+            </p>
           </div>
           <div className="flex gap-3">
             {creditPacks.map((pack) => {
