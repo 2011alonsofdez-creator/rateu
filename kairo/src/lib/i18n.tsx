@@ -182,6 +182,7 @@ const dict = {
     "footer.contratos": "Contratos",
     "footer.app": "Crear una app",
     "footer.sinSuscripcion": "Sin suscripción",
+    "footer.avisos": "Avisos de plazos",
 
     "app.newChat": "Nuevo chat",
     "app.chats": "Chats",
@@ -838,6 +839,7 @@ const dict = {
     "footer.contratos": "Contracts",
     "footer.app": "Build an app",
     "footer.sinSuscripcion": "No subscription",
+    "footer.avisos": "Deadline alerts",
 
     "app.newChat": "New chat",
     "app.chats": "Chats",

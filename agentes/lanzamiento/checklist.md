@@ -127,14 +127,16 @@ no se olviden, y los tres dicen hoy lo mismo.
 
 | | Qué | Estado |
 |---|---|---|
-| ⬜ | Coste de API por usuario activo | **sin datos**, y no se puede calcular sin analítica ni facturas a mano |
+| 🟡 | Coste de API por usuario activo | **Estimación, no medición: ~0,87 $/mes por usuario gratuito a tope** en la capa de pago de hoy, **~1,74 $ desde el 1-1-2027** (el precio del motor dobla ese día). Calculado el **02-12** sobre **13.373 caracteres de prompt medidos** —19.316 con 4.000 de resultados de búsqueda—, a ~3,7 caracteres por token y 500 tokens de respuesta, con los 40 créditos diarios del plan gratuito gastados a tope todos los días. Hoy **no se paga nada**: Kairo va en la capa gratuita. La cifra real solo sale de la facturación de Google, y esto se corrige el día que haya factura |
 | ⬜ | Conversión de Free a pago | **sin datos**: la tienda no consta encendida, así que el denominador no existe todavía |
 | ⬜ | Cuántos vuelven al día siguiente | **sin datos**, por lo mismo: no hay analítica |
 
 ### El recuento honesto
 
 **19 puertas de lanzamiento: 2 ✅ · 3 🟡 · 1 ⚪ · 13 ⬜.** Más los tres números de cada
-semana, que no son puertas y hoy están los tres sin datos.
+semana, que no son puertas: uno tiene ya una estimación con método y fecha
+(el coste de API, desde el 02-12) y los otros dos siguen sin datos porque no hay
+analítica ni tienda encendida.
 
 La especificación lista diecisiete; aquí son **19**: la de los textos legales va
 partida en dos —escritos y enlazados—, que es justo la confusión que tuvo esto

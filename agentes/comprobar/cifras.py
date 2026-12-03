@@ -224,7 +224,9 @@ COPIA = [
     "src/lib/mock.ts",
     "src/app/precios/contenido.tsx",
     "src/components/ElegirPlan.tsx",
-    # Las cinco de intención: cuerpo y metadatos.
+    # Las seis de intención: cuerpo y metadatos. Eran cinco hasta el
+    # 03-12; la sexta se añade aquí el mismo día que se escribe, que es
+    # la única forma de que esta lista no vuelva a ir por detrás.
     "src/app/multas/contenido.tsx",
     "src/app/multas/page.tsx",
     "src/app/cartas-de-hacienda/contenido.tsx",
@@ -235,6 +237,8 @@ COPIA = [
     "src/app/crear-una-app/page.tsx",
     "src/app/sin-suscripcion/contenido.tsx",
     "src/app/sin-suscripcion/page.tsx",
+    "src/app/avisos-de-plazos/contenido.tsx",
+    "src/app/avisos-de-plazos/page.tsx",
 ]
 
 

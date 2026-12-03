@@ -109,6 +109,11 @@ export function SiteFooter() {
             <Link href="/contratos" className="transition hover:text-fg">{t("footer.contratos")}</Link>
             <Link href="/crear-una-app" className="transition hover:text-fg">{t("footer.app")}</Link>
             <Link href="/sin-suscripcion" className="transition hover:text-fg">{t("footer.sinSuscripcion")}</Link>
+            {/* La sexta, del 03-12. El informe del 05-11 la pidió y el
+                backlog exigía además el enlace desde el pie: una página de
+                intención sin enlace propio es lo que esta misma lista vino
+                a arreglar el 18-11. */}
+            <Link href="/avisos-de-plazos" className="transition hover:text-fg">{t("footer.avisos")}</Link>
           </nav>
           <nav className="flex flex-col gap-2 text-[13px] text-muted">
             <p className="text-[12px] font-medium text-faint">{t("footer.legalTitle")}</p>

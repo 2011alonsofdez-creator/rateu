@@ -2755,7 +2755,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
-- **La primera de las tres métricas de lanzamiento ya no es "sin datos".** `[origen: crecimiento 2026-12-02]`
+- **~~La primera de las tres métricas de lanzamiento ya no es "sin datos"~~ — HECHA la métrica el 03-12. La línea del IVA no la escribo: no es verificable en el código y es una afirmación fiscal tuya.** `[origen: crecimiento 2026-12-02 · hecho 2026-12-03]`
   El checklist lleva desde que existe con *"Coste de API por usuario activo"* en
   **sin datos**, y era verdad: no había de dónde sacarlo. Hoy sí lo hay —la
   cuenta del informe de mercado, con los caracteres medidos y los tokens
@@ -2776,6 +2776,26 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   21 % al pagar; los de Kairo son finales. Decirlo en `/precios`
   —*"el precio que ves es el que pagas, IVA incluido"*— se nota justo en la
   comparación que un visitante hace solo.
+
+  **Hecho el 03-12: la métrica.** La fila *"Coste de API por usuario activo"*
+  de `agentes/lanzamiento/checklist.md` pasa de ⬜ **sin datos** a 🟡 con la
+  cifra, **marcada como estimación**, con su método (13.373 caracteres de
+  prompt medidos, ~3,7 caracteres por token, 500 de respuesta, los 40 créditos
+  diarios gastados a tope), su fecha y la frase que la corrige: *"la cifra real
+  solo sale de la facturación de Google"*. Los otros dos números siguen sin
+  datos, y la frase del recuento ya no los mete a los tres en el mismo saco.
+
+  **No hecho: la línea del IVA, y el motivo es que no se puede verificar.**
+  Buscado en `lib/planes.ts` y en `api/pagos/`: **no hay ni `automatic_tax` ni
+  `tax_behavior` ni una sola mención al IVA**. O sea que hoy el cobro no añade
+  impuesto ninguno al importe de la tarjeta —*"el precio que ves es el que
+  pagas"* es verdad— pero **si ese importe lleva el IVA dentro o te lo tendrás
+  que sacar del margen es una decisión fiscal tuya, no un dato del código**, y
+  escribirla en `/precios` es una afirmación legal.
+
+  **Lo que necesito de ti**: si tu asesoría confirma que los **9,99 €** y los
+  **24,99 €** al mes —y los 99 € y 249 € al año— son con IVA incluido, lo escribo en `/precios` en diez minutos y gana la
+  comparación con GovEasy. Si no, se queda sin decir.
 
 - **Lo que no puede perderse no debería colgar de esta sesión, y estos dos días lo han enseñado con datos.** `[origen: radar 2026-12-01]`
   Los días 29 y 30-11 no corrió ningún agente —séptima avería de entrega— y, al
@@ -3523,7 +3543,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   más veces ha mordido esta semana, y la mata sin que nadie tenga que acordarse
   de nada.
 
-- **Falta `/avisos-de-plazos`, que es la única página de intención que no compite contra nadie.** `[origen: crecimiento 2026-11-05]`
+- **~~Falta `/avisos-de-plazos`, que es la única página de intención que no compite contra nadie~~ — HECHA el 03-12, y la condición de honradez cambió lo que la página dice.** `[origen: crecimiento 2026-11-05 · hecho 2026-12-03]`
   De las seis intenciones de la tabla del 17-10, cuatro tienen página y faltan
   dos: `/resumir-video` y esta, que aquella tabla ya llamaba *"el argumento
   propio de Kairo"*.
@@ -3544,6 +3564,25 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **Y una condición de honradez**: la página vende los avisos de plazos, que
   hoy salen por Telegram y dependen del reloj de GitHub. Lo que diga tiene que
   ser lo que el código hace, no lo que la especificación promete.
+
+  **Hecha el 03-12.** `kairo/src/app/avisos-de-plazos/` (`page.tsx` de servidor
+  con metadatos y canónica, `contenido.tsx` bilingüe con `<Probar />`), más la
+  ruta en `sitemap.ts`. `tsc` 0, `next build` 0, comprobada en el HTML generado
+  y en el paquete de cliente.
+
+  **Y la condición de honradez se cumplió leyendo el código antes de escribir,
+  que es lo que cambió el texto.** Lo verificado: los avisos salen de
+  `api/coworks/ejecutar` **antes** de los Co-Works, los hitos son **7, 3, 1 y
+  0 días** (migración `0014`), cada hito se manda **una sola vez** (clave
+  primaria `(papel_id, hito)`), y la entrega es Telegram si está enlazado y si
+  no `dejarAvisoDePapel` —una conversación nueva en el chat—. **Nada de eso
+  depende de los Co-Works escondidos**, así que la página puede prometerlo en
+  V1.
+
+  **Lo que por eso NO promete, y es la línea que el reloj obliga a escribir**:
+  una hora del día. La página dice *"te avisa el día que toca; a qué hora
+  depende del reloj que lo dispara, y ese reloj hoy da una pasada al día"*. Es
+  menos vendedor y es lo que el código hace.
 
 - **Una multa tiene tres caminos y Kairo solo conoce dos.** `[origen: crecimiento 2026-11-05]`
   `papeles.ts` avisa desde el 27-10 de que pagar con la reducción del 50% y
