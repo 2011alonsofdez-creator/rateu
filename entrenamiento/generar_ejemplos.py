@@ -416,6 +416,7 @@ def main():
     print(f"Tardará unos {round(len(pendientes) * (PAUSA + 4) / 60)} minutos.\n")
 
     buenas = descartadas = seguidas_malas = 0
+    pausas = 0
     modelo_i = 0
     with open(SALIDA, "a", encoding="utf-8") as f:
         for i, p in enumerate(pendientes, 1):
@@ -442,6 +443,15 @@ def main():
                 print(f"   · descartada: {p}")
                 # Cinco seguidas sin respuesta: no es la pregunta, es que la
                 # clave se ha quedado sin cuota por hoy. Se guarda y se para.
+                # Antes se paraba aquí aunque fuera saturación pasajera
+                # (503) y no cuota. Ahora se espera 5 min y se reintenta
+                # hasta 3 veces antes de dar el día por perdido.
+                if seguidas_malas >= 5 and pausas < 3:
+                    pausas += 1
+                    print(f"\nCinco seguidas sin respuesta. Espero 5 min y reintento ({pausas}/3)…")
+                    time.sleep(300)
+                    seguidas_malas = 0
+                    continue
                 if seguidas_malas >= 5:
                     print("\nCinco seguidas sin respuesta: la cuota de hoy está agotada.")
                     print("Lo hecho queda guardado. Vuelve a lanzarlo mañana y sigue por aquí.")
