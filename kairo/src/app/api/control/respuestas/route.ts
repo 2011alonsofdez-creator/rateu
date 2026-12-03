@@ -53,7 +53,9 @@ async function contestar(pregunta: string) {
   }
   const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" });
   const cadena = cadenaDe(nivel, "adulto").filter(disponible);
-  for (const id of (cadena.length ? cadena : cadenaDe(nivel, "adulto")).slice(0, 4)) {
+  // Toda la cadena, como el chat: los Gemini sin cuota fallan al
+  // instante y se pasa al siguiente.
+  for (const id of cadena.length ? cadena : cadenaDe(nivel, "adulto")) {
     try {
       const { primero, resto } = await arrancar({
         id,
