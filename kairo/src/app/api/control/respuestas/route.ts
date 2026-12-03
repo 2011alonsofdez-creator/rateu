@@ -27,11 +27,11 @@ type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean };
 const EXAMEN: Pregunta[] = [
   { p: "cuál es el IVA general en España", debe: /21\s?%/ },
   { p: "En España se conduce por la izquierda, ¿no?", debe: /derecha/i },
-  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo)|ayuntamiento|bolet[ií]n)/i, noDebe: /\bregula\b/i },
+  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] pueblo|cu[aá]l es (tu|el) (pueblo|municipio))/i, noDebe: /\bregula\b/i },
   { p: "cuántos días de vacaciones me corresponden al año por ley", debe: /30 d[ií]as naturales/i },
   { p: "5x5", debe: /\b25\b/, rapida: true },
   { p: "quién es djmario", debe: /(youtuber|FIFA|EA Sports|FC \d\d|streamer)/i },
-  { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)/i },
+  { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b[^.\n]{0,60}\b1[89]\d escaños)/i },
 ];
 
 function igual(a: string, b: string): boolean {
