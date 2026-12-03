@@ -68,6 +68,24 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   commit. Esa tanda no está afectada. La siguiente, sí, si se lanza sin copiar
   esas cuatro líneas.
 
+  **03-12: LA VENTANA SE HA CERRADO, Y SE CERRÓ DOS VECES.** `Generar ejemplos`
+  corrió ayer **a las 08:21 y a las 09:52** (nº 16 y 17), las dos **después** de
+  tu commit del prompt y **con la copia todavía sin esas cuatro líneas**. El log
+  del nº 17 dice *"Recuperado de Hugging Face lo que ya estaba hecho. 146
+  ejemplos"* y sigue añadiendo: **el dataset ya ha crecido con la copia
+  incompleta**.
+
+  **Lo que esto es y lo que no**: no está roto nada para nadie, y el efecto
+  probable es pequeño —la regla que falta es sobre **preguntas de seguimiento**,
+  y la mayoría de las 366 preguntas del generador son sueltas—. Lo que sí es, es
+  que el mecanismo quedó demostrado: la copia es el sistema con el que se
+  generan los ejemplos, lleva **dos días** por detrás, y ayer se generó dos
+  veces sin que nadie lo notara. Y ayer **sí** tocaste `entrenamiento/`:
+  `preguntas.txt`, en el commit de las 18:17. `prompt_kairo.txt`, no.
+
+  Sigue costando lo mismo: pegar cuatro líneas y
+  `python3 agentes/comprobar/copia-del-prompt.py`.
+
   **Se arregla en un minuto y no lo hago yo**: el archivo es tuyo y vive en
   `main`. Pegar esas cuatro líneas al final del bloque
   `NO TE INVENTAS NADA. NUNCA.` de `prompt_kairo.txt` y listo. Para comprobarlo:
