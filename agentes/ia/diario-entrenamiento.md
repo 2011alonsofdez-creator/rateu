@@ -96,6 +96,61 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-03 — Casos límite (área 4): "mañana" es verdad casi siempre, y miente justo en la media hora que importa
+
+**Qué cambié**: `kairo/src/lib/i18n.tsx`, la clave `err.cuotaDia`, los dos
+idiomas. Una frase. Y tres casos escritos en
+`agentes/ia/ejemplos/2026-12-03-limite-tres-situaciones-de-cuota-y-edad.md`.
+
+**El caso que dejó el cambio.** Alguien del plan gratuito se queda sin créditos
+a las **08:30 hora española** y lee *"se renueva sola mañana"*. La cuota de
+Gemini se renueva a medianoche del Pacífico, o sea a las **09:00 en España** en
+invierno: le faltan **treinta minutos** y se le está mandando al día siguiente.
+
+Lo que lo hace peor que un error pequeño: **la única franja en la que el texto
+se equivoca es la única en la que la persona habría vuelto.** A quien se queda
+sin cuota a las 23:00, *"mañana"* le vale perfectamente.
+
+**Lo que dice ahora**: *"Se renueva una vez al día: puede tocar dentro de un
+rato o mañana."* Se da la frecuencia, que sí se sabe, y se deja el plazo abierto
+hacia los dos lados, porque **la hora exacta depende de la configuración de
+quien lleva Kairo** y Kairo no la sabe.
+
+**Y lo que no he hecho, que es la mitad de la decisión**: volver al *"prueba
+otra vez en un momento"* que se quitó el 20-11. Aquello invitaba a reintentar
+justo cuando reintentar no sirve. *"Una vez al día"* no invita: informa. Esta
+entrada estaba pedida desde el **24-11** —el ejemplo de ese día la dejó escrita
+como *"candidato a la próxima área 4"*— y hoy le tocaba.
+
+**Los otros dos casos, escritos y sin tocar nada:**
+
+- **Pregunta de hoy con Gemini sin cupo.** Es un estado **nuevo desde el
+  28-11**: la búsqueda funciona sin cuota, pero el modelo que redacta no. O sea
+  que Kairo puede tener los datos delante y no tener con qué escribirlos. El
+  código ya lo resuelve bien —enseña los enlaces, dice la verdad y no cobra—;
+  lo que faltaba era la conducta: los enlaces primero, **no resumir de memoria
+  lo que hay en ellos** (la tentación exacta de este caso) y decir que no se ha
+  cobrado.
+- **Un chaval de 16 con una multa a su nombre.** Chocan sus dos reglas del
+  28-11: `CONTESTAS A TODO` dice que las leyes se contestan completas, y
+  `LÍMITES` dice que en leyes se recomiende además un profesional. La conducta:
+  contestar primero, no tratarlo como a un niño, decirle lo que de verdad le
+  sirve —la sanción le llega a quien figure como responsable en casa—, **no
+  pedirle el DNI ni los datos del expediente**, y no sermonearle sobre el casco.
+  **No he tocado el prompt para esto**: el modo de edad no se toca sin su
+  permiso, y queda escrito como candidato para el día que lo dé.
+
+**Cómo lo comprobé**: `tsc` 0, `next build` 0, las dos frases nuevas viajan en
+el paquete de cliente (español e inglés, mismo chunk), `cifras` 0.
+
+**Qué necesito del dueño**: permiso para tocar el bloque del modo adolescente el
+día que toque el caso 3. Nada urgente.
+
+**Mañana toca**: área 5, **evaluación** —y con una tarea esperando: comparar su
+examen de 20 preguntas con nuestro banco, que es el P2 del radar del 28-11.
+
+---
+
 ### 2026-12-02 — Conocimiento (área 3): el archivo de cuotas se escribió sobre una premisa que el dueño rompió el 28-11
 
 **Qué cambié**: `agentes/ia/conocimiento/limites-y-cuotas.md`. Un apartado

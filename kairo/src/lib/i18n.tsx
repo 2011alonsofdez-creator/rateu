@@ -545,8 +545,21 @@ const dict = {
     "err.cuota": "Se ha agotado la cuota gratuita. Vuelve a probar dentro de un rato.",
     "err.cuotaMinuto":
       "Has llegado al límite de mensajes por minuto de la capa gratuita. No se ha perdido nada: espera un poco y dale a Reintentar.",
+    /* "MAÑANA" ES VERDAD CASI SIEMPRE, Y JUSTO CUANDO NO LO ES, MIENTE EN
+       CONTRA (área 4, 03-12).
+       La cuota de Gemini se renueva a medianoche del Pacífico, o sea a las
+       09:00 en España en invierno (ver conocimiento/limites-y-cuotas.md).
+       A quien se queda sin cuota a las 23:00, "mañana" le vale. A quien se
+       queda a las 08:30, le faltan TREINTA MINUTOS y se le está diciendo que
+       vuelva al día siguiente: la única franja en la que el texto se
+       equivoca es la única en la que la persona habría vuelto.
+       Y no se puede dar la hora exacta, porque depende de la configuración
+       de quien lleva Kairo. Así que se dice la frecuencia, que sí se sabe, y
+       se deja el plazo abierto hacia los dos lados. Lo que NO se hace es
+       volver al "prueba otra vez en un momento" que se quitó el 20-11: eso
+       invitaba a reintentar justo cuando reintentar no sirve. */
     "err.cuotaDia":
-      "Se ha agotado la cuota gratuita de hoy. Se renueva sola mañana. Tu pregunta queda guardada.",
+      "Se ha agotado la cuota gratuita de hoy. Se renueva una vez al día: puede tocar dentro de un rato o mañana. Tu pregunta queda guardada.",
     "err.espera": "Vuelve a intentarlo en {s} s.",
     "err.clave": "Una de las claves de IA no es válida o ha caducado. Revísalas en Vercel.",
     "err.noSirve":
@@ -1190,7 +1203,7 @@ const dict = {
     "err.cuotaMinuto":
       "You hit the free tier's per-minute message limit. Nothing is lost: wait a moment and press Try again.",
     "err.cuotaDia":
-      "Today's free quota is used up. It resets tomorrow on its own. Your question is saved.",
+      "Today's free quota is used up. It resets once a day, so it might be in a while or tomorrow. Your question is saved.",
     "err.espera": "Try again in {s}s.",
     "err.clave": "One of the AI keys is invalid or expired. Check them in Vercel.",
     "err.noSirve":
