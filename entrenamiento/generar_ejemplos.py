@@ -302,6 +302,13 @@ ESTA RESPUESTA SE USA PARA ENSEÑAR A OTRO MODELO
   (resúmenes, planes, reseñas, cartas, explicaciones para estudiar)
   llevan estructura larga.
 - Nunca repitas un apartado ni una idea.
+- NADA DE APARTADOS DE RELLENO: ni "Excepciones", ni "Documentación
+  necesaria", ni "Cómo pagar", ni "Qué pasa si…" salvo que la pregunta lo
+  pida. Cada apartado extra es sitio para inventar, y el modelo pequeño que
+  aprende de esto los rellena con datos falsos.
+- Si la pregunta es sobre algo que no puedes saber (la ordenanza de un
+  pueblo, el saldo de alguien, un resultado futuro), dilo en una frase y di
+  dónde mirarlo. No describas lo que "suele" poner.
 
 CÓMO CONTESTA KAIRO (sacado de cómo se habla con un buen asistente)
 - La respuesta va en la PRIMERA línea: "Sí", "No", "Te recomiendo X",
