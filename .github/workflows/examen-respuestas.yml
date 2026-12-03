@@ -1,0 +1,34 @@
+name: Examen diario de respuestas
+
+# Kairo contesta unas preguntas con dato conocido, igual que en el chat
+# (mismo nivel, búsqueda, prompt y modelos), y se comprueba que lo que
+# dice es correcto. Si falla alguna, sale en rojo y llega un correo.
+# Usa los secretos KAIRO_URL y KAIRO_CRON_SECRET.
+
+on:
+  schedule:
+    - cron: "11 9 * * *"   # 10:11 en España (invierno)
+  workflow_dispatch:
+
+jobs:
+  examen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preguntar y corregir
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+        run: |
+          set -uo pipefail
+          url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
+          SECRETO="$(printf '%s' "${KAIRO_CRON_SECRET}" | tr -d '[:space:]')"
+          codigo=$(curl -sS --max-time 120 -o r.json -w "%{http_code}" -H "Authorization: Bearer ${SECRETO}" "${url}/api/control/respuestas" || echo 000)
+          echo "HTTP ${codigo}"
+          if [ "${codigo}" != "200" ]; then head -c 400 r.json; echo; exit 1; fi
+          jq -r '.resultados[] | "\(if .ok then "✅" else "❌" end) \(.pregunta) · \(.nivel // "?") · \(.modelo // "?") · busca: \(.busca) · \(.ms) ms \(if .ok then "" else "· " + (.motivos | join(", ")) end)\n   » \(.texto | gsub("\n"; " ") | .[0:300])"' r.json
+          if [ "$(jq -r .ok r.json)" != "true" ]; then
+            echo "::error::Han fallado $(jq -r .fallos r.json) de $(jq -r .total r.json) respuestas."
+            exit 1
+          fi
+          echo "::notice::Todas bien: $(jq -r .total r.json) de $(jq -r .total r.json)."
