@@ -7,5 +7,19 @@
  {
   "pregunta": "¿Cuánto paga un autónomo de cuota?",
   "borrar": true
+ },
+ {
+  "pregunta": "vale y cuanto dinero deberia gastarme como mucho en eso?",
+  "borrar": true
+ },
+ {
+  "pregunta": "dime todo lo q tengo q hacer pa abrir un canal de youtube desde cero",
+  "buscar": "Lo primero que conviene vigilar es tener lista una buena miniatura antes de publicar: define hasta el 80 % del éxito de un clic.",
+  "cambiar": "Lo primero que conviene vigilar es tener lista una buena miniatura antes de publicar: junto con el título, es lo que hace que alguien pinche o no."
+ },
+ {
+  "pregunta": "dle y dime algo pa avanzar en 10 min",
+  "buscar": "El 80 % de la resistencia está en empezar; cuando suene el reloj, lo normal es que quieras seguir.",
+  "cambiar": "Lo más difícil suele ser empezar; cuando suene el reloj, muchas veces te apetecerá seguir."
  }
 ]
