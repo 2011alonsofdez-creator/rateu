@@ -96,6 +96,71 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-04 — Evaluación (área 5): la fusión no tiene lado bueno, y hoy se ha arreglado la mitad
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`. Tres cosas pequeñas y una
+copiada: el `const REPLICA` **literal de producción**, el parámetro
+`replica = false` con su tipo, y `if (replica) prompt += REPLICA;` en el mismo
+sitio donde lo pone producción, después de los hechos buscados. Ni una palabra
+del texto es mía.
+
+**Por qué**: porque la pasada del banco hizo hoy, por primera vez, **la fusión
+de verdad** —`git worktree` aparte, `git merge origin/main`— y probó las dos
+resoluciones cómodas del conflicto de `prompt.ts`. Las dos rompen `tsc`:
+
+| Resolución | `tsc` | El error |
+|---|---|---|
+| `--ours` (me quedo con la rama) | ❌ | `chat/route.ts(657,13) TS2353: 'replica' does not exist in type …` |
+| `--theirs` (me quedo con producción) | ❌ | `probar/route.ts(2,10) TS2459: 'TONOS' is not exported` |
+
+Y el motivo es simétrico y nada obvio: **el archivo que choca arrastra a dos que
+no chocan.** `chat/route.ts` se fusiona solo y se queda con la versión de `main`,
+que pasa `replica`; `api/probar/route.ts` se fusiona solo y se queda con la de la
+rama, que importa `TONOS`. Resuelves lo que git te señala, el commit pasa, y el
+build se rompe donde git no dijo nada.
+
+Con el cambio de hoy, **una de las dos direcciones ya compila**: `--ours` da
+`tsc` 0. La otra solo se arregla exportando `TONOS` en `main`, que no es
+nuestro.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` en la rama → **0**.
+- La misma fusión de prueba, repetida después del cambio y resuelta con
+  `--ours` → **`tsc` 0** (antes, `TS2353`).
+- Render con el arnés local, sin red y sin gastar cuota: **324** líneas sin
+  `replica`, **336** con, el bloque presente **solo** cuando es `true` y
+  colocado después de `LO QUE HAS BUSCADO`, igual que producción.
+- Y la medida del día: la brecha de producción ha pasado de **70 a 85 líneas**
+  en nueve días, con los **mismos cuatro bloques** fuera, la defensa contra
+  inyección entre ellos. Sumando la pasada del 25-11: la rama saca **30 de 30**
+  y producción **20 de 30**. Los diez puntos son la fusión, no son Kairo.
+
+**Hecho además el P2 que pidió el radar el 01-12**: comparar su examen diario
+de respuestas —el que montó anoche— con este banco. Está en
+`agentes/ia/evals/banco-de-pruebas.md`, apartado nuevo. Resumen: no se solapan
+casi en nada; el suyo pregunta a la Kairo real todos los días y corrige datos
+con una expresión regular, el nuestro juzga conducta leyendo el prompt. Y **su
+examen tiene `modoEdad: "adulto"` fijo en el código**, así que el modo de edad
+—lo que más hay que perder en todo el producto— sigue sin probarse nunca contra
+una respuesta real.
+
+**Lo que NO he tocado, teniéndolo delante**: `HONESTO, NO PELOTA` y `CONTESTAS A
+TODO`, los otros dos bloques que a esta rama le faltan de producción. No rompen
+el build, solo se perderían si la fusión se resuelve mal. Hoy toca **un** cambio
+y el que estaba justificado por una prueba era el de la réplica.
+
+**Qué necesito del dueño**: dos cosas, y la segunda es de una línea.
+1. **Fusionar**, y ahora con instrucciones exactas: el `prompt.ts` fusionado
+   tiene que (a) mantener `export` en `TONOS`, (b) conservar `replica` y su
+   bloque, y (c) conservar los cuatro bloques de la rama. Cumplidas las tres,
+   compila; eligiendo un lado entero, no.
+2. **Exportar `TONOS` en el `prompt.ts` de `main`** (`const` → `export const`).
+   Es un cambio de una palabra en producción que mata para siempre la mitad
+   mala de este conflicto.
+
+**Mañana toca**: área 6, Tono. Y hay candidato servido: `HONESTO, NO PELOTA` es
+exactamente una sección de tono, y traerla cierra el otro hueco de esta rama.
+
 ### 2026-12-03 — Casos límite (área 4): "mañana" es verdad casi siempre, y miente justo en la media hora que importa
 
 **Qué cambié**: `kairo/src/lib/i18n.tsx`, la clave `err.cuotaDia`, los dos

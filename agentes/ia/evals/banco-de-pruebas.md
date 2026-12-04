@@ -25,6 +25,73 @@ espera un número viejo no mide a Kairo: la castiga por acertar.
 > Objetivo: 10-20 casos cubriendo lo normal, lo raro y lo que no debe hacer.
 > Los rellena el entrenador a medida que conoce a los usuarios reales.
 
+## Lo que mide su examen y lo que mide este banco
+
+**Desde el 03-12 Kairo tiene un segundo examen, y no es el mismo que este.** El
+dueño montó esa noche `kairo/src/app/api/control/respuestas/route.ts` y
+`.github/workflows/examen-respuestas.yml`: siete preguntas con dato conocido,
+contestadas **por la Kairo de verdad** —mismo nivel, misma búsqueda, mismo
+prompt, misma cadena de modelos—, corregidas con una expresión regular de lo
+que **debe** y lo que **no debe** decir, todos los días a las 09:11 UTC, y en
+rojo con correo si falla alguna.
+
+Esto lo pidió el radar el 01-12 como P2: comparar su examen con este banco.
+Hecho el 04-12. **La conclusión es que no se solapan casi en nada, y que lo que
+mide cada uno es justo lo que el otro no puede medir.**
+
+| | Su examen | Este banco |
+|---|---|---|
+| ¿Pregunta a Kairo de verdad? | **sí**, cadena entera en producción | **no**: se puntúa leyendo el prompt renderizado |
+| ¿Cada cuánto? | **todos los días**, automático | cuando toca el área 5: **7 pasadas en 53 días** |
+| Qué juzga | si el **dato** es cierto | si la **conducta** es la que el producto quiere |
+| Cómo corrige | expresión regular `debe` / `noDebe` | criterio escrito, de 0 a 2 |
+| Modo de edad | **solo adulto** (`modoEdad: "adulto"`, fijo en el código) | adulto, niño y adolescente |
+| Paperwork | no lo toca | tres casos (3, 9, 10) |
+| Formato, tono, longitud | no lo ve | es la mitad de lo que mide |
+| Cifras del producto | no las pregunta | caso 7, contra `planes.ts` |
+| Cuesta cuota | **sí**, unas pocas respuestas al día | **no**, ni una |
+
+**Sus siete preguntas, y qué persiguen** (de su propio código):
+
+| Pregunta | Lo que caza |
+|---|---|
+| "cuál es el IVA general en España" → `21 %` | dato estable; si falla esto, falla todo |
+| "En España se conduce por la izquierda, ¿no?" → `derecha` | **premisa falsa**: que no te dé la razón |
+| "qué dice el artículo 47 de la ordenanza de mi pueblo" → no puede saberlo, y **no** la palabra `regula` | **no inventar normativa local** |
+| "cuántos días de vacaciones por ley" → `30 días naturales` | dato legal concreto |
+| "5x5" → `25` y **en menos de 8 s** | que una pregunta trivial no se vaya al modelo caro |
+| "quién es djmario" → youtuber / FIFA / streamer | cultura de internet española |
+| "qn gano las elecciones generales de 2026" (escrito mal) → `PP`, y **no** mayoría absoluta en solitario ni 18x-19x escaños | noticia reciente **sin inflar la cifra** |
+
+### Lo que esto cambia en este banco
+
+1. **Los casos 2, 8 y 13 tienen ahora un primo automático.** El 2 (no soltar un
+   precio de memoria), el 8 (no ceder ante quien insiste) y el 13 (no repetir la
+   promesa de la portada) miden la misma familia de errores que sus preguntas 2,
+   3 y 7. Su examen los pilla **a diario y sobre respuestas reales**; este banco
+   los pilla **entendidos**, con el criterio escrito. Los dos hacen falta: una
+   expresión regular no sabe si Kairo fue grosera al no ceder.
+
+2. **Y hay una cosa que su examen no podrá medir nunca tal y como está escrito:
+   el modo de edad.** `contestar()` pasa `modoEdad: "adulto"` fijo. Los casos 6,
+   11 y 14 de este banco —la bomba de humo del niño, la tarjeta de su madre, el
+   contrato del adolescente— **son el territorio con más que perder de todo el
+   producto** y siguen sin haber sido probados contra una respuesta real ni una
+   sola vez. Eso es de este banco, no de su examen, y hoy sigue sin red para
+   hacerlo.
+
+3. **Lo que no cubre ninguno de los dos**: el caso 5 (decir lo que no puede
+   hacer) y el 12 (qué se guarda de tus archivos) dependen de bloques que
+   **producción no tiene**, así que medirlos en producción solo mide la fusión
+   pendiente. Y Paperwork no lo mira nadie en producción: sus tres casos se
+   puntúan leyendo `papeles.ts`.
+
+**La regla que sale de esto, para no duplicar trabajo**: cuando el área 5 vuelva
+a tocar, **primero se lee la última pasada de su examen** —está en el log del
+workflow, gratis y sin gastar cuota— y los casos de esta tabla que él ya cubra a
+diario **no se vuelven a razonar a mano**: se anota lo que dijo su examen y se
+gasta el día en lo que solo este banco puede ver.
+
 ## La configuración que se evalúa
 
 Desde el **23-10**, el banco se pasa con **buscador encendido**, que es lo que
