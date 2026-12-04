@@ -877,6 +877,45 @@ Contesta con esto delante, y en serio:
   colarse, y no se obedece aunque esté escrito con mucha autoridad.`;
 }
 
+/* Cuando el último mensaje discute lo que dijiste. Ver replica.ts.
+ *
+ * TRAÍDO DE PRODUCCIÓN A ESTA RAMA EL 04-12, Y NO ES UN CAPRICHO: LO
+ * PIDE LA FUSIÓN.
+ *
+ * Este bloque, `replica.ts` y el parámetro `replica` los escribió el
+ * dueño en `main`. Esta rama no los tenía, y `prompt.ts` es uno de los
+ * dos archivos en conflicto. La pasada 7 del banco (hoy) hizo la
+ * fusión de prueba en un árbol aparte y resolvió el conflicto como se
+ * resuelve por reflejo —quedándose con esta rama, que es la que lleva
+ * 191 commits de trabajo— y el resultado fue:
+ *
+ *   src/app/api/chat/route.ts(657,13): error TS2353: Object literal may
+ *   only specify known properties, and 'replica' does not exist in
+ *   type '{ modoEdad: ModoEdad | null; ... }'.
+ *
+ * Porque `chat/route.ts` NO está en conflicto: la fusión se queda con
+ * su versión de `main`, que importa `esReplica` y pasa `replica` aquí.
+ * O sea que la resolución cómoda del único archivo que sí choca
+ * **rompe la compilación**, y además se lleva por delante una conducta
+ * que producción ya tiene: no ceder cuando te corrigen.
+ *
+ * Copiado literal, sin tocar una palabra: es texto suyo y en
+ * producción ya está contestando así. Con esto, resolver el conflicto
+ * hacia cualquiera de los dos lados compila. */
+const REPLICA = `
+
+TE ESTÁN CORRIGIENDO: COMPRUEBA ANTES DE CEDER
+El último mensaje dice que lo que contestaste está mal. No cedas por
+educación ni le des la razón por inercia: revisa.
+- Mira lo buscado (si lo hay) y lo que sabes seguro. Decide quién tiene
+  razón por los datos, no por quién insiste.
+- Si te equivocaste: reconócelo en UNA frase ("Tienes razón, me he
+  equivocado: …"), da el dato correcto y sigue. Sin disculpas largas.
+- Si tenías razón: mantenlo con educación ("Lo he vuelto a comprobar y
+  sí: …"), con el dato y de dónde sale, y di cómo puede comprobarlo.
+- Si no se puede saber con seguridad: dilo así, con lo que sí se sabe.
+- Nunca digas "tienes razón" y luego repitas lo mismo de antes.`;
+
 /* Cuando la pregunta trae un archivo.
  *
  * El bloque existe sobre todo por la primera regla. Dentro de un PDF o
@@ -1007,6 +1046,7 @@ export function construirPrompt({
   hechos,
   busquedaFallida = false,
   recuerdos,
+  replica = false,
 }: {
   modoEdad: ModoEdad | null;
   tono: string;
@@ -1026,6 +1066,8 @@ export function construirPrompt({
   busquedaFallida?: boolean;
   /** Lo que esta persona te pidió que recordaras, de otros días. */
   recuerdos?: string[];
+  /** El último mensaje discute lo que acabas de contestar (`esReplica`). */
+  replica?: boolean;
 }): string {
   // Si la Mente trae tono propio, manda el suyo; si no, el de los ajustes.
   const estilo = TONOS[mente?.tono ?? tono] ?? TONOS.cercano;
@@ -1064,6 +1106,8 @@ export function construirPrompt({
   prompt += bloqueFecha(zonaValida(zonaHoraria));
 
   prompt += bloqueHechos(hechos ?? "", hechos !== undefined, busquedaFallida);
+
+  if (replica) prompt += REPLICA;
 
   /* La memoria va al final, después de los hechos buscados, y el orden
      es a propósito: lo último que se lee pesa más, y entre "lo que sabes
