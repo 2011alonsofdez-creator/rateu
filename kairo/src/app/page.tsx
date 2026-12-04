@@ -1,177 +1,216 @@
 "use client";
 
-/* PORTADA DE ASISTENTE.
+/* PORTADA.
  *
- * La anterior tenía la pinta de todas las webs de IA hechas con prisa:
- * pastilla centrada arriba, titular con degradado, resplandor de fondo y
- * dos rejillas de tarjetas con un icono en un cuadradito. Y el titular
- * vendía un agente («la IA que trabaja cuando tú no») cuando Kairo es un
- * asistente: le preguntas y te contesta bien.
- *
- * Esta va alineada a la izquierda, enseña una respuesta de verdad con
- * sus fuentes en vez de prometerla, y cuenta las secciones como una
- * lista y no como seis cajas iguales. Solo salen las secciones de la V1. */
+ * Letra redonda (Nunito) en toda la página, titular que vende lo que de
+ * verdad diferencia a Kairo —que te dice de dónde saca cada dato— y una
+ * respuesta de ejemplo con sus fuentes al lado. Nada de testimonios ni
+ * cifras de usuarios inventadas: lo que convence aquí es poder probarlo
+ * sin cuenta un poco más abajo. Solo salen las secciones de la V1. */
 
 import Link from "next/link";
+import { Nunito } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { ElegirPlan } from "@/components/ElegirPlan";
 import { Probar } from "@/components/Probar";
 import { CREDITOS_PLAN } from "@/lib/planes";
-import { Arrow } from "@/components/Icons";
+import { Arrow, Check } from "@/components/Icons";
 import { useUi, type TKey } from "@/lib/i18n";
 
-const PRINCIPIOS: { n: string; t: TKey; d: TKey }[] = [
-  { n: "01", t: "land.p1t", d: "land.p1d" },
-  { n: "02", t: "land.p2t", d: "land.p2d" },
-  { n: "03", t: "land.p3t", d: "land.p3d" },
+const redonda = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800", "900"] });
+
+const MOTIVOS: { t: TKey; d: TKey }[] = [
+  { t: "land.w1t", d: "land.w1d" },
+  { t: "land.w2t", d: "land.w2d" },
+  { t: "land.w3t", d: "land.w3d" },
 ];
 
-const SECCIONES: { nombre: string; d: TKey }[] = [
-  { nombre: "Chat", d: "land.chatD" },
-  { nombre: "Paperwork", d: "land.paperworkD" },
-  { nombre: "Gist", d: "land.gistD" },
-  { nombre: "Code", d: "land.codeD" },
+const DENTRO: { t: TKey; ej: TKey; d: TKey }[] = [
+  { t: "land.chatT", ej: "land.chatEx", d: "land.chatD" },
+  { t: "land.paperworkT", ej: "land.paperworkEx", d: "land.paperworkD" },
+  { t: "land.gistT", ej: "land.gistEx", d: "land.gistD" },
+  { t: "land.codeT", ej: "land.codeEx", d: "land.codeD" },
+];
+
+const DUDAS: { p: TKey; r: TKey }[] = [
+  { p: "land.q1", r: "land.a1" },
+  { p: "land.q2", r: "land.a2" },
+  { p: "land.q3", r: "land.a3" },
 ];
 
 export default function Landing() {
   const { t } = useUi();
+  const n = String(CREDITOS_PLAN.free);
 
   return (
     <>
       <SiteHeader />
 
-      <main>
+      <main className={redonda.className}>
         {/* ---------------- Portada ---------------- */}
-        <section className="px-4 pb-16 pt-14 sm:pt-20">
-          <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
+        <section className="px-4 pb-12 pt-12 sm:pt-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-              <p className="font-mono text-[12.5px] uppercase tracking-[0.14em] text-faint">
+              <p className="inline-block rounded-full bg-panel-hi px-4 py-1.5 text-[14px] font-semibold text-muted">
                 {t("land.kicker")}
               </p>
 
-              <h1 className="mt-5 text-[40px] font-bold leading-[1.05] tracking-tight sm:text-[58px]">
-                {t("land.title1")}
-                <br />
-                {t("land.title2")} <span className="text-acento">{t("land.titleAccent")}</span>{" "}
-                {t("land.title3")}
+              <h1 className="mt-5 text-[44px] font-black leading-[1.05] tracking-tight sm:text-[66px]">
+                {t("land.title")}
               </h1>
 
-              <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-muted">
+              <p className="mt-6 max-w-[34rem] text-[18px] leading-relaxed text-muted">
                 {t("land.sub")}
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/chat"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-acento px-6 py-3 text-[15px] font-semibold text-on-accent transition hover:opacity-90"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-acento px-7 py-3.5 text-[16px] font-extrabold text-on-accent transition hover:opacity-90"
                 >
-                  {t("hero.cta")}
+                  {t("land.cta")}
                   <Arrow className="h-4 w-4" />
                 </Link>
                 <Link
                   href="#probar"
-                  className="inline-flex items-center justify-center rounded-lg border border-line-hi px-6 py-3 text-[15px] font-medium transition hover:bg-panel"
+                  className="inline-flex items-center justify-center rounded-full border-2 border-line-hi px-7 py-3.5 text-[16px] font-bold transition hover:bg-panel"
                 >
                   {t("land.cta2")}
                 </Link>
               </div>
 
-              <p className="mt-4 text-[13px] text-faint">
-                {t("hero.note").replace("{n}", String(CREDITOS_PLAN.free))}
-              </p>
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14.5px] font-semibold text-muted">
+                {(["land.ok1", "land.ok2", "land.ok3"] as TKey[]).map((k) => (
+                  <li key={k} className="flex items-center gap-1.5">
+                    <Check className="h-4 w-4 text-green" />
+                    {t(k)}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Una respuesta de ejemplo, como sale en el chat. Los datos de la
-                multa son los de la DGT: 20 días naturales y 50 % de descuento
-                si se paga, renunciando a recurrir. */}
-            <figure className="rounded-xl border border-line bg-panel text-[14px] shadow-[var(--shadow)]">
-              <div className="border-b border-line px-5 py-4">
-                <p className="text-[12px] text-faint">{t("land.you")}</p>
-                <p className="mt-1 font-medium">{t("land.exQ")}</p>
-              </div>
-              <div className="space-y-3 px-5 py-4 leading-relaxed text-muted">
-                <p className="text-[12px] text-faint">Kairo</p>
+            {/* Una respuesta como sale en el chat. Los datos de la multa son
+                los de la DGT: 20 días naturales, y 50 % de descuento si se
+                paga en ese plazo, renunciando a recurrir. */}
+            <div className="rounded-3xl border border-line bg-panel p-6 text-[15px] leading-relaxed shadow-[var(--shadow)]">
+              <p className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-lg bg-panel-hi px-4 py-2.5 font-semibold">
+                {t("land.exQ")}
+              </p>
+              <div className="mt-5 space-y-3 text-muted">
                 <p className="text-fg">
-                  {t("land.exA1a")} <strong>{t("land.exA1b")}</strong> {t("land.exA1c")}{" "}
-                  <span className="font-mono text-[12px] text-faint">dgt.es</span>
+                  {t("land.exA1a")} <strong className="font-extrabold">{t("land.exA1b")}</strong>{" "}
+                  {t("land.exA1c")}
                 </p>
-                <p>
-                  {t("land.exA2")} <span className="font-mono text-[12px] text-faint">dgt.es</span>
-                </p>
-                <p>{t("land.exA3")}</p>
+                <p>{t("land.exA2")}</p>
               </div>
-              <figcaption className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
-                <span className="rounded-md border border-line px-2 py-0.5 font-mono text-[11.5px] text-green">
-                  {t("land.oficial")} · dgt.es
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-[13px]">
+                <span className="mr-1 font-bold text-faint">{t("land.sources")}</span>
+                <span className="rounded-full bg-[color-mix(in_oklab,var(--green)_15%,transparent)] px-3 py-1 font-bold text-green">
+                  dgt.es
                 </span>
-                <span className="rounded-md border border-line px-2 py-0.5 font-mono text-[11.5px] text-faint">
-                  boe.es
-                </span>
-              </figcaption>
-            </figure>
+                <span className="rounded-full bg-panel-hi px-3 py-1 font-bold text-muted">boe.es</span>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ---------------- Pruébalo ---------------- */}
         <section id="probar" className="scroll-mt-20 px-4 pb-20">
-          <div className="mx-auto max-w-6xl">
-            <Probar />
-          </div>
+          <Probar />
         </section>
 
-        {/* ---------------- Cómo contesta ---------------- */}
+        {/* ---------------- Por qué fiarse ---------------- */}
         <section className="border-y border-line bg-bg-soft px-4 py-20">
           <div className="mx-auto max-w-6xl">
-            <h2 className="max-w-2xl text-[30px] font-bold tracking-tight sm:text-[36px]">
-              {t("land.howTitle")}
+            <h2 className="text-center text-[34px] font-black tracking-tight sm:text-[44px]">
+              {t("land.whyTitle")}
             </h2>
-            <div className="mt-10 grid gap-10 md:grid-cols-3">
-              {PRINCIPIOS.map((p) => (
-                <div key={p.n} className="border-t border-line-hi pt-5">
-                  <span className="font-mono text-[13px] text-acento">{p.n}</span>
-                  <h3 className="mt-3 text-[17px] font-semibold">{t(p.t)}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t(p.d)}</p>
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              {MOTIVOS.map((m) => (
+                <div key={m.t} className="rounded-3xl border border-line bg-panel p-7">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[color-mix(in_oklab,var(--green)_15%,transparent)] text-green">
+                    <Check className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-5 text-[20px] font-extrabold">{t(m.t)}</h3>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{t(m.d)}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ---------------- Qué tiene ---------------- */}
+        {/* ---------------- Qué puedes hacer ---------------- */}
         <section className="px-4 py-20">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <h2 className="text-[30px] font-bold tracking-tight sm:text-[36px]">{t("land.insideTitle")}</h2>
-              <p className="mt-4 max-w-sm text-[15.5px] leading-relaxed text-muted">
-                {t("land.insideSub")}
-              </p>
-            </div>
-            <ul className="divide-y divide-line border-y border-line">
-              {SECCIONES.map((s) => (
-                <li key={s.nombre} className="grid gap-2 py-6 sm:grid-cols-[140px_1fr] sm:gap-6">
-                  <span className="text-[17px] font-semibold">{s.nombre}</span>
-                  <span className="text-[15px] leading-relaxed text-muted">{t(s.d)}</span>
-                </li>
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-center text-[34px] font-black tracking-tight sm:text-[44px]">
+              {t("land.insideTitle")}
+            </h2>
+            <div className="mt-12 grid gap-5 md:grid-cols-2">
+              {DENTRO.map((s) => (
+                <div key={s.t} className="rounded-3xl border border-line bg-panel p-7">
+                  <h3 className="text-[22px] font-black">{t(s.t)}</h3>
+                  <p className="mt-3 w-fit rounded-2xl bg-panel-hi px-4 py-2 text-[15px] font-semibold text-acento">
+                    {t(s.ej)}
+                  </p>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{t(s.d)}</p>
+                </div>
               ))}
-            </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- Preguntas ---------------- */}
+        <section className="border-t border-line px-4 py-20">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="text-center text-[34px] font-black tracking-tight sm:text-[44px]">
+              {t("land.faqTitle")}
+            </h2>
+            <dl className="mt-10 space-y-4">
+              {DUDAS.map((d) => (
+                <div key={d.p} className="rounded-3xl border border-line bg-panel px-6 py-5">
+                  <dt className="text-[17.5px] font-extrabold">{t(d.p)}</dt>
+                  <dd className="mt-2 text-[15.5px] leading-relaxed text-muted">
+                    {t(d.r).replace("{n}", n)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
         {/* ---------------- Precios ---------------- */}
         <section className="border-t border-line bg-bg-soft px-4 py-20">
           <div className="mx-auto max-w-5xl">
-            <h2 className="text-[30px] font-bold tracking-tight sm:text-[36px]">{t("land.pricingTitle")}</h2>
-            <p className="mt-4 text-[16px] text-muted">
-              {t("pricing.sub")}
-            </p>
-            <div className="mt-12">
+            <h2 className="text-center text-[34px] font-black tracking-tight sm:text-[44px]">
+              {t("land.pricingTitle")}
+            </h2>
+            <p className="mt-4 text-center text-[16px] text-muted">{t("pricing.sub")}</p>
+            <div className="mt-10">
               <ElegirPlan />
             </div>
-            <p className="mt-10">
-              <Link href="/precios" className="text-[14px] font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+            <p className="mt-10 text-center">
+              <Link
+                href="/precios"
+                className="text-[15px] font-bold text-muted underline-offset-4 hover:text-fg hover:underline"
+              >
                 {t("pricing.seeAll")}
               </Link>
             </p>
+          </div>
+        </section>
+
+        {/* ---------------- Último empujón ---------------- */}
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-3xl rounded-[2rem] bg-acento px-6 py-14 text-center text-on-accent">
+            <h2 className="text-[32px] font-black tracking-tight sm:text-[42px]">{t("land.endTitle")}</h2>
+            <p className="mx-auto mt-3 max-w-md text-[16.5px] font-semibold opacity-85">{t("land.endSub")}</p>
+            <Link
+              href="/chat"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-on-accent px-7 py-3.5 text-[16px] font-extrabold text-acento transition hover:opacity-90"
+            >
+              {t("land.cta")}
+              <Arrow className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       </main>
