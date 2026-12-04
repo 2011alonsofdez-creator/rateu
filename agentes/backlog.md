@@ -13,6 +13,105 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🔴 Reescribiste la portada entera anoche y el reclamo falso se volvió a teclear. Ya no es un P1 cogiendo polvo: es un P1 recommiteado.** `[origen: guardian 2026-12-04]`
+  Dos commits de anoche —19:23 y 22:58— cambian `kairo/src/app/page.tsx` casi
+  entero (288 líneas) y añaden 29 claves `land.*` nuevas a `i18n.tsx`. Entre
+  ellas, **escrita de nuevo y en los dos idiomas**:
+
+  | | |
+  |---|---|
+  | `land.kicker` (es) | *"Claude · Gemini · GPT — un solo asistente"* |
+  | `land.kicker` (en) | *"Claude · Gemini · GPT — one assistant"* |
+  | `/api/estado` hoy, 06:13 | **Claude: clave NO · GPT: clave NO** |
+
+  Son **49 días** sin clave directa de Claude ni de GPT, y el P1 que lo dice
+  lleva desde el **12-11** (22 días). Lo que cambia hoy es la lectura: no es
+  una página vieja que nadie ha repasado, es una página **nueva** en la que la
+  frase se volvió a escribir a mano.
+
+  **Y la portada no es una página cualquiera.** Es la primera que lee quien
+  llega, y la única promesa que hace antes de que nadie pruebe nada. Un
+  visitante que paga por "Claude · Gemini · GPT" y recibe Gemini tiene razón
+  en pedir la devolución.
+
+  **Lo que lo arregla hoy, sin decisión de nadie**: cambiar esa cadena por lo
+  que sí es verdad —Gemini, con diez modelos y búsqueda— y dejar los otros dos
+  para cuando tengan clave. Son dos líneas de `i18n.tsx`. *(Nuestra, cinco
+  minutos, en cuanto digas que sí: la portada es tuya y anoche la tocaste tú.)*
+  Y de paso, `hero.badge` dice lo mismo y **ya no lo usa nadie**: la portada
+  nueva no lo pinta. Si se queda, se queda como trampa para el siguiente que
+  busque esa frase.
+
+  **La alternativa, si quieres mantener la promesa en vez de quitarla**: poner
+  la clave de Anthropic o la de OpenAI. El propio `/api/estado` dice que
+  `ANTHROPIC_API_KEY` es opcional y que el Repuesto 2 es Claude. Eso es tuyo:
+  los secretos no los tocamos.
+
+- **🟡 Tercer día sin las cuatro líneas del prompt, y anoche escribiste a mano dos reglas contra inventar mientras la que falta es justo una regla contra inventar.** `[origen: guardian 2026-12-04]`
+  El verificador sigue en rojo en la pareja que decide (producción contra
+  producción): la sección `NO TE INVENTAS NADA. NUNCA.` de
+  `entrenamiento/prompt_kairo.txt` le falta este bloque, que sí está en
+  `prompt.ts`:
+
+  > *"En una pregunta que sigue a otra ("¿y solo o con Vox?", "¿y cuántos
+  > fueron?"), una cifra o un dato NUEVO solo si sale en lo buscado ahora
+  > mismo. Lo que no esté, no lo deduzcas: dilo."*
+
+  **Anoche no tocaste ni el prompt ni la copia** —lo he comprobado: tus siete
+  commits cambian `page.tsx`, `i18n.tsx`, `generar_ejemplos.py`,
+  `preguntas.txt`, el `route.ts` del examen y su workflow—. Lo que sí hiciste
+  es añadir **dos reglas nuevas al generador**, después de que tu examen
+  recién hecho pillara invenciones con aplomo:
+
+  - *"NADA DE APARTADOS DE RELLENO (…) cada apartado extra es sitio para
+    inventar, y el modelo pequeño que aprende de esto los rellena con datos
+    falsos."*
+  - *"Si la pregunta es sobre algo que no puedes saber (…) dilo en una frase y
+    di dónde mirarlo. No describas lo que suele poner."*
+
+  **Las dos van en la misma dirección que el bloque que falta**, y una de
+  ellas —el commit lo dice— nace de que el examen vio *"escaños mal
+  atribuidos al PP"*: un dato numérico nuevo metido con seguridad. Que es
+  exactamente lo que prohíbe el bloque que la copia no tiene.
+
+  Así que hoy no lo pido como higiene, lo pido como atajo: **estás escribiendo
+  a mano una regla que ya tenías escrita.** Pegar cuatro líneas cuesta menos
+  que redactar dos.
+
+  Y el dato que no mejora con el tiempo: `Generar ejemplos` corrió **dos veces
+  el 02-12** (08:21 y 09:52) con la copia ya incompleta. Después se arregla
+  reentrenando, no fusionando.
+
+- **🟡 El reloj de GitHub ha cruzado las 24 h de hueco, y la pasada diaria que lo tapa es la única que nadie comprueba.** `[origen: guardian 2026-12-04]`
+  **Medido hoy, con los 100 toques que devuelve la API** (03-11 → 03-12):
+
+  | | |
+  |---|---|
+  | Peor hueco de la serie | **26,2 h** (02-12 11:01 → 03-12 13:16) |
+  | Toques al día, últimos tres | **1 · 1 · 1** (antes 3) |
+  | Lo que pide el `cron` | **72** |
+  | Días sin un solo toque en 31 días | **0** |
+
+  **La última fila es la medición que pidió el guardián del 26-11 y nadie
+  había hecho**, y es buena noticia: el hito del mismo día —el único que no se
+  recupera, porque el papel sale de la ventana `dias between 0 and 7`— **no ha
+  perdido su oportunidad ni una vez en 31 días**. Lo que ha cambiado es el
+  margen: con huecos por encima de 24 h, un día entero en blanco pasa de
+  imposible a aritméticamente posible.
+
+  **Lo que lo tapa es el cron de Vercel** (`0 6 * * *` en `kairo/vercel.json`),
+  una pasada diaria garantizada. **Y es la única pieza del reloj que nadie
+  comprueba nunca**: lo pidió el guardián del **27-11** y sigue sin existir (7
+  días). Hoy eso importa más que entonces, porque el reloj de GitHub ha pasado
+  de tres pasadas a una.
+
+  **Lo que haría falta, y es tuyo porque toca `.github/workflows/`**: un
+  workflow que lea un contador de ejecuciones del endpoint —o que
+  `api/coworks/ejecutar` deje la fecha de su última pasada en algo que
+  `/api/estado` ya publique— y que avise si pasan más de 26 h sin ninguna. Con
+  eso el reloj deja de ser un acto de fe. *(Te lo puedo escribir y dejar
+  propuesto en el backlog; no lo meto yo en `.github/`.)*
+
 - **🟡 El motor de Kairo dobla de precio el 1 de enero, y tu ventana de lanzamiento empieza justo ahí. La cuenta ya está hecha.** `[origen: crecimiento 2026-12-02]`
   Confirmado hoy en la tabla oficial de la API: **0,75 $ hasta el 31-12 y
   1,50 $ desde el 1-1-2027** por millón de tokens de entrada; la salida, de
