@@ -3,16 +3,28 @@
 > Panel vivo. Lo actualiza `kairo-radar` cada 3 días. El histórico completo
 > está en `informes/`.
 
-**Última revisión**: 2026-12-01 ([informe](informes/2026-12-01-estado.md)),
-la decimoséptima
-**Semáforo general**: 🔴 **decimosexto rojo, y el motivo de hoy es la quietud: tres días sin que nadie toque el producto. Él no empuja una línea desde el 28-11 a las 12:14, y de los cinco commits de agentes de estos tres días NINGUNO toca `kairo/` —la primera ventana sin un solo cambio de producto, contra 6, 1, 5 y 6 en las cuatro anteriores—, en parte porque los días 29 y 30 no corrió ningún agente (séptima avería de entrega). Nada nuevo roto: Kairo contesta, el reloj da sus tres toques y su control diario pasa 13 de 13 todos los días. Pero lo que bloquea el lanzamiento está intacto desde el 25-11: cero legales publicados, sin `robots.txt` ni `sitemap.xml` (48 días), sin defensa contra inyección y 182 commits sin fusionar. Lo bueno del día: lo que entrena a su modelo ya tiene dos verificadores, y encenderlos destapó dos puntos ciegos en nuestras propias redes**
+**Última revisión**: 2026-12-04 ([informe](informes/2026-12-04-estado.md)),
+la decimoctava
+**Semáforo general**: 🟡 **y rompe dieciséis rojos seguidos, porque hoy no hay ningún problema bloqueando el lanzamiento: queda una sola acción, y por primera vez en 34 días no tiene fricción. `origin/main` ya es antepasado de la rama, así que la fusión es un avance directo: cero conflictos, nada que elegir. Se hizo a mano esta mañana después de demostrar, con una fusión de prueba en un árbol aparte, que el conflicto de `prompt.ts` NO tenía lado bueno —`--ours` rompía con TS2353 y `--theirs` rompe con TS2459, porque el archivo que choca arrastra a dos que no chocan—; el prompt fusionado tiene 24 secciones, la unión exacta, y nada se ha perdido de ningún lado. Y el sistema ha tenido sus tres mejores días: 15 commits, **6 tocando el producto** contra 0 de 5 del informe anterior, cero días perdidos y el checklist de salud sin un solo rojo. No es verde porque nada de eso ha llegado a nadie: 51 días sin `robots.txt`, 0 de 4 legales publicados, 20 de 30 en el banco de pruebas y, hasta esta mañana, una frase falsa en el resultado de Google —la `description` de `layout.tsx`, que nadie había mirado en nueve P1 sobre los motores—**
+Lo de antes: 🔴 **decimosexto rojo, y el motivo de hoy es la quietud: tres días sin que nadie toque el producto. Él no empuja una línea desde el 28-11 a las 12:14, y de los cinco commits de agentes de estos tres días NINGUNO toca `kairo/` —la primera ventana sin un solo cambio de producto, contra 6, 1, 5 y 6 en las cuatro anteriores—, en parte porque los días 29 y 30 no corrió ningún agente (séptima avería de entrega). Nada nuevo roto: Kairo contesta, el reloj da sus tres toques y su control diario pasa 13 de 13 todos los días. Pero lo que bloquea el lanzamiento está intacto desde el 25-11: cero legales publicados, sin `robots.txt` ni `sitemap.xml` (48 días), sin defensa contra inyección y 182 commits sin fusionar. Lo bueno del día: lo que entrena a su modelo ya tiene dos verificadores, y encenderlos destapó dos puntos ciegos en nuestras propias redes**
 Lo de antes: 🔴 **decimoquinto rojo, y el motivo de hoy es nuevo: está entrenando un modelo con una copia del prompt de hace tres días. `entrenamiento/prompt_kairo.txt` —el sistema con el que `generar_ejemplos.py` fabrica los ejemplos— tiene 229 líneas y 8 secciones contra las 324 y 12 de la rama, y le faltan los cuatro bloques de siempre, uno de ellos la defensa contra inyección. El generador estaba corriendo mientras se escribía este informe. Fusionar ha dejado de ser orden y limpieza: un merge arregla lo publicado, pero un modelo entrenado solo se arregla volviéndolo a entrenar. Lo demás sigue: cero documentos legales publicados, sin `robots.txt` ni `sitemap.xml` en producción (46 días), cero de las cinco páginas de intención, y 176 commits sin fusionar en 28 días. Y lo bueno, que es mucho: 21 commits suyos en tres días —su récord—, Kairo contestando cuatro días seguidos y la búsqueda aguantando con las tres claves de Gemini sin cuota**
 Lo de antes: 🔴 **decimocuarto rojo, y por primera vez el motivo no son preguntas sin contestar sino UNA SOLA ACCIÓN sin hacer. El retroceso de ayer está deshecho —las puertas vuelven a 2 de 22 porque Kairo contesta otra vez— y lo más viejo del backlog quedó cerrado anoche. Lo que bloquea el lanzamiento es que producción no tiene ni un documento legal publicado, no tiene la defensa contra inyección, y su propia FAQ de anoche manda a una política de privacidad que en producción NO EXISTE. Las tres se arreglan con una fusión que desde hoy no tiene conflictos**
 Lo de antes: 🔴 decimotercer rojo, y por primera vez en catorce revisiones Kairo ha ido HACIA ATRÁS: una puerta de lanzamiento que estaba abierta se ha cerrado. Las puertas pasan de 2 a 1 de 22, porque la que medía que un desconocido recibe su primera respuesta —la única que mide lo que convierte— lleva cuatro días en rojo**
 Lo de antes: 🔴 duodécimo rojo, y el motivo ya no se puede decir más corto: no falta trabajo, falta él. Todo lo que los agentes pueden tocar se está arreglando; todo lo que necesita una decisión suya está congelado, y lo más viejo lleva diecinueve días**
 Lo de antes: 🔴 undécimo rojo, por tres documentos legales terminados y cero publicados (sigue igual, quince días la política de cookies)
 
-> **Lo que ha cambiado de verdad (01-12)**: poco, y ese es el hallazgo. Tres
+> **Lo que ha cambiado de verdad (04-12)**: la fusión dejó de tener
+> conflictos, y eso no fue suerte. El banco de pruebas hizo la fusión en un
+> árbol aparte, probó las dos resoluciones cómodas, vio que las dos rompen el
+> build y dejó escritas las tres condiciones; después se resolvió a mano
+> cumpliéndolas. Y el reclamo de los motores salió de **siete** cadenas vivas,
+> incluida la que Google enseña debajo del título. Él volvió a trabajar: 11
+> commits en tres días, una portada nueva entera y **el primer vigilante que
+> comprueba si lo que Kairo dice es verdad** y no solo si responde. Lo que
+> sigue igual: la copia con la que entrena el modelo lleva 3 días sin la regla
+> que su propio examen echó en falta anoche.
+>
+> **Lo de antes (01-12)**: poco, y ese es el hallazgo. Tres
 > commits suyos el sábado por la mañana —tema oscuro por defecto y *"contesta a
 > todo menos daño"*, que quita al modo adolescente la negativa a ayudar con los
 > deberes— y silencio desde las 12:14. Dos días sin agentes. Y hoy, tres turnos:

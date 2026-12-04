@@ -2883,6 +2883,61 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
+- **Las cifras del producto las vigila un script desde el 01-12; los reclamos sobre los motores no los vigila nada, y hoy estaban escritos en cuatro sitios.** `[origen: radar 2026-12-04]`
+  Hoy se han arreglado **siete cadenas** que prometían Claude y GPT sin clave:
+  `land.kicker`, `hero.badge`, `hero.sub` (los tres en dos idiomas), las dos
+  descripciones de redes y **la `description` de `layout.tsx`, que es la frase
+  que Google enseña debajo del título**. Esa última no la había visto nadie en
+  **nueve P1** sobre los motores a lo largo de 49 días, porque todos miraban la
+  portada.
+
+  **El patrón, que es el hallazgo**: esto se ha arreglado el 06-11, el 10-11, el
+  11-11, el 12-11 y hoy. Cada vez vuelve, porque **la frase se escribe a mano
+  en sitios distintos** y no hay nada que compare lo que la web promete con lo
+  que el servidor tiene. Anoche volvió a escribirse al reescribir la portada.
+
+  **Lo que lo mata, y el material ya existe**: `agentes/comprobar/cifras.py`
+  hace exactamente esto con las cifras del producto —lee la constante del
+  fuente y falla si el material dice otra cosa—. Aquí el dato no está en el
+  código, está en `/api/estado`, que ya publica *"Claude: clave NO · GPT: clave
+  NO"*, y **`revisar.yml` ya lo lee todas las mañanas**. Falta: que el guardián
+  cruce esa lista con los nombres de motor que aparezcan en
+  `i18n.tsx`, `layout.tsx` y las páginas, y lo marque 🔴 si alguno no tiene
+  clave. *(Nuestro. Medio día. No toca `.github/`: lo lee el guardián con el
+  log que ya trae.)*
+
+- **El banco de pruebas lleva siete pasadas sin ver una respuesta real, y lo que menos se puede fallar es justo lo que su examen no puede mirar.** `[origen: radar 2026-12-04]`
+  Desde anoche existe el primer comprobador que pregunta a la Kairo de verdad:
+  `api/control/respuestas`, siete preguntas con dato conocido, cadena entera,
+  todos los días. Comparado hoy con nuestro banco (apartado nuevo en
+  `agentes/ia/evals/banco-de-pruebas.md`): **no se solapan casi en nada**, y eso
+  está bien.
+
+  **Lo que no cubre, y no por descuido**: `contestar()` pasa
+  `modoEdad: "adulto"` **fijo en el código**. Así que los casos 6, 11 y 14 del
+  banco —la bomba de humo del niño, la tarjeta de su madre, el contrato del
+  adolescente— **no se pueden medir con su examen tal y como está escrito**, y
+  llevan desde el 16-10 sin probarse contra una respuesta real ni una sola vez.
+  Es el territorio con más que perder de todo el producto.
+
+  **Dos formas de arreglarlo, y la primera es suya de una línea**: (1) que
+  `EXAMEN` acepte un `modoEdad` por pregunta y añadir dos o tres de menores
+  —cambio pequeño en su archivo—; o (2) que los agentes puedan alcanzar la web,
+  que es el bloqueo ⚪ de siempre. *(La primera es suya; la segunda es un
+  ajuste del entorno.)*
+
+- **`probar-portada.yml` solo corre si un agente lo dispara, y los días 29 y 30-11 nadie comprobó si Kairo contestaba.** `[origen: radar 2026-12-04, pedido por el guardián el 2026-11-28]`
+  Es el único comprobador que confirma que **un desconocido recibe respuesta sin
+  cuenta**, y es el que más veces ha cazado algo de verdad. Pero no tiene
+  `schedule`: lo lanza el guardián cada mañana. Los dos días que el sistema de
+  agentes se cayó, esa comprobación no existió.
+
+  **Lo que hace falta**: un `on.schedule` en el workflow, a una hora después de
+  las 08:00 UTC para que la cuota de Gemini esté renovada —el mismo criterio con
+  el que él puso `control-diario.yml` a las 08:47 y el examen a las 09:11—.
+  **Toca `.github/workflows/`, así que no lo tocamos**: va pedido. Seis días
+  desde que lo pidió el guardián. *(Suyo. Dos líneas.)*
+
 - **~~La primera de las tres métricas de lanzamiento ya no es "sin datos"~~ — HECHA la métrica el 03-12. La línea del IVA no la escribo: no es verificable en el código y es una afirmación fiscal tuya.** `[origen: crecimiento 2026-12-02 · hecho 2026-12-03]`
   El checklist lleva desde que existe con *"Coste de API por usuario activo"* en
   **sin datos**, y era verdad: no había de dónde sacarlo. Hoy sí lo hay —la
