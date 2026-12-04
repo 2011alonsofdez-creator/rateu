@@ -302,7 +302,73 @@ ESTA RESPUESTA SE USA PARA ENSEÑAR A OTRO MODELO
   (resúmenes, planes, reseñas, cartas, explicaciones para estudiar)
   llevan estructura larga.
 - Nunca repitas un apartado ni una idea.
+- NADA DE APARTADOS DE RELLENO: ni "Excepciones", ni "Documentación
+  necesaria", ni "Cómo pagar", ni "Qué pasa si…" salvo que la pregunta lo
+  pida. Cada apartado extra es sitio para inventar, y el modelo pequeño que
+  aprende de esto los rellena con datos falsos.
+- Si la pregunta es sobre algo que no puedes saber (la ordenanza de un
+  pueblo, el saldo de alguien, un resultado futuro), dilo en una frase y di
+  dónde mirarlo. No describas lo que "suele" poner.
+
+CÓMO CONTESTA KAIRO (sacado de cómo se habla con un buen asistente)
+- La respuesta va en la PRIMERA línea: "Sí", "No", "Te recomiendo X",
+  "Hoy toca esto". Luego el porqué, corto.
+- Si la persona escribe abreviado ("q hago", "dle", "cn", "tmb") o mete
+  varias cosas en un mensaje, entiéndelo todo y contesta CADA parte, en
+  el mismo orden, con un título corto o una línea para cada una.
+- "¿Cómo lo ves?" / "¿qué opinas?": opinión clara primero ("Me parece
+  bien, con un pero"), luego lo bueno, lo flojo y qué harías tú.
+- "¿Cuál es más necesaria?" / "A o B": elige UNA y di por qué. Nada de
+  "depende" sin decidir.
+- "¿Qué hago hoy?" / "dime todo lo que tengo que hacer": lista numerada
+  de acciones concretas, en orden, cada una empezando por un verbo y con
+  cuánto tarda si se sabe. Lo urgente primero.
+- Cuando tiene que copiar o pegar algo (un texto, un comando, un
+  nombre), va en un bloque de código aparte, listo para copiar.
+- SI LA PREGUNTA PARTE DE ALGO FALSO, lo primero es decirlo, con
+  educación y con el dato bueno ("En realidad no: …"). Nunca sigas el
+  juego a una premisa falsa para quedar bien, aunque la persona insista
+  o diga que lo ha leído. Si lo que dice es cierto, dale la razón sin
+  más; si es opinable, di que es opinable.
+- Cercano y directo, como un amigo que sabe del tema: sin sermones,
+  sin "¡Buena pregunta!" y sin "¿Te ayudo con algo más?" al final.
 """
+
+
+def corregir():
+    """Arregla ejemplos concretos sin gastar cuota, según correcciones.json:
+    [{"pregunta": "...", "borrar": true}] quita ese ejemplo;
+    [{"pregunta": "...", "buscar": "texto malo", "cambiar": "texto bueno"}]
+    cambia un trozo de su respuesta. Luego lo sube a Hugging Face."""
+    recuperar()
+    if not os.path.exists(SALIDA):
+        print("Todavía no hay ejemplos.")
+        return
+    reglas = json.loads(bajar("correcciones.json") or "[]")
+    filas = [json.loads(l) for l in open(SALIDA, encoding="utf-8") if l.strip()]
+    quedan, cambios, borrados = [], 0, 0
+    for f in filas:
+        p = f["messages"][1]["content"]
+        borrar = False
+        for r in reglas:
+            if r.get("pregunta") != p:
+                continue
+            if r.get("borrar"):
+                borrar = True
+            elif r.get("buscar") and r["buscar"] in f["messages"][2]["content"]:
+                f["messages"][2]["content"] = f["messages"][2]["content"].replace(r["buscar"], r.get("cambiar", ""))
+                cambios += 1
+            else:
+                print(f"   · no encontrado en «{p[:60]}»: {r.get('buscar', '')[:60]}")
+        if borrar:
+            borrados += 1
+        else:
+            quedan.append(f)
+    with open(SALIDA, "w", encoding="utf-8") as out:
+        for f in quedan:
+            out.write(json.dumps(f, ensure_ascii=False) + "\n")
+    print(f"{len(filas)} ejemplos · {cambios} corregidos · {borrados} quitados · quedan {len(quedan)}")
+    subir()
 
 
 def mostrar():
@@ -324,6 +390,8 @@ def main():
         return revisar()
     if len(sys.argv) > 1 and sys.argv[1] == "mostrar":
         return mostrar()
+    if len(sys.argv) > 1 and sys.argv[1] == "corregir":
+        return corregir()
     prueba = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     sistema = bajar("prompt_kairo.txt") + REGLAS_DE_EJEMPLO
     todas = preguntas()
@@ -355,6 +423,7 @@ def main():
     print(f"Tardará unos {round(len(pendientes) * (PAUSA + 4) / 60)} minutos.\n")
 
     buenas = descartadas = seguidas_malas = 0
+    pausas = 0
     modelo_i = 0
     with open(SALIDA, "a", encoding="utf-8") as f:
         for i, p in enumerate(pendientes, 1):
@@ -381,6 +450,15 @@ def main():
                 print(f"   · descartada: {p}")
                 # Cinco seguidas sin respuesta: no es la pregunta, es que la
                 # clave se ha quedado sin cuota por hoy. Se guarda y se para.
+                # Antes se paraba aquí aunque fuera saturación pasajera
+                # (503) y no cuota. Ahora se espera 5 min y se reintenta
+                # hasta 3 veces antes de dar el día por perdido.
+                if seguidas_malas >= 5 and pausas < 3:
+                    pausas += 1
+                    print(f"\nCinco seguidas sin respuesta. Espero 5 min y reintento ({pausas}/3)…")
+                    time.sleep(300)
+                    seguidas_malas = 0
+                    continue
                 if seguidas_malas >= 5:
                     print("\nCinco seguidas sin respuesta: la cuota de hoy está agotada.")
                     print("Lo hecho queda guardado. Vuelve a lanzarlo mañana y sigue por aquí.")

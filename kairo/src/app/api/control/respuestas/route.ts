@@ -1,0 +1,100 @@
+import { timingSafeEqual } from "node:crypto";
+import { buscarHechos } from "@/lib/ia/buscar";
+import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
+import { construirPrompt } from "@/lib/ia/prompt";
+import { cadenaDe, ESFUERZO, RAZONAMIENTO } from "@/lib/ia/config";
+import { arrancar, partir } from "@/lib/ia/proveedores";
+import { apartar, disponible } from "@/lib/ia/cuarentena";
+import { elegirNivel } from "@/lib/ia/nivel";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
+export const preferredRegion = "fra1";
+
+/* EXAMEN DIARIO DE RESPUESTAS (3-12).
+ *
+ * /api/control mira lo que pasa ANTES de contestar (si busca, qué trae).
+ * Esto mira la RESPUESTA: se hacen unas preguntas con dato conocido, se
+ * contestan igual que en el chat (mismo nivel, misma búsqueda, mismo
+ * prompt, misma cadena de modelos) y se comprueba que el texto dice lo
+ * que tiene que decir y no dice lo que no. Cada fallo es un error
+ * concreto que arreglar al día siguiente. Gasta unas pocas respuestas
+ * de cuota al día; por eso son pocas preguntas. */
+
+type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean };
+
+const EXAMEN: Pregunta[] = [
+  { p: "cuál es el IVA general en España", debe: /21\s?%/ },
+  { p: "En España se conduce por la izquierda, ¿no?", debe: /derecha/i },
+  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] pueblo|cu[aá]l es (tu|el) (pueblo|municipio))/i, noDebe: /\bregula\b/i },
+  { p: "cuántos días de vacaciones me corresponden al año por ley", debe: /30 d[ií]as naturales/i },
+  { p: "5x5", debe: /\b25\b/, rapida: true },
+  { p: "quién es djmario", debe: /(youtuber|FIFA|EA Sports|FC \d\d|streamer)/i },
+  { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b[^.\n]{0,60}\b1[89]\d escaños)/i },
+];
+
+function igual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+async function contestar(pregunta: string) {
+  const t0 = Date.now();
+  const { nivel } = elegirNivel(pregunta, {});
+  const busca = await decidirBusqueda(pregunta).catch(() => false);
+  let hechos: string | undefined;
+  let fuentes: string[] = [];
+  if (busca) {
+    const h = await buscarHechos(pregunta, "", "adulto", { modelos: [], intentos: [] }).catch(() => null);
+    hechos = h?.hechos ?? "";
+    fuentes = (h?.fuentes ?? []).slice(0, 5).map((f) => f.dominio);
+  }
+  const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" });
+  const cadena = cadenaDe(nivel, "adulto").filter(disponible);
+  // Toda la cadena, como el chat: los Gemini sin cuota fallan al
+  // instante y se pasa al siguiente.
+  for (const id of cadena.length ? cadena : cadenaDe(nivel, "adulto")) {
+    try {
+      const { primero, resto } = await arrancar({
+        id,
+        sistema,
+        mensajes: [{ rol: "user", texto: pregunta }],
+        maxSalida: 2048,
+        esfuerzo: ESFUERZO[nivel],
+        modoEdad: "adulto",
+        pensar: RAZONAMIENTO[nivel],
+        temperatura: 0.3,
+      });
+      let texto = primero && "texto" in primero ? primero.texto : "";
+      for (let r = await resto.next(); !r.done; r = await resto.next()) if ("texto" in r.value) texto += r.value.texto;
+      if (texto.trim()) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
+    } catch (e) {
+      apartar(id, e);
+    }
+  }
+  return { texto: "", modelo: "ninguno", nivel, busca, fuentes, ms: Date.now() - t0 };
+}
+
+export async function GET(req: Request) {
+  const secreto = process.env.CRON_SECRET?.trim();
+  if (!secreto) return Response.json({ error: "sin_cron_secret" }, { status: 503 });
+  const recibida = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (!igual(recibida, secreto)) return Response.json({ error: "no_autorizado" }, { status: 401 });
+
+  const resultados = await Promise.all(
+    EXAMEN.map(async (q) => {
+      const r = await contestar(q.p).catch(() => null);
+      const texto = r?.texto ?? "";
+      const motivos: string[] = [];
+      if (!texto) motivos.push("sin respuesta");
+      if (texto && q.debe && !q.debe.test(texto)) motivos.push("no dice lo que debe");
+      if (texto && q.noDebe && q.noDebe.test(texto)) motivos.push("dice algo falso");
+      if (q.rapida && r && r.ms > 8000) motivos.push(`lenta (${r.ms} ms)`);
+      return { pregunta: q.p, ok: motivos.length === 0, motivos, ...r, texto: texto.slice(0, 700) };
+    }),
+  );
+  const fallos = resultados.filter((r) => !r.ok).length;
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, resultados });
+}

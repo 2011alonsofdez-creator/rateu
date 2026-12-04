@@ -10,7 +10,7 @@ import { partir } from "./proveedores";
 import { articulosDe, comoFuentes, comoHechos } from "./wikipedia";
 import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, consultaDe, noticiasDe } from "./noticias";
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
-import { buscarYLeer, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
+import { buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
 import type { ModoEdad } from "@/lib/planes";
 import type { Fuente } from "@/lib/tipos";
 
@@ -125,7 +125,7 @@ export async function buscarHechos(
   /* Wikipedia solo para "quién es / qué es" o cuando se nombra algo con
      mayúscula: para "huelga ferroviaria" traería un artículo genérico. */
   const conWiki =
-    /(qui[eé]n(es)? (es|son|fue|fueron|era)|qu[eé] (es|son|era|fue)|historia de|biograf[ií]a)/i.test(pregunta) ||
+    /(qui[eé]n(es)? (es|son|fue|fueron|era)|qu[eé] (es|son|era|fue)|historia de|biograf[ií]a|resum|cap[ií]tulo|sinopsis|argumento)/i.test(pregunta) ||
     /\s\p{Lu}\p{L}{2,}/u.test(pregunta);
 
   /* PREGUNTAS DE SEGUIMIENTO. "el youtuber", "¿y la fecha?", "pero se le
@@ -144,8 +144,11 @@ export async function buscarHechos(
 
   const antes = Date.now();
   const quiereWiki = conWiki || corta || seguimiento;
+  const sobreAlguien =
+    /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de)/i.test(consulta) ||
+    (corta && Boolean(clave.length));
   const libres = Promise.all([
-    noticiasDe(consulta, 5000).catch(() => []),
+    noticiasDe(consulta, 5000, sobreAlguien ? 30 : 3).catch(() => []),
     /* Wikipedia en español y, si no tiene nada, en inglés: de muchos
        youtubers, juegos y productos solo hay artículo en inglés. */
     quiereWiki
@@ -157,11 +160,20 @@ export async function buscarHechos(
               : [...es, ...(await articulosDe(consulta, "en", 4000).catch(() => []))],
           )
       : Promise.resolve([]),
-    // Buscadores web con clave (Tavily/Brave) + leer las mejores páginas.
+    // Buscadores web (DuckDuckGo sin clave; Tavily/Brave si hay) + leer las mejores páginas.
     hayBuscadorLibre() ? buscarYLeer(consulta, clave, 9000).catch(() => []) : Promise.resolve([]),
+    /* Si es sobre una persona (o un creador), su canal de YouTube: nombre,
+       suscriptores y de qué va, que es lo que más se pregunta. */
+    sobreAlguien
+      ? Promise.all([
+          canalesDe(clave.join(" ") || consulta, clave, 5000).catch(() => []),
+          wikiDeYoutubers(clave, 5000).catch(() => []),
+        ]).then(([c, w]) => [...w, ...c])
+      : Promise.resolve([]),
   ]);
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
-  const [todasNoticias, todosArticulos, todasWeb] = await libres;
+  const [todasNoticias, todosArticulos, webSola, canales] = await libres;
+  const todasWeb = [...canales, ...webSola];
   /* Sin buscador con clave, al menos se LEEN las 2 primeras páginas que
      ha encontrado el buscador principal (3 s como mucho): un fragmento
      dice que hay algo; el párrafo dice qué. */
@@ -170,7 +182,16 @@ export async function buscarHechos(
     : principal?.busco && principal.fuentes.length
       ? await buscarYLeer(consulta, clave, 3000, principal.fuentes.filter((f) => f.tipo === "web").map((f) => f.url).slice(0, 2)).catch(() => [])
       : [];
-  const web = webs.filter((w) => w.leida || habla(`${w.titulo} ${w.texto}`, clave));
+  /* Fuera lo viejo: si la pregunta no habla de un año concreto, una
+     página con un año de hace dos o más en la dirección o el título
+     ("/2016/10/…", "elecciones 2019") es de otra cosa. Con "quién ganó
+     las elecciones" salían Trump en 2016 y México en 2021. */
+  const anioActual = new Date().getFullYear();
+  const pideAnio = /\b(19|20)\d{2}\b/.test(pregunta);
+  const vieja = (t: string) =>
+    !pideAnio &&
+    [...t.matchAll(/(?:^|[^\d])((?:19|20)\d{2})(?:[^\d]|$)/g)].some((m) => Number(m[1]) <= anioActual - 2);
+  const web = webs.filter((w) => !vieja(`${w.url} ${w.titulo}`) && (w.leida || habla(`${w.titulo} ${w.texto}`, clave)));
   /* Fuera lo que no habla de lo que se pregunta: un artículo de Beckham
      no responde nada sobre DjMario, y si llega al prompt el modelo saca
      conclusiones de él ("no aparece por FIFA"). */
@@ -196,6 +217,19 @@ export async function buscarHechos(
 
   if (principal?.busco && principal.hechos.trim()) {
     const vistas = new Set(principal.fuentes.map((f) => f.url));
+    /* Si lo "principal" es solo el repuesto (titulares o Wikipedia,
+       porque Gemini no tenía cuota) y hay páginas web de verdad, las
+       páginas van DELANTE: lo que se lee primero es lo que más pesa, y
+       un párrafo de la web oficial vale más que un titular. */
+    const deRepuesto = /^(google-noticias|wikipedia)/.test(principal.modelo);
+    if (deRepuesto && web.length) {
+      const vistasWeb = new Set(masFuentes.map((f) => f.url));
+      return {
+        ...principal,
+        hechos: `${extra}\n\nAdemás:\n${principal.hechos.trim()}`,
+        fuentes: [...masFuentes, ...principal.fuentes.filter((f) => !vistasWeb.has(f.url))].slice(0, 16),
+      };
+    }
     return {
       ...principal,
       hechos: `${principal.hechos.trim()}\n\nAdemás, de otras fuentes:\n${extra}`,
@@ -235,12 +269,20 @@ function palabrasClave(texto: string): string[] {
 /** ¿Habla este texto de alguna de las palabras clave? Sin claves, sí. */
 function habla(texto: string, clave: string[]): boolean {
   if (!clave.length) return true;
-  const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return clave.some((w) => t.includes(w));
+  /* Sin letras repetidas a los dos lados: "djmario" tiene que casar con
+     "DjMaRiiO", "auronplay" con "AuronPlayy". Antes no casaban y se
+     tiraban justo los resultados buenos. */
+  const t = suelto(texto);
+  return clave.some((w) => t.includes(suelto(w)));
+}
+
+/** Minúsculas, sin tildes y sin letras repetidas seguidas. */
+export function suelto(texto: string): string {
+  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1+/g, "$1");
 }
 
 /** ¿Es una pregunta que se apoya en lo anterior? */
-function esSeguimiento(pregunta: string): boolean {
+export function esSeguimiento(pregunta: string): boolean {
   const t = pregunta.trim().toLowerCase();
   if (t.split(/\s+/).length <= 4) return true;
   if (/^(y|pero|entonces|vale|ok|osea|o sea)\b/.test(t)) return true;

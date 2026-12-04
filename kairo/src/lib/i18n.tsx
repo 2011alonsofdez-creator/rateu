@@ -66,6 +66,40 @@ const dict = {
     "hero.cta2": "Ver cómo funciona",
     "hero.note": "Sin tarjeta. {n} créditos gratis cada día.",
 
+    /* PORTADA DE ASISTENTE, NO DE AGENTE.
+       Antes el titular era «la IA que trabaja cuando tú no», que es
+       lo que promete un agente. Kairo es un asistente: le preguntas y
+       te contesta bien, con fuentes. Eso es lo que se vende ahora. */
+    "land.kicker": "Claude · Gemini · GPT — un solo asistente",
+    "land.title1": "Pregunta lo que sea.",
+    "land.title2": "Kairo lo",
+    "land.titleAccent": "comprueba",
+    "land.title3": "antes de contestarte.",
+    "land.sub": "Un asistente que busca en fuentes fiables cuando hace falta, te dice de dónde sale cada dato y te contesta claro. Lo sencillo, al momento.",
+    "land.cta2": "Probarlo sin cuenta",
+    "land.you": "Tú",
+    "land.exQ": "¿Puedo recurrir una multa de 200 € por exceso de velocidad?",
+    "land.exA1a": "Sí. Tienes",
+    "land.exA1b": "20 días naturales",
+    "land.exA1c": "desde que te la notifican para presentar alegaciones",
+    "land.exA2": "Ojo: si pagas en esos 20 días te descuentan la mitad (100 €), pero entonces renuncias a recurrir",
+    "land.exA3": "Lo que más se suele mirar: que el radar tuviera la verificación al día y que la foto identifique bien el coche.",
+    "land.oficial": "oficial",
+    "land.howTitle": "Cómo contesta",
+    "land.p1t": "Busca cuando hace falta, y solo entonces",
+    "land.p1d": "Si preguntas cuánto es el 15 % de 240, te lo dice al momento. Si preguntas por una ley, un precio o alguien famoso, lo mira antes de contestar.",
+    "land.p2t": "Cada dato, con su fuente al lado",
+    "land.p2d": "Prefiere webs oficiales y medios serios, y te pone de dónde sale cada cifra para que lo compruebes tú si quieres.",
+    "land.p3t": "No te da la razón por darla",
+    "land.p3d": "Si la pregunta parte de algo falso, te lo dice. Y si le corriges, lo vuelve a mirar en vez de pedirte perdón y cambiar de opinión.",
+    "land.insideTitle": "Qué tiene dentro",
+    "land.insideSub": "Cuatro cosas, hechas bien. Kairo elige por ti el modelo que mejor va para cada pregunta.",
+    "land.chatD": "Pregúntale lo que sea. Rápido para lo sencillo; Forja para pensarlo más; MEGA junta tres modelos y te da una sola respuesta.",
+    "land.paperworkD": "Le subes una multa, una beca o un contrato y te explica qué es, qué tienes que hacer y hasta cuándo. Y te avisa antes de que venza.",
+    "land.gistD": "Pegas un vídeo o un enlace y te sale el resumen por partes, con los minutos para ir a lo que te interesa.",
+    "land.codeD": "Le dices qué herramienta necesitas y te la escribe: un archivo que se abre con doble clic, sin instalar nada.",
+    "land.pricingTitle": "Precios",
+
     "brains.title": "Tres cerebros. Una sola IA.",
     "brains.sub":
       "No eliges modelo porque no deberías tener que saber cuál es mejor. Kairo lo decide en milisegundos según lo que le pides.",
@@ -758,6 +792,36 @@ const dict = {
     "hero.cta2": "See how it works",
     "hero.note": "No card required. {n} free credits every day.",
 
+    "land.kicker": "Claude · Gemini · GPT — one assistant",
+    "land.title1": "Ask anything.",
+    "land.title2": "Kairo",
+    "land.titleAccent": "checks it",
+    "land.title3": "before answering you.",
+    "land.sub": "An assistant that searches reliable sources when it needs to, tells you where every fact comes from and answers clearly. Simple things, instantly.",
+    "land.cta2": "Try it without an account",
+    "land.you": "You",
+    "land.exQ": "Can I appeal a €200 speeding fine?",
+    "land.exA1a": "Yes. You have",
+    "land.exA1b": "20 calendar days",
+    "land.exA1c": "from notification to file an appeal",
+    "land.exA2": "Careful: paying within those 20 days halves the fine (€100), but you give up the right to appeal",
+    "land.exA3": "What usually gets checked: that the speed camera's calibration was up to date and that the photo clearly identifies the car.",
+    "land.oficial": "official",
+    "land.howTitle": "How it answers",
+    "land.p1t": "Searches when it needs to, and only then",
+    "land.p1d": "Ask what 15% of 240 is and you get it instantly. Ask about a law, a price or someone famous and it checks before answering.",
+    "land.p2t": "Every fact, with its source next to it",
+    "land.p2d": "It prefers official sites and serious media, and shows where each figure comes from so you can check it yourself.",
+    "land.p3t": "It won't agree just to please you",
+    "land.p3d": "If your question starts from something false, it tells you. And if you correct it, it checks again instead of apologising and flipping.",
+    "land.insideTitle": "What's inside",
+    "land.insideSub": "Four things, done well. Kairo picks the best model for each question for you.",
+    "land.chatD": "Ask anything. Fast for simple things; Forja to think harder; MEGA combines three models into one answer.",
+    "land.paperworkD": "Upload a fine, a grant or a contract and it explains what it is, what you need to do and by when. And it reminds you before the deadline.",
+    "land.gistD": "Paste a video or a link and get a section-by-section summary, with timestamps to jump to what matters.",
+    "land.codeD": "Tell it what tool you need and it writes it: a file that opens with a double click, nothing to install.",
+    "land.pricingTitle": "Pricing",
+
     "brains.title": "Three minds. One AI.",
     "brains.sub":
       "You don't pick a model, because you shouldn't have to know which one is better. Kairo decides in milliseconds based on what you ask.",
@@ -1382,6 +1446,9 @@ type Ui = {
 
 const UiContext = createContext<Ui | null>(null);
 
+/** Dónde se guarda el tema elegido en Ajustes. */
+export const CLAVE_TEMA = "kairo.tema.v2";
+
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
   const [theme, setTheme] = useState<Theme>("dark");
@@ -1392,8 +1459,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
     try {
       const l = localStorage.getItem("kairo.lang");
       if (l === "es" || l === "en") setLangState(l);
-      const th = localStorage.getItem("kairo.theme");
+      /* Clave nueva (1-12): la vieja guardaba el tema solo con abrir la
+         página y arrastraba un "claro" de cuando el botón estaba a mano.
+         Ahora solo se guarda cuando se cambia en Ajustes, y si no hay
+         nada guardado, oscuro. */
+      const th = localStorage.getItem(CLAVE_TEMA);
       if (th === "dark" || th === "light") setTheme(th);
+      localStorage.removeItem("kairo.theme");
     } catch {
       /* preferencias por defecto */
     }
@@ -1403,7 +1475,6 @@ export function UiProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.lang = lang;
     try {
-      localStorage.setItem("kairo.theme", theme);
       localStorage.setItem("kairo.lang", lang);
     } catch {
       /* no se puede guardar: la sesión actual funciona igual */
@@ -1419,7 +1490,17 @@ export function UiProvider({ children }: { children: ReactNode }) {
       t,
       setLang: setLangState,
       toggleLang: () => setLangState((l) => (l === "es" ? "en" : "es")),
-      toggleTheme: () => setTheme((v) => (v === "dark" ? "light" : "dark")),
+      // El único sitio que guarda el tema: el botón de Ajustes.
+      toggleTheme: () =>
+        setTheme((v) => {
+          const nuevo = v === "dark" ? "light" : "dark";
+          try {
+            localStorage.setItem(CLAVE_TEMA, nuevo);
+          } catch {
+            /* sin guardar: vale para esta visita */
+          }
+          return nuevo;
+        }),
     }),
     [lang, theme, t],
   );

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(CASA),
   title: "Kairo — La IA que trabaja cuando tú no",
   description:
-    "Kairo usa Claude, Gemini y GPT a la vez y elige el mejor modelo para cada tarea. Con Co-Works programados que trabajan mientras no estás.",
+    "Kairo usa Claude, Gemini y GPT a la vez y elige el mejor modelo para cada tarea. Lee tus papeles oficiales y crea aplicaciones.",
   openGraph: {
     title: "Kairo — La IA que trabaja cuando tú no",
     description:
@@ -56,7 +56,7 @@ export const viewport: Viewport = {
 const themeScript = `
 (function(){
   try {
-    var t = localStorage.getItem('kairo.theme');
+    var t = localStorage.getItem('kairo.tema.v2');
     document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     var l = localStorage.getItem('kairo.lang');
     if (l) document.documentElement.lang = l;

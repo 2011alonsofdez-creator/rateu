@@ -220,6 +220,61 @@ export type Veredicto = "si" | "no" | "duda";
 
 /** Lo que dicen las reglas: buscar, no buscar, o no está claro (y
  *  entonces decide un modelo rápido, ver decidir-busqueda.ts). */
+/* PREGUNTAS SOBRE ALGUIEN O ALGO CONCRETO: SIEMPRE SE BUSCA (25-11).
+ *
+ * "quién es djmario", "q sabes de auronplay", "cuántos subs tiene X":
+ * antes caían en "duda", la duda la resolvía un modelo rápido y, cuando
+ * ese modelo estaba sin cuota (casi siempre), decidía si había una
+ * palabra en MAYÚSCULA. Escribiendo en minúscula, como escribe todo el
+ * mundo, no buscaba y contestaba de memoria otra persona. Con estas
+ * frases no hay duda posible: se busca. */
+const SOBRE_ALGUIEN: RegExp[] = [
+  /(^|[^a-z])(quien|quienes) (es|son|era|eran|fue|fueron)\b/,
+  /\b(sabes|conoces) (quien|quienes|a|al|de|del)\b/,
+  /\b(que|q|k) (sabes|me dices|me cuentas) (de|del|sobre)\b/,
+  /\b(hablame|cuentame|dime( cosas)?|info|informacion|biografia) (de|del|sobre|acerca)\b/,
+  /\b(cuantos|cuantas) (subs|suscriptores|seguidores|followers|visitas|views|anos|años|hijos|titulos|goles|premios)\b/,
+  /\b(que|q|cuanta|cuantos) (edad|anos|años) (tiene|tenia)\b/,
+  /\b(donde|de donde) (vive|es|nacio|juega|trabaja)\b/,
+  /\b(nombre real|patrimonio|cuanto (gana|cobra|dinero tiene)|novia|novio|pareja de|esposa de|marido de)\b/,
+  /\b(a que se dedica|por que es (famoso|famosa|conocido|conocida)|de que (va|trata) (su|el) canal)\b/,
+];
+
+/* LO QUE SE CONTESTA AL MOMENTO, SIN BUSCAR (25-11).
+ *
+ * "5x5", "raíz de 144", "cómo se dice perro en inglés", "qué día es
+ * hoy", "capital de Francia": buscar aquí solo añade segundos. La fecha
+ * y la hora ya las tiene el prompt; lo demás es cálculo o conocimiento
+ * de siempre. Va ANTES que las pistas, porque "hoy" en "qué día es hoy"
+ * no pide noticias. */
+const AL_MOMENTO: RegExp[] = [
+  // Cuentas: "5x5", "12*7", "cuanto es 30/4", "15% de 240", "raiz de 144"
+  /^[\s\d.,+\-*/x×÷^()=%?¿]+$/,
+  /\b(cuanto|q|que) (es|son|da|sale)\s*[\d(]/,
+  /\b(raiz|potencia|cuadrado|cubo|factorial|logaritmo|porcentaje|por ciento|mitad|doble|triple) (de|del)\b/,
+  /\d+\s*(%|por ciento) de [^\d]{0,20}\d/,
+  /\d\s*(por|entre|mas|más|menos|elevado a|x)\s*\d/,
+  /\b(raiz|raíz) (cuadrada|cubica|cúbica) de\b/,
+  /\b(calcula|calculame|resuelve|suma|resta|multiplica|divide|deriva|integra|simplifica)\b/,
+  // Idioma
+  /\b(como se dice|como se escribe|como se pronuncia|traduce|traduceme|traduccion de|en ingles|en frances|en aleman|en italiano|en portugues)\b/,
+  /\b(sinonimo|sinonimos|antonimo|antonimos|plural de|femenino de|conjuga|conjugacion|se escribe con)\b/,
+  // Fecha y hora (ya van en el prompt)
+  /^(y )?(q|que|k) (dia|fecha|hora|mes|ano|año) (es|son|estamos|tenemos)( hoy)?\b/,
+  /^(q|que|k) dia de la semana (es|cae|fue)\b/,
+  // Saber de siempre
+  /\b(capital de|cuantos dias tiene|cuantas patas|cuantos huesos|cuantos planetas|cuantos continentes|formula del|formula de la|tabla del)\b/,
+  /^(hola|holi|buenas|hey|ey|gracias|vale|ok|okey|perfecto|genial|jaja\w*|xd|adios|chao|buenas noches|buenos dias)\b/,
+];
+
+/* RESÚMENES POR CAPÍTULOS DE UNA OBRA CONCRETA: se busca (28-11), para
+   tener la lista real de capítulos y lo que pasa en cada uno en vez de
+   fiarse de la memoria. "Este libro / este texto" no: eso es un archivo
+   o algo pegado, y se trabaja con lo que viene. */
+const POR_CAPITULOS =
+  /\b(resumen|resume|resumeme|resúmeme|resumir|sinopsis|argumento)\b.*\b(por |cada )?(capitulos?|capítulos?|episodios?|temporadas?|actos|tratados|partes|cantos)\b/;
+const ESTE = /\b(este|esta|estos|el siguiente|lo siguiente|adjunto|que te paso|que te he pasado)\b/;
+
 export function veredicto(pregunta: string, hoy = new Date()): Veredicto {
   const texto = sinTildes(pregunta.trim());
   if (texto.length < 3) return "no";
@@ -228,8 +283,11 @@ export function veredicto(pregunta: string, hoy = new Date()): Veredicto {
   if (texto.length > 2000) return "no";
 
   if (NUNCA.some((re) => re.test(texto))) return "no";
+  if (POR_CAPITULOS.test(texto.toLowerCase()) && !ESTE.test(texto.toLowerCase())) return "si";
+  if (AL_MOMENTO.some((re) => re.test(texto.toLowerCase()))) return "no";
   if (llevaAnioReciente(texto, hoy)) return "si";
   if (PISTAS.some((re) => re.test(texto))) return "si";
+  if (SOBRE_ALGUIEN.some((re) => re.test(texto.toLowerCase()))) return "si";
 
   // Las flojas valen solo si no estamos hablando de hace décadas.
   if (!llevaAnioViejo(texto, hoy) && DEBILES.some((re) => re.test(texto))) return "si";
