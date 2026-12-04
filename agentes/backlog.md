@@ -13,7 +13,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
-- **🔴 Reescribiste la portada entera anoche y el reclamo falso se volvió a teclear. Ya no es un P1 cogiendo polvo: es un P1 recommiteado.** `[origen: guardian 2026-12-04]`
+- **~~🔴 Reescribiste la portada entera anoche y el reclamo falso se volvió a teclear~~ — ARREGLADO EN LA RAMA el 04-12, y buscándolo salió otra peor: la frase que sale en Google.** `[origen: guardian 2026-12-04 · hecho 2026-12-04]`
   Dos commits de anoche —19:23 y 22:58— cambian `kairo/src/app/page.tsx` casi
   entero (288 líneas) y añaden 29 claves `land.*` nuevas a `i18n.tsx`. Entre
   ellas, **escrita de nuevo y en los dos idiomas**:
@@ -46,6 +46,35 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   la clave de Anthropic o la de OpenAI. El propio `/api/estado` dice que
   `ANTHROPIC_API_KEY` es opcional y que el Repuesto 2 es Claude. Eso es tuyo:
   los secretos no los tocamos.
+
+  **Hecho el 04-12, y el hallazgo del día no es el que estaba apuntado.**
+  Buscando dónde más vivía el reclamo apareció **la `description` de
+  `layout.tsx`**: *"Kairo usa Claude, Gemini y GPT a la vez"*. Esa es la frase
+  que **Google enseña debajo del título** a quien busca Kairo sin haber entrado
+  nunca. O sea **la frase falsa con más alcance de toda la web**, y no estaba
+  en ningún informe: los nueve P1 sobre los motores miraban siempre la
+  portada.
+
+  Arregladas las **siete cadenas vivas**, en los dos idiomas: `land.kicker`
+  (lo que la portada nueva pinta), la `description` de `layout.tsx`, las dos
+  descripciones de redes (`openGraph` y `twitter`, que decían "Tres modelos"),
+  y `hero.badge` y `hero.sub`, que están **sin usar** desde la portada nueva
+  pero decían lo mismo y se habrían quedado de trampa. Más el comentario de
+  `api/probar/route.ts` que se apoyaba en la frase vieja.
+
+  Lo que ahora dice: **"Varios motores de IA"**. Es verdad hoy —`/api/estado`
+  contesta *"cerebros conectados: gemini, extra"*, con diez modelos de Gemini
+  que saben buscar y los de respaldo— y **sigue siendo verdad el día que pongas
+  las otras dos claves**.
+
+  `tsc` 0, `next build` 0, comprobado que la portada renderizada no contiene
+  ni "Claude" ni "GPT", que el inglés está en el paquete de cliente y que
+  ningún HTML generado conserva el reclamo.
+
+  **Lo que queda y es tuyo, en una línea que se contesta con un sí**: si pones
+  la clave de Anthropic o la de OpenAI, **vuelvo a nombrarlas** —una línea por
+  idioma, dos minutos—. Y mientras tanto esto **sigue siendo falso en
+  producción**, porque el arreglo vive en la rama: lo publica la fusión.
 
 - **🟡 Tercer día sin las cuatro líneas del prompt, y anoche escribiste a mano dos reglas contra inventar mientras la que falta es justo una regla contra inventar.** `[origen: guardian 2026-12-04]`
   El verificador sigue en rojo en la pareja que decide (producción contra
