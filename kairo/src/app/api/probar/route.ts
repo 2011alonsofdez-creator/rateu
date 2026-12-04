@@ -267,8 +267,12 @@ export async function POST(request: Request) {
      dos despliegues a ciegas costó la lección.
  
      Va el proveedor y el código, que no son secreto: la portada ya dice
-     que Kairo usa Claude, Gemini y GPT. No va el modelo exacto ni el
-     mensaje del servidor. */
+     que Kairo usa varios motores de IA. No va el modelo exacto ni el
+     mensaje del servidor.
+
+     (El 04-12 la portada dejó de nombrar los tres, porque dos no tienen
+     clave. El razonamiento de esta línea no cambia: el proveedor no es
+     secreto, el modelo exacto sí.) */
   if (!texto.trim()) {
     return respuesta(
       { error: cadena.length ? "sin_cerebros" : "sin_modelos", intentos },

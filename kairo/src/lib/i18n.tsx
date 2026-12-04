@@ -23,15 +23,27 @@ const dict = {
     "nav.login": "Entrar",
     "nav.start": "Empezar gratis",
 
-    "hero.badge": "Claude · Gemini · GPT, en una sola suscripción",
+    "hero.badge": "Varios motores de IA, en una sola suscripción",
     "hero.title": "La IA que trabaja",
     "hero.titleAccent": "cuando tú no.",
     /* Esto decía "elige SOLO el adecuado", y justo encima la etiqueta
        vende los tres a la vez. Dos frases en la misma pantalla contando
        cosas distintas: quien llega no sabe qué compra, y de paso el
-       subtítulo desmentía lo único que no tiene nadie. */
+       subtítulo desmentía lo único que no tiene nadie.
+
+       Y EL 04-12 DEJAN DE NOMBRARSE LOS TRES, aquí y en `land.kicker`,
+       que es el que la portada nueva sí pinta. Motivo: `/api/estado`
+       contesta "Claude: clave NO · GPT: clave NO" desde el 16-10 —49
+       días— y la portada que el dueño reescribió el 03-12 volvió a
+       escribir el reclamo a mano. "Varios motores" es verdad hoy
+       —`cerebros conectados: gemini, extra`, con diez modelos de Gemini
+       y los de respaldo— y sigue siendo verdad el día que ponga las
+       otras dos claves. En cuanto las ponga, esto vuelve a nombrarlas:
+       es una línea. Estas dos claves, `hero.*`, están además sin usar
+       desde que la portada nueva pinta `land.*`; se arreglan igual para
+       que no queden de trampa para el siguiente que busque la frase. */
     "hero.sub":
-      "Claude, Gemini y GPT en el mismo sitio. Kairo elige el que toca para cada cosa, y cuando la pregunta es gorda les pregunta a los tres y te da una sola respuesta.",
+      "Varios motores de IA en el mismo sitio. Kairo elige el que toca para cada cosa, y cuando la pregunta es gorda les pregunta a varios y te da una sola respuesta.",
     "try.hint": "Pruébalo aquí mismo. Sin cuenta y sin tarjeta.",
     /* QUIEN ESCRIBE AQUÍ NO HA LEÍDO NADA DE LA PÁGINA.
        La página entera habla de una IA, pero esta caja está desde el
@@ -70,7 +82,7 @@ const dict = {
        Antes el titular era «la IA que trabaja cuando tú no», que es
        lo que promete un agente. Kairo es un asistente: le preguntas y
        te contesta bien, con fuentes. Eso es lo que se vende ahora. */
-    "land.kicker": "Claude · Gemini · GPT — un solo asistente",
+    "land.kicker": "Varios motores de IA — un solo asistente",
     "land.title1": "Pregunta lo que sea.",
     "land.title2": "Kairo lo",
     "land.titleAccent": "comprueba",
@@ -769,11 +781,11 @@ const dict = {
     "nav.login": "Log in",
     "nav.start": "Start free",
 
-    "hero.badge": "Claude · Gemini · GPT, in one subscription",
+    "hero.badge": "Several AI engines, in one subscription",
     "hero.title": "The AI that works",
     "hero.titleAccent": "when you don't.",
     "hero.sub":
-      "Claude, Gemini and GPT in one place. Kairo picks the right one for each job, and when the question really matters it asks all three and gives you a single answer.",
+      "Several AI engines in one place. Kairo picks the right one for each job, and when the question really matters it asks more than one and gives you a single answer.",
     "try.hint": "Try it right here. No account, no card.",
     "try.ia":
       "You're talking to Kairo, an AI. It can get things wrong: check anything that matters.",
@@ -792,7 +804,7 @@ const dict = {
     "hero.cta2": "See how it works",
     "hero.note": "No card required. {n} free credits every day.",
 
-    "land.kicker": "Claude · Gemini · GPT — one assistant",
+    "land.kicker": "Several AI engines — one assistant",
     "land.title1": "Ask anything.",
     "land.title2": "Kairo",
     "land.titleAccent": "checks it",

@@ -29,12 +29,24 @@ const CASA =
 export const metadata: Metadata = {
   metadataBase: new URL(CASA),
   title: "Kairo — La IA que trabaja cuando tú no",
+  /* LA FRASE QUE SALE EN GOOGLE, Y EL 04-12 DEJA DE NOMBRAR TRES
+   * MOTORES.
+   *
+   * Decía "Kairo usa Claude, Gemini y GPT a la vez". `/api/estado`
+   * contesta "Claude: clave NO · GPT: clave NO" y lleva así 49 días, así
+   * que esto era la frase falsa con más alcance de toda la web: es la
+   * que Google enseña debajo del título a quien busca Kairo sin haber
+   * entrado nunca. El guardián cazó el reclamo de la portada; esta no
+   * la había mirado nadie.
+   *
+   * "Varios motores" es verdad hoy y lo seguirá siendo cuando ponga las
+   * otras dos claves. */
   description:
-    "Kairo usa Claude, Gemini y GPT a la vez y elige el mejor modelo para cada tarea. Lee tus papeles oficiales y crea aplicaciones.",
+    "Kairo usa varios motores de IA y elige el mejor para cada tarea. Lee tus papeles oficiales y crea aplicaciones.",
   openGraph: {
     title: "Kairo — La IA que trabaja cuando tú no",
     description:
-      "Tres modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
+      "Varios modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
     type: "website",
     siteName: "Kairo",
     locale: "es_ES",
@@ -43,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kairo — La IA que trabaja cuando tú no",
     description:
-      "Tres modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
+      "Varios modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
   },
 };
 
