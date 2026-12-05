@@ -34,7 +34,7 @@ let fallos = 0;
 for (const p of PREGUNTAS) {
   const nombre = w.nombreDeEntidad(p);
   const t = Date.now();
-  const e = await w.entidadDe(nombre, "es", 5000);
+  const e = await w.entidadDe(/(empresa|marca|tienda|comprar|fiable|segur|estafa|opiniones|factura|empleados|acciones|sede|due[nñ]o|fundador|ceo)/i.test(p) ? `${nombre} empresa` : nombre, "es", 5000);
   const f = e ? await d.fichaDe(e.qid, 6000, e.titulo).catch((x) => ({ texto: `ERROR ${x}` })) : null;
   console.log(`\n===== ${p}  →  nombre «${nombre}»  →  ${e ? `${e.titulo} (${e.qid})` : "SIN ARTÍCULO"}  [${Date.now() - t} ms]`);
   console.log(f ? f.texto : "(sin ficha)");

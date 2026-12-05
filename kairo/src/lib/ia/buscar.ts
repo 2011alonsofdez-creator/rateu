@@ -114,6 +114,10 @@ const conPlazo = <T>(promesa: Promise<T>, ms: number): Promise<T | null> => {
  *  gastan cuota). Si la primera encuentra, las libres suman titulares y
  *  fuentes; si no encuentra o no hay cuota, las libres son la respuesta
  *  en vez de "no puedo confirmarlo". */
+/** La pregunta es de comprar, de una tienda o de una empresa. */
+const DE_EMPRESA =
+  /(empresa|marca|compa[nñ][ií]a|tienda|comprar|compra|pedido|env[ií]o|devoluci|fiable|segur[oa]|estafa|legit|opiniones|factura|empleados|trabajar en|acciones|bolsa|cotiza|sede|due[nñ]o|fundador|ceo|app|aplicaci[oó]n|web de)/i;
+
 export async function buscarHechos(
   pregunta: string,
   contexto: string,
@@ -162,7 +166,14 @@ export async function buscarHechos(
   const nombre = nombreDeEntidad(seguimiento ? `${anterior} ${pregunta}` : pregunta);
   const ficha: Promise<{ ficha: Ficha; titulo: string } | null> =
     sobreEntidad && nombre
-      ? entidadDe(nombre, "es", 3500)
+      ? entidadDe(
+          /* "es fiable temu": buscado a secas sale Temù, un pueblo de Italia.
+             Si la pregunta es de comprar o de empresa, se dice que es una
+             empresa y Wikipedia trae la tienda. */
+          DE_EMPRESA.test(consulta) ? `${nombre} empresa` : nombre,
+          "es",
+          3500,
+        )
           .then(async (e) => {
             /* Solo si el artículo encontrado es de lo preguntado: "edad de
                rosalía" no puede traer la ficha de otra Rosalía. */
