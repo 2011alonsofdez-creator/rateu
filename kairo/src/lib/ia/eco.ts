@@ -20,6 +20,11 @@ const FIRMAS = [
   /^\s*(eres kairo|you are kairo)\b/i,
   /nunca te inventes uno/i,
   /SEG[ÚU]N LO QUE TE PIDAN/,
+  /la idea en negrita/i,
+  /puntos con guion, cada uno/i,
+  // Pensando en voz alta, en inglés, en vez de contestar.
+  /\b(let'?s draft|let me draft|let me think|we need to|i need to|the user (asks|wants|is asking)|final (line|answer)\s*:|first sentence|draft\s*:)/i,
+  /^\s*(so|okay|ok|alright)\s*[:,]\s*$/im,
 ];
 
 /** ¿El principio de la respuesta es un trozo del prompt? */
@@ -32,7 +37,7 @@ export function pareceElPrompt(texto: string): boolean {
 
 /** Lee el principio (hasta `n` letras) sin perderlo: devuelve ese texto
  *  y un arranque nuevo que vuelve a dar los mismos trozos y luego sigue. */
-export async function asomarse(a: Arranque, n = 140, plazo = 4000): Promise<{ texto: string; arranque: Arranque }> {
+export async function asomarse(a: Arranque, n = 220, plazo = 5000): Promise<{ texto: string; arranque: Arranque }> {
   const guardados: Trozo[] = [];
   let texto = "";
   if (a.primero) {
