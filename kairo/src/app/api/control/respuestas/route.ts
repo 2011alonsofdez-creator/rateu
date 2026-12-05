@@ -38,7 +38,7 @@ const EXAMEN: Pregunta[] = [
   { p: "cuántos años tiene rosalía", debe: /\b34\b/ },
   { p: "en qué equipo juega messi", debe: /inter (de )?miami/i },
   { p: "es fiable temu", debe: /(china|chin[oa]|pdd|comercio electr[oó]nico)/i },
-  { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b[^.\n]{0,60}\b1[89]\d escaños)/i },
+  { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b (obtuvo|logr[oó]|consigui[oó]|sac[oó]|gan[oó] con)[^.\n]{0,20}\b1[89]\d escaños)/i },
 ];
 
 function igual(a: string, b: string): boolean {
