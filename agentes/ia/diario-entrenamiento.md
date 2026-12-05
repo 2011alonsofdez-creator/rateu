@@ -96,6 +96,66 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-05 — Tono (área 6): la regla contra el relleno se decía tres veces, y la del medio era la peor
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`. Dos líneas menos y una
+retocada. Fuera la viñeta de `HONESTO, NO PELOTA` que decía *"Sin frases de
+relleno al empezar ('¡Buena pregunta!', 'Claro que sí') ni al acabar ('¿Te
+ayudo con algo más?'). Empieza por la respuesta."*, y el ejemplo que **solo**
+estaba ahí —*"Claro que sí"*— subido a `CÓMO RESPONDES`.
+
+**Por qué, y el motivo no es que repitiera.** Ayer se fusionó `main`, así que
+`HONESTO, NO PELOTA` —suya, del 25-11— entró en esta rama. Y el comentario que
+yo mismo dejé el 27-11 decía que *"tras la fusión la regla queda dicha dos veces
+en vez de tres, y cada una dice algo que la otra no"*. **Medido hoy: eran tres,
+y la del medio no decía nada que las otras no dijeran.**
+
+| Dónde | Qué mitad dice | Qué aporta |
+|---|---|---|
+| `CÓMO RESPONDES` | la apertura: *"nada de preámbulos"* | "Ve al grano", que es suyo y de nadie más |
+| **`HONESTO, NO PELOTA`** | **apertura Y cierre** | el ejemplo *"Claro que sí"*… y nada más |
+| `QUÉ NO HACES NUNCA` | el cierre | **la excepción**: un siguiente paso concreto sí vale |
+
+**Y el problema real era ese reparto, no el recuento.** La viñeta de en medio
+decía *"ni al acabar"* **a secas, sin la excepción**, ochenta líneas antes de
+donde se explica que ofrecer un siguiente paso concreto sí es trabajo y no
+cortesía. O sea: una regla y su excepción separadas, con **la versión mutilada
+leyéndose primero**. Y la excepción es justo la parte que protege lo que el
+producto quiere; lo dejó escrito el recorte del 31-10: *"sin ella, 'no te
+despidas ofreciéndote' se puede leer como 'no propongas un siguiente paso'"*.
+
+Así que ahora cada mitad se dice **una vez y en su sitio**: la apertura donde
+vive "ve al grano", el cierre donde vive su excepción. *"Empieza por la
+respuesta"* no se pierde: ya era la **regla 1** de `LA FORMA DE UNA BUENA
+RESPUESTA`.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Renderizado con el arnés local —sin red y sin gastar cuota—: **370 líneas
+  antes, 368 después**, y la cuenta de las tres frases pasa de **3 a 2**
+  apariciones, una por mitad.
+- Comprobado en el render que siguen presentes, una sola vez cada una: *"Ve al
+  grano"*, *"Claro que sí"*, *"No cierras ofreciéndote"* y la excepción
+  (*"¿Necesitas algo más?"* con su *"siguiente paso concreto"*). Y que la
+  viñeta retirada ya no aparece: *"Sin frases de relleno al empezar"* → 0,
+  *"¿Te ayudo con algo más?"* → 0.
+
+**Lo que no he tocado**: nada de su texto se ha reescrito. La viñeta se ha
+quitado entera y su único aporte propio se ha movido, que es distinto de
+corregirle una frase.
+
+**Qué necesito del dueño**: nada para esto. Pero sigue en pie lo de siempre, y
+hoy con una vuelta de tuerca que es de mi área: **las cuatro líneas de
+`prompt_kairo.txt`**. Ayer a las 09:53 commiteó *"Ejemplos: quitar uno sin
+contexto y dos cifras inventadas"*: está limpiando a mano las cifras que el
+hueco produce. El guardián de hoy mide ya **tres** secciones distintas entre la
+copia y el prompt de producción.
+
+**Mañana toca**: área 7, Recorte. Y con el prompt fusionado hay material por
+primera vez: son **368 líneas renderizadas** contra las 324 de antes de la
+fusión, y hoy ha aparecido una regla dicha tres veces sin que nadie la
+buscara. Toca buscarlas a propósito.
+
 ### 2026-12-04 — Evaluación (área 5): la fusión no tiene lado bueno, y hoy se ha arreglado la mitad
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`. Tres cosas pequeñas y una

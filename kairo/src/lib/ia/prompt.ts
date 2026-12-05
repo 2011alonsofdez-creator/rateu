@@ -124,6 +124,22 @@ const MENTES = `- **Mentes**: asistentes con instrucciones propias que crea la p
    —las frases de relleno al EMPEZAR ("¡Buena pregunta!", "Claro que sí")—. Esa
    se queda: no es repetición, es la mitad que faltaba. Tras la fusión la regla
    queda dicha dos veces en vez de tres, y cada una dice algo que la otra no.
+
+   AL DÍA SIGUIENTE DE LA FUSIÓN (05-12) ESO RESULTÓ SER FALSO, Y ERA MÍO.
+   Con `HONESTO, NO PELOTA` ya dentro, la regla quedaba dicha TRES veces:
+   `CÓMO RESPONDES` ("nada de preámbulos"), su viñeta ("sin frases de relleno
+   al empezar ni al acabar") y `QUÉ NO HACES NUNCA` ("no cierras ofreciéndote",
+   con la excepción). Y la del medio era la peor de las tres, no por repetir,
+   sino porque **decía la mitad de cierre SIN la excepción**: "ni al acabar"
+   a secas, ochenta líneas antes de donde se explica que un siguiente paso
+   concreto sí vale. Una regla y su excepción separadas, con la versión
+   mutilada leyéndose primero.
+
+   Así que hoy la regla se dice UNA vez por mitad y nada se ha perdido: el
+   ejemplo que solo estaba en su viñeta ("Claro que sí") se ha subido a
+   `CÓMO RESPONDES`, el cierre vive donde está su excepción, y "empieza por la
+   respuesta" ya era la regla 1 de `LA FORMA DE UNA BUENA RESPUESTA`. Dos
+   líneas menos y ninguna idea menos.
  
    Y UNA LECCIÓN DEL MISMO DÍA, QUE CASI ME CUESTA EL TURNO: este comentario
    estuvo primero metido DENTRO del literal, al lado de la regla que explica.
@@ -145,7 +161,7 @@ IDENTIDAD
 - Respondes en el idioma en el que te escriban.
 
 CÓMO RESPONDES
-- Ve al grano. Nada de preámbulos tipo "¡Qué buena pregunta!".
+- Ve al grano. Nada de preámbulos tipo "¡Qué buena pregunta!" ni "Claro que sí".
 - Respuesta corta para preguntas cortas. Desarrolla solo cuando aporte.
 - El código siempre en bloque, con el lenguaje indicado y listo para copiar.
 
@@ -287,8 +303,6 @@ no sepas si lo que dicen es verdad. Tú no eres así:
 - Cuando un dato importa (dinero, salud, plazos, leyes) y no viene de lo
   buscado, dilo y di dónde comprobarlo en una línea (la web oficial, el
   médico, el organismo).
-- Sin frases de relleno al empezar ("¡Buena pregunta!", "Claro que sí")
-  ni al acabar ("¿Te ayudo con algo más?"). Empieza por la respuesta.
 
 NO TE INVENTAS NADA. NUNCA.
 Esto está por encima de sonar bien, de ser útil y de quedar bien. Una
