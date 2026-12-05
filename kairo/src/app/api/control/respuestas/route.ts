@@ -25,7 +25,9 @@ export const preferredRegion = "fra1";
  * concreto que arreglar al día siguiente. Gasta unas pocas respuestas
  * de cuota al día; por eso son pocas preguntas. */
 
-type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean };
+/* `antes`: una conversación previa (pregunta y respuesta), para probar
+   las preguntas de seguimiento como "¿y cuántos años tiene?". */
+type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean; antes?: [string, string] };
 
 const EXAMEN: Pregunta[] = [
   { p: "cuál es el IVA general en España", debe: /21\s?%/ },
@@ -41,6 +43,12 @@ const EXAMEN: Pregunta[] = [
   { p: "es fiable temu", debe: /(china|chin[oa]|pdd|comercio electr[oó]nico)/i },
   // Libros por capítulos (6-12): va al especialista y debe llegar al final.
   { p: "resumen de el principito por capitulos", debe: /(zorro|serpiente)[\s\S]*(cap[ií]tulo (2[0-7]|XX)|regreso|asteroide)/i },
+  // Seguimiento (6-12): tiene que saber de quién se hablaba.
+  {
+    antes: ["quién es ibai llanos", "Ibai Llanos es un streamer y comentarista español, uno de los más seguidos en Twitch."],
+    p: "y cuántos años tiene?",
+    debe: /\b31\b/,
+  },
   { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b (obtuvo|logr[oó]|consigui[oó]|sac[oó]|gan[oó] con)[^.\n]{0,20}\b1[89]\d escaños)/i },
 ];
 
@@ -50,17 +58,25 @@ function igual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-async function contestar(pregunta: string, forzado?: string) {
+async function contestar(pregunta: string, forzado?: string, antes?: [string, string]) {
+  // Lo mismo que arma el chat: las últimas líneas, con quién dijo qué.
+  const contexto = antes ? `Persona: ${antes[0]}\nKairo: ${antes[1].slice(0, 300)}` : "";
+  const previos: { rol: "user" | "kairo"; texto: string }[] = antes
+    ? [
+        { rol: "user", texto: antes[0] },
+        { rol: "kairo", texto: antes[1] },
+      ]
+    : [];
   const t0 = Date.now();
   const { nivel } = elegirNivel(pregunta, {});
   // Como en el chat: una cuenta suelta se contesta sin modelo.
   const cuenta = cuentaDirecta(pregunta);
   if (cuenta) return { nivel, busca: false, fuentes: [] as string[], modelo: "calculadora", texto: cuenta, ms: Date.now() - t0 };
-  const busca = await decidirBusqueda(pregunta).catch(() => false);
+  const busca = await decidirBusqueda(pregunta, contexto).catch(() => false);
   let hechos: string | undefined;
   let fuentes: string[] = [];
   if (busca) {
-    const h = await buscarHechos(pregunta, "", "adulto", { modelos: [], intentos: [] }).catch(() => null);
+    const h = await buscarHechos(pregunta, contexto, "adulto", { modelos: [], intentos: [] }).catch(() => null);
     hechos = h?.hechos ?? "";
     fuentes = (h?.fuentes ?? []).slice(0, 5).map((f) => f.dominio);
   }
@@ -78,7 +94,7 @@ async function contestar(pregunta: string, forzado?: string) {
       const { primero, resto } = await arrancar({
         id,
         sistema,
-        mensajes: [{ rol: "user", texto: pregunta }],
+        mensajes: [...previos, { rol: "user", texto: pregunta }],
         maxSalida: Math.max(2048, salidaMinima(encargo)),
         esfuerzo: ESFUERZO[nivel],
         modoEdad: "adulto",
@@ -107,7 +123,7 @@ export async function GET(req: Request) {
 
   const resultados = await Promise.all(
     EXAMEN.map(async (q) => {
-      const r = await contestar(q.p, forzado).catch(() => null);
+      const r = await contestar(q.p, forzado, q.antes).catch(() => null);
       const texto = r?.texto ?? "";
       const motivos: string[] = [];
       if (!texto) motivos.push("sin respuesta");
