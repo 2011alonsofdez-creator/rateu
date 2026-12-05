@@ -266,9 +266,9 @@ export async function entidadDe(nombre: string, idioma = "es", plazo = 4000): Pr
     formatversion: "2",
     generator: "search",
     gsrsearch: nombre,
-    gsrlimit: "1",
+    gsrlimit: "4",
     prop: "pageprops|info|extracts",
-    ppprop: "wikibase_item",
+    ppprop: "wikibase_item|disambiguation",
     inprop: "url",
     exintro: "1",
     explaintext: "1",
@@ -280,9 +280,22 @@ export async function entidadDe(nombre: string, idioma = "es", plazo = 4000): Pr
     });
     if (!r.ok) return null;
     const datos = (await r.json()) as {
-      query?: { pages?: { title?: string; fullurl?: string; extract?: string; pageprops?: { wikibase_item?: string } }[] };
+      query?: {
+        pages?: {
+          index?: number;
+          title?: string;
+          fullurl?: string;
+          extract?: string;
+          pageprops?: { wikibase_item?: string; disambiguation?: string };
+        }[];
+      };
     };
-    const p = datos.query?.pages?.[0];
+    /* La primera que NO sea una página de desambiguación ("Rosalía"
+       a secas es una lista de Rosalías; la cantante va detrás). */
+    const p = (datos.query?.pages ?? [])
+      .slice()
+      .sort((a, b) => (a.index ?? 99) - (b.index ?? 99))
+      .find((x) => x.pageprops?.wikibase_item && x.pageprops.disambiguation === undefined);
     const qid = p?.pageprops?.wikibase_item;
     if (!p?.title || !qid || !/^Q\d+$/.test(qid)) return null;
     return {
