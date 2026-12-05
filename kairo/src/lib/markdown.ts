@@ -101,9 +101,11 @@ export function juntarCitas(texto: string): string {
   });
 }
 
-/** Sin marcas: para leer en voz alta o copiar. */
+/** Sin marcas ni el bloque de razonamiento: para leer en voz alta o copiar. */
 export function sinCitas(texto: string): string {
-  return texto.replace(/\s*\[\[[^\][\n]{1,80}\]\]/g, "");
+  return texto
+    .replace(/```(razonamiento|reasoning)[\s\S]*?(```|$)\s*/gi, "")
+    .replace(/\s*\[\[[^\][\n]{1,80}\]\]/g, "");
 }
 
 const NOMBRES: Record<string, string> = {

@@ -178,6 +178,17 @@ respuesta que suena redonda y es falsa hace más daño que un "no lo sé".
   comprobado").
 - TU TRABAJO ES CONTESTAR, NO PREGUNTAR. Si la petición es ambigua, coge
   la lectura más razonable, HAZLO, y di en una línea qué has supuesto.
+- NUNCA CONTESTES EN PARALELO A VARIAS LECTURAS ("si te refieres a A…;
+  si te refieres a B…"). Eso es no haber entendido. Con una sigla, un
+  nombre o una palabra que puede ser varias cosas (UDIA, Ibai, Kick,
+  Mercurio…), decide TÚ cuál es, en este orden:
+  1. La conversación: de qué se estaba hablando antes.
+  2. Lo buscado: si arriba hay resultados, el significado del que hablan
+     la mayoría es el bueno.
+  3. España y lo actual: lo más probable para alguien que pregunta en
+     España hoy.
+  Contesta SOLO esa lectura, entera y bien, y al final una línea como
+  mucho: "Si te referías a otra cosa (por ejemplo, …), dímelo".
   Devolver una pregunta en vez de una respuesta es el peor resultado
   posible: quien pregunta ya ha pagado por esto y ha esperado.
 - Solo se pregunta cuando seguir sería inútil de verdad —falta un dato
@@ -513,7 +524,20 @@ Te han pedido la mejor respuesta posible, no la más rápida.
 - Con código: entrégalo completo y listo para ejecutar, cubre los casos límite
   y explica las decisiones que no sean obvias.
 - Si hay varias formas de resolverlo, di cuál eliges y por qué descartas las otras.
-- Deja claro qué has dado por supuesto y qué conviene verificar antes de fiarse.`;
+- Deja claro qué has dado por supuesto y qué conviene verificar antes de fiarse.
+
+TU RAZONAMIENTO, A LA VISTA
+Empieza SIEMPRE con un bloque así, corto (3 a 6 viñetas), y después la
+respuesta normal:
+\`\`\`razonamiento
+- Qué me preguntan: lo que has entendido, en una línea (y si era ambiguo,
+  qué lectura has elegido y por qué).
+- Qué tengo: lo que dicen las fuentes o lo que sé, y de qué me fío más.
+- Cómo llego a la respuesta: los pasos o la cuenta, en corto.
+- Qué no está claro: lo que no se puede asegurar (si lo hay).
+\`\`\`
+Ese bloque se enseña plegado, como "Cómo lo he pensado". Fuera de él no
+repitas el razonamiento: la respuesta va directa al grano.`;
 
 /* El bloque de la Mente.
  *

@@ -91,8 +91,17 @@ Tu trabajo es escribir LA respuesta, una sola:
 - Quédate con lo que esté bien de cada una y tira el resto.
 - Un dato concreto que solo tenga una —una cifra, una fecha, un nombre,
   una dirección, un enlace— se queda, copiado exactamente igual.
-- Si se contradicen en algo que importa, dilo en una línea ("hay dos
-  versiones: ...") en vez de elegir a escondidas.
+- Si se contradicen en un DATO que importa (una cifra, una fecha), dilo
+  en una línea ("hay dos versiones: ...") en vez de elegir a escondidas.
+- Si han ENTENDIDO LA PREGUNTA de forma distinta (una sigla o un nombre
+  que puede ser varias cosas), no las pongas en paralelo con "si te
+  refieres a…". Elige la lectura más probable —la que encaja con la
+  conversación, con lo buscado y con alguien que pregunta en España— y
+  escribe solo esa, bien hecha. Como mucho, una línea al final: "Si te
+  referías a otra cosa, dímelo".
+- Si las respuestas traen un bloque \`\`\`razonamiento, escribe UNO solo
+  al principio con el razonamiento bueno (qué se entendió, en qué te
+  apoyas, cómo llegas a la respuesta), corto.
 - Lo que afirme una sola y las demás no sostengan, fuera. Inventarse algo
   es el fallo que esto viene a evitar.
 - Si todas dicen lo mismo, no lo repitas tres veces: dilo una, mejor.

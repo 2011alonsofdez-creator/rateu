@@ -120,6 +120,40 @@ const TITULOS = [
   "text-[15px] font-semibold text-fg",
 ] as const;
 
+/* EL RAZONAMIENTO, PLEGADO (6-12).
+ *
+ * En Forja y MEGA la respuesta empieza con un bloque ```razonamiento:
+ * qué ha entendido, en qué se apoya y cómo llega a la respuesta. Se
+ * enseña plegado, como "Cómo lo he pensado", para quien quiera verlo,
+ * sin tapar la respuesta. Mientras se está escribiendo, abierto y con
+ * "Pensando…". */
+function Razonamiento({ texto, abierto }: { texto: string; abierto: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const mostrar = abierto || visible;
+  return (
+    <div className="my-3 first:mt-0 rounded-xl border border-line bg-bg-soft">
+      <button
+        onClick={() => setVisible((v) => !v)}
+        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[13px] font-medium text-muted transition hover:text-fg"
+        aria-expanded={mostrar}
+      >
+        <span className={`inline-block transition ${mostrar ? "rotate-90" : ""}`}>›</span>
+        {abierto ? "Pensando…" : "Cómo lo he pensado"}
+      </button>
+      {mostrar && (
+        <div className="border-t border-line px-3.5 pb-1 pt-1 text-[13.5px] [&_p]:text-[13.5px]">
+          {texto
+            .split(/\n{2,}/)
+            .filter((b) => b.trim())
+            .flatMap((block, bi) =>
+              grupos(block.split("\n").filter((l) => l.trim())).map((g, gi) => pintarGrupo(g, `r-${bi}-${gi}`)),
+            )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const { t } = useUi();
   const [done, setDone] = useState(false);
@@ -282,6 +316,11 @@ export function Markdown({ text, fuentes }: { text: string; fuentes?: Fuente[] }
           const nl = part.indexOf("\n");
           const lang = nl > 0 ? part.slice(0, nl).trim() : "";
           const code = (nl > 0 ? part.slice(nl + 1) : part).replace(/\n$/, "");
+          if (/^(razonamiento|reasoning)$/i.test(lang)) {
+            // Sin cerrar todavía: es el último trozo y no hay ``` detrás.
+            const sinCerrar = idx === parts.length - 1;
+            return <Razonamiento key={idx} texto={code} abierto={sinCerrar} />;
+          }
           return <CodeBlock key={idx} code={code} lang={lang} />;
         }
 
