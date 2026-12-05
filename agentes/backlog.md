@@ -2994,7 +2994,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
-- **Las cifras del producto las vigila un script desde el 01-12; los reclamos sobre los motores no los vigila nada, y hoy estaban escritos en cuatro sitios.** `[origen: radar 2026-12-04]`
+- **~~Los reclamos sobre los motores no los vigila nada~~ — HECHO el 05-12: `motores.py`. Y en su primera pasada encontró dos sitios que nueve informes no habían mirado.** `[origen: radar 2026-12-04 · hecho 2026-12-05]`
   Hoy se han arreglado **siete cadenas** que prometían Claude y GPT sin clave:
   `land.kicker`, `hero.badge`, `hero.sub` (los tres en dos idiomas), las dos
   descripciones de redes y **la `description` de `layout.tsx`, que es la frase
@@ -3016,6 +3016,32 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   `i18n.tsx`, `layout.tsx` y las páginas, y lo marque 🔴 si alguno no tiene
   clave. *(Nuestro. Medio día. No toca `.github/`: lo lee el guardián con el
   log que ya trae.)*
+
+  **Hecho el 05-12**: `agentes/comprobar/motores.py` y su
+  `motores-con-clave.txt`. Dos pasadas —`origin/main` decide, la rama
+  informa—, comentarios fuera, y **se niega a juzgar si el dato tiene más de
+  dos días** (sale con 2 y dice ⚪, porque el 16-10 ya se dio una alarma falsa
+  con un log de la tarde anterior). El dato lo copia el guardián del log de
+  `revisar.yml` de su ejecución del día, porque las claves son variables de
+  Vercel y desde aquí no se ven.
+
+  **Y en la primera pasada encontró dos sitios que nadie había mirado**, que es
+  justo por lo que estas cosas se escriben:
+
+  - **`page.tsx:156-158`**: la portada nueva **pinta** los tres nombres en un
+    diagrama —`["Claude", …] ["Gemini", …] ["GPT", …]`— escritos a mano **en el
+    componente, no en `i18n.tsx`**. Por eso el recuento de ayer dijo "siete
+    cadenas" y se quedó corto: **tres de los nombres no son cadenas, son
+    código**, y además no se traducen.
+  - **`brains.claude`**: una clave que etiqueta a Claude con para qué sirve
+    (*"Código y textos largos"*) y que **no la usa nadie**, como `hero.badge` y
+    `hero.sub`. Claves muertas que siguen prometiéndolo.
+
+  **Lo que falta, y no lo he hecho a propósito**: en la rama quedan **dos**
+  menciones vivas (`brains.claude`, los dos idiomas) que mi arreglo de ayer no
+  vio. No las toco hoy porque `i18n.tsx` **ya está en conflicto** y ensancharlo
+  es trabajo suyo en la fusión; van en el siguiente cambio que toque ese
+  archivo, y hasta entonces el script las enseña cada mañana.
 
 - **El banco de pruebas lleva siete pasadas sin ver una respuesta real, y lo que menos se puede fallar es justo lo que su examen no puede mirar.** `[origen: radar 2026-12-04]`
   Desde anoche existe el primer comprobador que pregunta a la Kairo de verdad:

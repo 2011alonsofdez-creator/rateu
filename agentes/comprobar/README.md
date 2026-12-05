@@ -75,6 +75,73 @@ desde hoy (ver abajo), que es quien sabe de cifras.
 de una sección de la copia, la señala; con los comodines de `${…}`, "cuesta 2
 créditos" casa con "cuesta `${CREDITOS.fast}` créditos" y "cuesta 2 euros" no.
 
+## `motores.py` (05-12)
+
+```bash
+python3 agentes/comprobar/motores.py
+```
+
+Mira si la web **promete motores de IA que Kairo no tiene**. Dos pasadas, como
+`copia-del-prompt.py`: `origin/main` decide el veredicto —es lo que la gente
+lee— y la rama se informa, porque un arreglo de texto aquí no se publica hasta
+la fusión.
+
+**Por qué existe.** Es el error que más veces ha vuelto, y siempre igual: un
+texto nombra a Claude y a GPT, y `/api/estado` contesta *"Claude: clave NO ·
+GPT: clave NO"*. Arreglado el 06-11, el 10-11, el 11-11, el 12-11 y el 04-12;
+**vuelto a escribir a mano el 03-12 y el 04-12**, las dos veces al rehacer la
+portada. Nueve P1 en 50 días.
+
+Y el 04-12 se vio por qué vuelve: **no vive en un sitio**. Ese día estaba en
+siete cadenas, y la que Google enseña debajo del título —la `description` de
+`layout.tsx`— llevaba 49 días sin que la viera nadie. De siete sitios no se
+acuerda nadie.
+
+Esto es también la respuesta a lo que este mismo README decía que faltaba:
+*"no comprueba afirmaciones sin número"*. Esta clase de afirmación sí.
+
+**De dónde saca el dato, que es la parte delicada.** Las claves son variables
+de entorno de Vercel: desde la sede no se ven, y el código solo dice qué
+nombres busca. Quien las publica es Kairo en `/api/estado` y quien lo lee cada
+mañana es `revisar.yml`. Así que el dato vive en
+`motores-con-clave.txt`, lo copia ahí el guardián del log de **su** ejecución
+del día, y el script **se niega a juzgar si ese dato tiene más de dos días**:
+sale con **2** y dice ⚪. Eso no es cautela de adorno —el 16-10 se dio una
+alarma falsa por leer el log de la tarde anterior—.
+
+| Salida | Qué significa |
+|---|---|
+| **0** | la copia no promete ningún motor sin clave |
+| **1** | lo promete, y dice dónde: archivo y línea |
+| **2** | ⚪ no se puede juzgar: el dato está caducado o falta |
+
+**Lo que encontró en su primera pasada**, y es por lo que existe: además de las
+once cadenas ya conocidas, **dos sitios que nadie había mirado en nueve
+informes**.
+
+- **`page.tsx:156-158`**: la portada nueva **pinta** los tres nombres en un
+  diagrama —`["Claude", …] ["Gemini", …] ["GPT", …]`—, escritos a mano **en el
+  componente y no en `i18n.tsx`**. Por eso el recuento del 04-12 dijo "siete
+  cadenas" y se quedó corto: tres de los nombres no son cadenas.
+- **`brains.claude`**: una clave que etiqueta a Claude con para qué sirve
+  (*"Código y textos largos"*) y que **no la usa nadie**. Igual que
+  `hero.badge` y `hero.sub`: claves muertas que siguen diciéndolo.
+
+### Lo que NO hace
+
+- **No sabe si una cadena se pinta o está muerta.** `hero.badge` y
+  `brains.claude` no los usa nadie y los canta igual. Es a propósito: una clave
+  muerta que promete de más es una trampa para el siguiente que la copie.
+- **No juzga la función, solo el nombre.** El 05-12 la portada decía *"junta lo
+  mejor de los tres en una sola respuesta"*, y eso hubo que leerlo en `mega.ts`
+  a mano: la fusión existe, pero elige modelos *"de casas distintas siempre que
+  se pueda"*, así que con una sola casa con clave fusiona tres del mismo sitio.
+  Eso este script no lo ve.
+- **No mira comentarios.** Este repositorio habla de Claude y de GPT en los
+  comentarios a propósito, para que la historia no se pierda.
+- No perdona a `Gemini`: hoy tiene clave y no canta, pero el día que no la
+  tenga cantará igual.
+
 ## Qué mira, y las dos redes (11-11)
 
 **Los archivos**, dos grupos con reglas distintas:

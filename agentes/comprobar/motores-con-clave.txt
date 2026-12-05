@@ -1,0 +1,17 @@
+# QUÉ MOTORES TIENE KAIRO, Y DE DÓNDE SALE EL DATO.
+#
+# Este archivo existe porque la lista de motores con clave NO está en el
+# código: son variables de entorno de Vercel, y desde la sede no se ven.
+# Quien sí la publica es Kairo misma, en `/api/estado`, y quien la lee cada
+# mañana es `revisar.yml`.
+#
+# Así que lo pone al día `kairo-guardian`, copiando lo que diga el log de SU
+# ejecución de hoy. Sin inventar nada: si un día no ha podido leerlo, no se
+# toca y `motores.py` lo dirá —se niega a juzgar con un dato de más de dos
+# días, que es el error del 16-10 otra vez (avisar con un log viejo)—.
+#
+# Formato: motor · sí/no · fecha del dato · de dónde sale, literal.
+
+gemini   sí   2026-12-05   revisar.yml 59 (06:13): "Gemini: 3 clave(s)"
+claude   no   2026-12-05   revisar.yml 59 (06:13): "Claude: clave NO"
+gpt      no   2026-12-05   revisar.yml 59 (06:13): "GPT: clave NO"
