@@ -58,6 +58,29 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   solo es exacta **si** `KAIRO_FUSION` lleva `forja`. MEGA fusiona siempre,
   eso no depende de la variable.
 
+  **05-12, y esto lo convierte en una cuestión de precio y no solo de texto.**
+  Leída la cadena de MEGA en `config.ts` con el dato de la capa gratuita
+  delante:
+
+  ```
+  claude:opus-5-5 → gpt-5 → gemini-pro-latest → gemini-3.1-pro-preview
+   → claude:sonnet-5-5 → gemini-flash-latest → gemini-3.8-flash → gemini-3.6-flash
+  ```
+
+  `cadenaDe` filtra por `proveedorActivo`, así que **las tres entradas de casas
+  ajenas se caen** por falta de clave, y las dos de Pro están fuera de la capa
+  gratuita —cosa que tu propio comentario ya dice—. **MEGA empieza de hecho en
+  `gemini-flash-latest`: los mismos modelos con los que corre Normal.**
+
+  MEGA sigue dando más —fusiona tres respuestas y piensa más—, pero **fusiona
+  tres Flash de la misma casa**, y `mega.ts` dice por qué eso importa: *"tres
+  respuestas del mismo sitio se parecen demasiado entre sí para que compararlas
+  sirva de algo"*. Y la proporción: **240 créditos contra los 8 de Normal, o
+  sea treinta veces, por unas cuatro llamadas a Flash en vez de una.**
+
+  Así que la clave no arregla un texto: **devuelve el sentido al nivel más caro
+  del producto.**
+
   **Lo que lo arregla, y sigue siendo tu decisión de una línea:**
   1. **Pones la clave de Anthropic o la de OpenAI** —`/api/estado` dice que
      `ANTHROPIC_API_KEY` es opcional y que el Repuesto 2 es Claude— y entonces
@@ -1426,6 +1449,25 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **Por qué es P1 y no una curiosidad**: ninguna decisión de lanzamiento se
   puede tomar bien sin estos dos números, y uno de los dos se arregla con una
   compra de diez dólares.
+
+  **05-12: ya no es un número hipotético, es el motor que está contestando.**
+  El guardián midió ayer que **las siete** respuestas del examen diario las dio
+  `nvidia/nemotron-3.5-lightning:free`, el respaldo de OpenRouter: **ninguna
+  Gemini**. O sea que el apartado (a) de arriba no describe un plan B, describe
+  **quien responde por la tarde**, y el techo de **50 al día no es por usuario:
+  es el total de la casa**.
+
+  Las fuentes de hoy repiten los números y añaden tres cosas: el umbral son
+  **10 $ comprados alguna vez en la vida de la cuenta** (una fuente dice que
+  OpenRouter lo concede ya desde 9 créditos para absorber redondeos), los topes
+  **se reinician a medianoche UTC**, y los modelos gratis **comparten capacidad**,
+  así que a horas punta el 429 es normal
+  ([requesty](https://www.requesty.ai/blog/openrouter-free-models),
+  [teamday](https://www.teamday.ai/blog/openrouter-free-model-limits-2026),
+  [klymentiev](https://klymentiev.com/blog/openrouter-free-tier)).
+
+  **Diez dólares, una vez, multiplican por veinte la capacidad del motor que
+  contesta.** Diecinueve días pedido. Es lo más barato de este archivo.
 
 - **🟡 Ayer se perdió medio día de agentes: cuarta vez en trece días.** `[origen: guardian 2026-11-15]`
   El 14-11 los avisos del constructor (07:47) y de crecimiento (09:21) **no
@@ -2993,6 +3035,73 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   miente** y el P1 se queda abierto solo por el reloj.
 
 ## P2
+
+- **`/resumir-video` queda DESCARTADA. Y lo que la descarta no es lo de hoy: es que llevaba "la última" desde el 26-10 y ayer la propuse yo igual.** `[origen: crecimiento 2026-12-05 · descartado 2026-12-05: la plataforma regala el producto, y la cola ya lo decía]`
+  El informe del **26-10** reordenó la cola y la puso la última con el
+  argumento exacto —*"nueve herramientas que lo hacen gratis y varias sin
+  registro"*—, y añadió que si se escribía fuera *"no como 'te resumo el vídeo'
+  sino como 'y después del resumen, qué'"*. **Y en el parte del 04-12 escribí
+  que, si no se fusionaba, hoy la haría.** Nadie había vuelto a leer esa entrada
+  en cuarenta días.
+
+  Así que esto se descarta por dos motivos y el segundo es de método:
+
+  1. **El competidor ya no son nueve herramientas: es la plataforma.** YouTube
+     está metiendo *Ask* en la búsqueda, en el reproductor y en los
+     televisores, gratis y sin Premium
+     ([almcorp](https://almcorp.com/news/youtube-ai-search-chatbot-open-to-all-us-users/),
+     [pinmeto](https://www.pinmeto.com/news/ask-youtube-ai-search-us-desktop-2026/)).
+     Las fuentes **no coinciden** en los idiomas —una dice solo inglés y solo
+     EE. UU.; una guía de terceros dice 37 idiomas; una cobertura antigua de la
+     versión para televisores nombraba el español
+     ([peekatube](https://www.peekatube.com/en/blog/youtube-built-in-ai-summaries),
+     [geo.tv](https://www.geo.tv/latest/651786-youtube-testing-new-ai-feature-for-smart-tvs-gaming-consoles-streaming-devices))—
+     y no está confirmado en la ayuda oficial. Lo conservador ya basta: contra
+     el botón que está **dentro del vídeo** no se compite con una página.
+  2. **Una tarea "la última" en una cola de 4.000 líneas vuelve a subir en
+     cuanto alguien no relee.** Descartada se queda descartada, y se reabre con
+     un motivo nuevo, no por turno.
+
+  **Si algún día se reabre**, el ángulo bueno sigue siendo el del 26-10: no "te
+  resumo el vídeo" —eso lo hace YouTube— sino **qué hacer con lo resumido**.
+
+- **Las dos páginas de intención que compiten en el sitio equivocado, y las dos se arreglan con texto.** `[origen: crecimiento 2026-12-05]`
+  Sale de mirar hoy las búsquedas de dos de las seis intenciones. **Las dos
+  páginas están bien escritas y las dos se apoyan en el argumento flojo.**
+
+  **a) `/cartas-de-hacienda` explica el plazo, y enfrente no hay una página:
+  hay un racimo.** TaxDown no tiene una página, tiene una **sección** —
+  `/notificaciones-hacienda` con al menos cuatro páginas colgando, más dos del
+  blog— y al lado están Billin, Billeo, Holded, roams, guiafiscal y ayudatpymes
+  ([taxdown](https://taxdown.es/notificaciones-hacienda),
+  [billin](https://www.billin.net/blog/como-se-recurre-una-multa-en-hacienda/),
+  [billeo](https://www.billeo.es/blog/requerimiento-hacienda-que-hacer),
+  [holded](https://www.holded.com/es/blog/debo-contestar-requerimiento-hacienda)).
+  Una página contra cinco de un equipo pagado no gana explicando mejor el
+  procedimiento. **Gana en lo que ninguno hace: leer la carta de quien
+  pregunta.** Media tarde de reescritura del cuerpo, sin tocar la estructura.
+
+  **b) `/avisos-de-plazos` dice que nadie vigila el plazo, y eso no es exacto:
+  lo vigila el Estado, para sus propias fechas.** **Mi Carpeta Ciudadana** tiene
+  calendario de trámites y **avisos configurables —DNI hasta tres meses antes,
+  ITV un mes antes—**, y **Notifica App** centraliza las notificaciones
+  oficiales
+  ([xatakamovil](https://www.xatakamovil.com/tutoriales/asi-como-puedes-configurar-alertas-mi-carpeta-ciudadana-para-renovar-dni-itv-carnet-conducir),
+  [digital.gob.es](https://digital.gob.es/comunicacion/notas-prensa/secretaria-digitalizacion-e-inteligencia-artificial/2023/04/mi_carpeta_ciudadana_nueva_version),
+  [administracion.gob.es](https://administracion.gob.es/pag_Home/en/atencionCiudadana/app_age.html)).
+  **Y la distinción sigue siendo buena, solo que es más estrecha**: esas apps
+  avisan de las fechas que la Administración **ya tiene**; ninguna **lee tu
+  papel** —una multa de un aparcamiento privado, una carta con la fecha
+  impresa, una beca de tu comunidad—. Nombrarlas en la página **suma**: quien
+  llega ya las conoce, y leer que Kairo no las sustituye es el argumento más
+  fuerte que tiene esa página. Una hora.
+
+  **Y las dos llevan la misma condición: se hacen DESPUÉS de fusionar.** Hoy
+  tocar texto de producto en la rama **compra un conflicto que paga él** —el
+  choque de `i18n.tsx` de hoy lo puso el constructor ayer arreglando un rojo—,
+  y además ninguna de las seis páginas está publicada, así que reescribir el
+  cuerpo de dos páginas que nadie puede leer es ordenar el escaparate de una
+  tienda cerrada.
 
 - **~~Los reclamos sobre los motores no los vigila nada~~ — HECHO el 05-12: `motores.py`. Y en su primera pasada encontró dos sitios que nueve informes no habían mirado.** `[origen: radar 2026-12-04 · hecho 2026-12-05]`
   Hoy se han arreglado **siete cadenas** que prometían Claude y GPT sin clave:
