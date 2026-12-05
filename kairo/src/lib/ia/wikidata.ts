@@ -61,6 +61,30 @@ const PROPIEDADES: [string, string][] = [
    filiales de Inditex son decenas. */
 const MAXIMO: Record<string, number> = { P166: 6, P800: 6, P355: 6, P1056: 6, P106: 4, P54: 3, P112: 6 };
 
+/* Propiedades que solo valen si siguen vigentes. */
+const ACTUALES = new Set(["P26", "P451", "P54", "P169", "P488", "P127", "P749", "P264"]);
+
+/* Unidades con su símbolo: "1,57 m" y no "1,57 metro". */
+const UNIDADES: Record<string, string> = {
+  Q11573: "m",
+  Q174728: "cm",
+  Q11570: "kg",
+  Q4917: "$",
+  Q4916: "€",
+  Q25224: "£",
+  Q8146: "¥",
+};
+const MONEDAS = new Set(["Q4917", "Q4916", "Q25224", "Q8146"]);
+
+/** 716924000000 $ → "716.924 millones de $". */
+function cantidad(n: number, unidad?: string): string {
+  const simbolo = unidad ? UNIDADES[unidad] : undefined;
+  if (unidad && MONEDAS.has(unidad) && Math.abs(n) >= 1e6) {
+    return `${numero(Math.round(n / 1e6))} millones de ${simbolo}`;
+  }
+  return `${numero(n)}${simbolo ? ` ${simbolo}` : ""}`;
+}
+
 type Snak = { datavalue?: { type: string; value: unknown } };
 type Claim = {
   rank?: string;
@@ -111,20 +135,35 @@ function edad(time: string, hasta?: string): number | null {
 export type Ficha = { texto: string; url: string; titulo: string };
 
 /** La ficha de una entidad de Wikidata como líneas de hechos. */
-export async function fichaDe(qid: string, plazo = 4000): Promise<Ficha | null> {
+export async function fichaDe(qid: string, plazo = 4000, titulo = ""): Promise<Ficha | null> {
   if (!/^Q\d+$/.test(qid)) return null;
   const antes = Date.now();
-  const datos = await pedir({ action: "wbgetentities", ids: qid, props: "labels|descriptions|claims", languages: "es|en" }, plazo);
-  const ent = datos.entities?.[qid];
+  const datos = await pedir(
+    { action: "wbgetentities", ids: qid, props: "labels|descriptions|claims", languages: "es|en", languagefallback: "1" },
+    plazo,
+  );
+  /* Si el número es una redirección (dos fichas que se fusionaron), la
+     respuesta viene con el número nuevo: se coge la que haya. */
+  const ent = datos.entities?.[qid] ?? Object.values(datos.entities ?? {})[0];
   if (!ent?.claims) return null;
-  const nombre = ent.labels?.es?.value ?? ent.labels?.en?.value ?? qid;
+  const nombre = ent.labels?.es?.value ?? ent.labels?.en?.value ?? (titulo || qid);
+  const esPersona = (ent.claims.P31 ?? []).some(
+    (c) => (c.mainsnak?.datavalue?.value as { id?: string } | undefined)?.id === "Q5",
+  );
   const descripcion = ent.descriptions?.es?.value ?? ent.descriptions?.en?.value ?? "";
 
   // Lo que se va a enseñar de cada propiedad: lo preferido, y si no lo normal; sin lo desfasado.
   const elegidos: [string, string, Claim[]][] = [];
   const porTraducir = new Set<string>();
   for (const [p, etiqueta] of PROPIEDADES) {
+    // Los premios de una empresa son ruido ("Premios Gran Hermano" para Amazon).
+    if (p === "P166" && !esPersona) continue;
     let lista = (ent.claims[p] ?? []).filter((c) => c.rank !== "deprecated" && c.mainsnak?.datavalue);
+    /* Lo que ya terminó no es de ahora: una pareja de la que se separó,
+       un equipo en el que ya no juega, un CEO que se fue. Con fecha de
+       fin, fuera. Si no queda nada, mejor no decir nada que decir algo
+       viejo como si fuera de hoy. */
+    if (ACTUALES.has(p)) lista = lista.filter((c) => !c.qualifiers?.P582);
     if (!lista.length) continue;
     const pref = lista.filter((c) => c.rank === "preferred");
     /* Las cifras que cambian cada año (empleados, ingresos…): solo la
@@ -174,7 +213,7 @@ export async function fichaDe(qid: string, plazo = 4000): Promise<Ficha | null> 
         } else if (v.type === "quantity") {
           const q = v.value as { amount: string; unit: string };
           const u = q.unit.match(/Q\d+$/)?.[0];
-          s = `${numero(Number(q.amount))}${u ? ` ${nombres[u] ?? ""}` : ""}`.trim();
+          s = u && UNIDADES[u] ? cantidad(Number(q.amount), u) : `${numero(Number(q.amount))}${u ? ` ${nombres[u] ?? ""}` : ""}`.trim();
         } else if (v.type === "string") s = String(v.value);
         else if (v.type === "monolingualtext") s = (v.value as { text: string }).text;
         if (!s) return "";

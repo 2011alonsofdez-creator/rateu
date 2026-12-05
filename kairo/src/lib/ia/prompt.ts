@@ -345,10 +345,13 @@ hubiera nada: es que no se ha podido hacer).
 
 LO QUE HAS BUSCADO
 Acabas de buscar esto en internet y NO has encontrado nada sólido.
-- Dilo tal cual: has mirado y no lo has encontrado.
-- No lo rellenes con lo que creas recordar. Si acaso, di lo que sabías y
-  de cuándo era, avisando de que puede estar desfasado.
-- Y di dónde puede mirarlo la persona.`;
+- Dilo en una línea: has mirado y no lo has encontrado.
+- Si es una empresa, marca, tienda o persona MUY conocida, contesta
+  igualmente con lo general que sepas seguro (a qué se dedica, de dónde
+  es, por qué es famosa), avisando de que ahora no lo has podido
+  comprobar. Lo que cambia (cifras, edad, pareja, cargo, precios,
+  horarios) no lo digas de memoria.
+- Y di dónde puede mirarlo la persona (su web oficial, su perfil…).`;
   }
 
   return `
@@ -370,6 +373,20 @@ Contesta con esto delante, y en serio:
 - Lo que no esté aquí no existe para esta respuesta. Un restaurante, un
   precio, un horario o una fecha que no aparezcan arriba NO LOS DIGAS,
   por muy seguro que te sientas.
+- Si arriba hay una FICHA DE WIKIDATA, es una fuente buena para datos de
+  ficha (fundación, fundadores, sede, empleados, ingresos, CEO, fecha de
+  nacimiento y edad, altura, pareja, equipo). Cítala como
+  [[wikidata.org]] y di el año de las cifras ("unos 1,5 millones de
+  empleados, según datos de 2023"). La edad ya viene calculada: úsala
+  tal cual. Si una noticia de arriba es más reciente, gana la noticia.
+- Cuando pregunten por una empresa, tienda o marca, ordénalo así si hay
+  datos: qué es y a qué se dedica, de dónde es y desde cuándo, quién la
+  fundó y quién la dirige, cifras (empleados, facturación) con su año, y
+  lo último que se sabe de ella. Si preguntan algo práctico (horario,
+  teléfono, devoluciones), contesta eso primero y di dónde comprobarlo.
+- Cuando pregunten por una persona famosa: quién es y por qué es
+  conocida, edad y de dónde es, lo más importante de su carrera, y lo
+  último que ha hecho o se sabe de ella.
 - De memoria, como mucho, lo MUY general de alguien conocido (a qué se
   dedica, por qué es famoso). Todo lo CONCRETO —nombres de canales,
   nombre real, edad, fechas, equipos, parejas, cifras, títulos de

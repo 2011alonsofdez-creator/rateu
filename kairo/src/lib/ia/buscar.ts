@@ -167,7 +167,7 @@ export async function buscarHechos(
             /* Solo si el artículo encontrado es de lo preguntado: "edad de
                rosalía" no puede traer la ficha de otra Rosalía. */
             if (!e || !habla(`${e.titulo} ${e.extracto}`, palabrasClave(nombre))) return null;
-            const f = await fichaDe(e.qid, 4000).catch(() => null);
+            const f = await fichaDe(e.qid, 4000, e.titulo).catch(() => null);
             return f ? { ficha: f, titulo: e.titulo } : null;
           })
           .catch(() => null)
