@@ -20,6 +20,7 @@ import { idDeYoutube, primerEnlaceDeYoutube } from "@/lib/fichas";
 import { Composer } from "@/components/Composer";
 import { Fuentes } from "@/components/Fuentes";
 import { Markdown } from "@/components/Markdown";
+import { sinCitas } from "@/lib/markdown";
 import { Pensando } from "@/components/Pensando";
 import { Marca } from "@/components/Logo";
 import { Altavoz, Bolt, Brain, Check, Chevron, Clock, Code as Codigo, Copy, Fichas, Papel, Pencil, Refresh, Stop } from "@/components/Icons";
@@ -643,7 +644,7 @@ function Chat() {
          la respuesta final) y también cuando se busca antes de contestar.
          Sin guardarlas, se caían: el mensaje al que colgarlas todavía no
          existía y el aviso no se repite. */
-      let fuentesEnEspera: { lista: Fuente[]; buscado: string[] } | null = null;
+      let fuentesEnEspera: { lista: Fuente[]; buscado: string[]; n: number } | null = null;
 
       /* Y lo mismo para las otras dos marcas del mensaje.
          Las tres llegan ANTES de la primera palabra —la memoria se
@@ -662,7 +663,7 @@ function Chat() {
         setMessages((m) => m.map((x) => (x.id === idK ? { ...x, ...marca } : x)));
       };
 
-      const colgarFuentes = (lista: Fuente[], buscado: string[]) => {
+      const colgarFuentes = (lista: Fuente[], buscado: string[], n: number) => {
         setMessages((m) =>
           m.map((x) =>
             x.id === idK
@@ -670,6 +671,7 @@ function Chat() {
                   ...x,
                   fuentes: lista.length ? lista : undefined,
                   busquedas: buscado.length ? buscado : undefined,
+                  consultadas: n || undefined,
                 }
               : x,
           ),
@@ -789,7 +791,7 @@ function Chat() {
 
               // Ya hay mensaje: lo que esperaba se cuelga de él.
               if (fuentesEnEspera) {
-                colgarFuentes(fuentesEnEspera.lista, fuentesEnEspera.buscado);
+                colgarFuentes(fuentesEnEspera.lista, fuentesEnEspera.buscado, fuentesEnEspera.n);
                 fuentesEnEspera = null;
               }
               if (marcasEnEspera.recordado || marcasEnEspera.sinBusqueda) {
@@ -808,9 +810,10 @@ function Chat() {
                primera palabra—, se guardan para colgarlas al abrirlo. */
             const lista = Array.isArray(ev.v) ? (ev.v as Fuente[]) : [];
             const buscado = Array.isArray(ev.busquedas) ? (ev.busquedas as string[]) : [];
+            const n = typeof ev.consultadas === "number" ? ev.consultadas : 0;
             if (lista.length || buscado.length) {
-              if (abierto) colgarFuentes(lista, buscado);
-              else fuentesEnEspera = { lista, buscado };
+              if (abierto) colgarFuentes(lista, buscado, n);
+              else fuentesEnEspera = { lista, buscado, n };
             }
           } else if (ev.t === "titulo") {
             // El título resumido del chat nuevo: que la barra lo enseñe ya.
@@ -1493,12 +1496,12 @@ function KairoMessage({
       return setLeyendo(false);
     }
     setLeyendo(true);
-    leerEnVozAlta(paraLeer(texto), lang, () => setLeyendo(false));
+    leerEnVozAlta(paraLeer(sinCitas(texto)), lang, () => setLeyendo(false));
   };
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(texto);
+      await navigator.clipboard.writeText(sinCitas(texto));
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -1524,7 +1527,7 @@ function KairoMessage({
           </div>
         )}
 
-        <Markdown text={texto} />
+        <Markdown text={texto} fuentes={m.fuentes} />
 
         {/* Lo que se acaba de guardar, con su enlace para verlo o
             quitarlo. Una memoria en la que no sabes si algo entró no
@@ -1542,7 +1545,7 @@ function KairoMessage({
           </div>
         )}
 
-        <Fuentes fuentes={m.fuentes} busquedas={m.busquedas} />
+        <Fuentes fuentes={m.fuentes} busquedas={m.busquedas} consultadas={m.consultadas} />
 
         {encargo && pregunta && seccionVisible("coworks") && (
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-acento/35 bg-acento/5 px-3.5 py-2.5 text-[13px] leading-relaxed">

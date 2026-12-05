@@ -442,6 +442,9 @@ export async function POST(req: Request) {
          que al volver a abrir la conversación sigan estando ahí. */
       let fuentes: Fuente[] = [];
       let busquedas: string[] = [];
+      /* Cuántos resultados miró la búsqueda en total: más que las fuentes
+         que se enseñan, que son solo las que hablan de lo preguntado. */
+      let consultadas = 0;
       let conversacion: Guardado | null = null;
       let avisado = false;
 
@@ -484,7 +487,8 @@ export async function POST(req: Request) {
         const vistas = new Set(fuentes.map((f) => f.url));
         fuentes = [...fuentes, ...nuevas.filter((f) => !vistas.has(f.url))];
         busquedas = [...new Set([...busquedas, ...consultas])];
-        enviar({ t: "fuentes", v: fuentes, busquedas });
+        consultadas = Math.max(consultadas, fuentes.length);
+        enviar({ t: "fuentes", v: fuentes, busquedas, consultadas });
       };
 
       /* El navegador necesita saber en qué conversación está, y lo necesita
@@ -608,8 +612,9 @@ export async function POST(req: Request) {
             hechos = hallazgo.hechos;
             fuentes = hallazgo.fuentes;
             busquedas = hallazgo.busquedas;
+            consultadas = Math.max(hallazgo.consultadas ?? 0, fuentes.length);
             if (fuentes.length || busquedas.length) {
-              enviar({ t: "fuentes", v: fuentes, busquedas });
+              enviar({ t: "fuentes", v: fuentes, busquedas, consultadas });
             }
           } else {
             /* La búsqueda no ha salido: se ha caído, se ha acabado el

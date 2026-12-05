@@ -51,6 +51,10 @@ export type Hallazgo = {
   modelo: string;
   /** Si llegó a buscar DE VERDAD. Esto no es un detalle: ver abajo. */
   busco: boolean;
+  /** Cuántos resultados ha mirado en total (noticias, webs, Wikipedia,
+   *  canales…), antes de quedarse con los que de verdad hablan de lo
+   *  que se pregunta. Es el "ha consultado N fuentes" de debajo. */
+  consultadas?: number;
 };
 
 const SISTEMA = `Eres el buscador de Kairo. No hablas con nadie: recoges datos.
@@ -174,6 +178,8 @@ export async function buscarHechos(
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
   const [todasNoticias, todosArticulos, webSola, canales] = await libres;
   const todasWeb = [...canales, ...webSola];
+  const consultadas =
+    (principal?.fuentes.length ?? 0) + todasNoticias.length + todosArticulos.length + todasWeb.length;
   /* Sin buscador con clave, al menos se LEEN las 2 primeras páginas que
      ha encontrado el buscador principal (3 s como mucho): un fragmento
      dice que hay algo; el párrafo dice qué. */
@@ -204,7 +210,7 @@ export async function buscarHechos(
       resultado: `${noticias.length} titular(es), ${articulos.length} artículo(s), ${web.length} página(s) web (${web.filter((w) => w.leida).length} leída(s))`,
     });
   }
-  if (!noticias.length && !articulos.length && !web.length) return principal;
+  if (!noticias.length && !articulos.length && !web.length) return principal && { ...principal, consultadas };
 
   const extra = [
     web.length ? webComoHechos(web, hoy) : "",
@@ -228,12 +234,14 @@ export async function buscarHechos(
         ...principal,
         hechos: `${extra}\n\nAdemás:\n${principal.hechos.trim()}`,
         fuentes: [...masFuentes, ...principal.fuentes.filter((f) => !vistasWeb.has(f.url))].slice(0, 16),
+        consultadas,
       };
     }
     return {
       ...principal,
       hechos: `${principal.hechos.trim()}\n\nAdemás, de otras fuentes:\n${extra}`,
       fuentes: [...principal.fuentes, ...masFuentes.filter((f) => !vistas.has(f.url))].slice(0, 16),
+      consultadas,
     };
   }
   /* El buscador principal no ha encontrado nada o no ha podido (sin
@@ -245,6 +253,7 @@ export async function buscarHechos(
     busquedas: principal?.busquedas?.length ? principal.busquedas : [consultaDe(pregunta)],
     modelo: principal?.busco ? principal.modelo : "google-noticias",
     busco: true,
+    consultadas,
   };
 }
 

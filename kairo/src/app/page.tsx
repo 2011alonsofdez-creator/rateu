@@ -73,7 +73,7 @@ export default function Landing() {
                 {t("land.kicker")}
               </p>
 
-              <h1 className="mt-5 text-[44px] font-extrabold leading-[1.05] tracking-tight sm:text-[66px]">
+              <h1 className="mt-5 text-[44px] font-bold leading-[1.05] tracking-tight sm:text-[66px]">
                 {t("land.title")}
               </h1>
 
@@ -84,7 +84,7 @@ export default function Landing() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/chat"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-acento px-7 py-3.5 text-[16px] font-extrabold text-on-accent transition hover:opacity-90"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-acento px-7 py-3.5 text-[16px] font-bold text-on-accent transition hover:opacity-90"
                 >
                   {t("land.cta")}
                   <Arrow className="h-4 w-4" />
@@ -116,7 +116,7 @@ export default function Landing() {
               </p>
               <div className="mt-5 space-y-3 text-muted">
                 <p className="text-fg">
-                  {t("land.exA1a")} <strong className="font-extrabold">{t("land.exA1b")}</strong>{" "}
+                  {t("land.exA1a")} <strong className="font-bold">{t("land.exA1b")}</strong>{" "}
                   {t("land.exA1c")}
                 </p>
                 <p>{t("land.exA2")}</p>
@@ -141,7 +141,7 @@ export default function Landing() {
         <section className="border-t border-line px-4 py-20">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-[32px] font-extrabold tracking-tight sm:text-[42px]">
+              <h2 className="text-[32px] font-bold tracking-tight sm:text-[42px]">
                 {t("land.modesTitle")}
               </h2>
               <p className="mt-4 text-[17px] leading-relaxed text-muted">{t("land.modesSub")}</p>
@@ -188,7 +188,7 @@ export default function Landing() {
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-4 text-[19px] font-extrabold">{t(m.t)}</h3>
+                  <h3 className="mt-4 text-[19px] font-bold">{t(m.t)}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t(m.d)}</p>
                 </div>
               ))}
@@ -199,7 +199,7 @@ export default function Landing() {
         {/* ---------------- Por qué fiarse ---------------- */}
         <section className="border-y border-line bg-bg-soft px-4 py-20">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-center text-[34px] font-extrabold tracking-tight sm:text-[44px]">
+            <h2 className="text-center text-[34px] font-bold tracking-tight sm:text-[44px]">
               {t("land.whyTitle")}
             </h2>
             <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -208,7 +208,7 @@ export default function Landing() {
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-[color-mix(in_oklab,var(--green)_15%,transparent)] text-green">
                     <Check className="h-5 w-5" />
                   </span>
-                  <h3 className="mt-5 text-[20px] font-extrabold">{t(m.t)}</h3>
+                  <h3 className="mt-5 text-[20px] font-bold">{t(m.t)}</h3>
                   <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{t(m.d)}</p>
                 </div>
               ))}
@@ -219,13 +219,13 @@ export default function Landing() {
         {/* ---------------- Qué puedes hacer ---------------- */}
         <section className="px-4 py-20">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-center text-[34px] font-extrabold tracking-tight sm:text-[44px]">
+            <h2 className="text-center text-[34px] font-bold tracking-tight sm:text-[44px]">
               {t("land.insideTitle")}
             </h2>
             <div className="mt-12 grid gap-5 md:grid-cols-2">
               {DENTRO.map((s) => (
                 <div key={s.t} className="rounded-2xl border border-line bg-panel p-7">
-                  <h3 className="text-[22px] font-extrabold">{t(s.t)}</h3>
+                  <h3 className="text-[22px] font-bold">{t(s.t)}</h3>
                   <p className="mt-3 w-fit rounded-2xl bg-panel-hi px-4 py-2 text-[15px] font-semibold text-acento">
                     {t(s.ej)}
                   </p>
@@ -239,7 +239,7 @@ export default function Landing() {
         {/* ---------------- Y además ---------------- */}
         <section className="border-t border-line px-4 py-16">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-center text-[28px] font-extrabold tracking-tight sm:text-[34px]">
+            <h2 className="text-center text-[28px] font-bold tracking-tight sm:text-[34px]">
               {t("land.moreTitle")}
             </h2>
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -262,13 +262,13 @@ export default function Landing() {
         {/* ---------------- Preguntas ---------------- */}
         <section className="border-t border-line px-4 py-20">
           <div className="mx-auto max-w-2xl">
-            <h2 className="text-center text-[34px] font-extrabold tracking-tight sm:text-[44px]">
+            <h2 className="text-center text-[34px] font-bold tracking-tight sm:text-[44px]">
               {t("land.faqTitle")}
             </h2>
             <dl className="mt-10 space-y-4">
               {DUDAS.map((d) => (
                 <div key={d.p} className="rounded-2xl border border-line bg-panel px-6 py-5">
-                  <dt className="text-[17.5px] font-extrabold">{t(d.p)}</dt>
+                  <dt className="text-[17.5px] font-bold">{t(d.p)}</dt>
                   <dd className="mt-2 text-[15.5px] leading-relaxed text-muted">
                     {t(d.r).replace("{n}", n)}
                   </dd>
@@ -281,7 +281,7 @@ export default function Landing() {
         {/* ---------------- Precios ---------------- */}
         <section className="border-t border-line bg-bg-soft px-4 py-20">
           <div className="mx-auto max-w-5xl">
-            <h2 className="text-center text-[34px] font-extrabold tracking-tight sm:text-[44px]">
+            <h2 className="text-center text-[34px] font-bold tracking-tight sm:text-[44px]">
               {t("land.pricingTitle")}
             </h2>
             <p className="mt-4 text-center text-[16px] text-muted">{t("pricing.sub")}</p>
@@ -302,11 +302,11 @@ export default function Landing() {
         {/* ---------------- Último empujón ---------------- */}
         <section className="px-4 py-20">
           <div className="mx-auto max-w-3xl rounded-2xl bg-acento px-6 py-14 text-center text-on-accent">
-            <h2 className="text-[32px] font-extrabold tracking-tight sm:text-[42px]">{t("land.endTitle")}</h2>
+            <h2 className="text-[32px] font-bold tracking-tight sm:text-[42px]">{t("land.endTitle")}</h2>
             <p className="mx-auto mt-3 max-w-md text-[16.5px] font-semibold opacity-85">{t("land.endSub")}</p>
             <Link
               href="/chat"
-              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-on-accent px-7 py-3.5 text-[16px] font-extrabold text-acento transition hover:opacity-90"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-on-accent px-7 py-3.5 text-[16px] font-bold text-acento transition hover:opacity-90"
             >
               {t("land.cta")}
               <Arrow className="h-4 w-4" />

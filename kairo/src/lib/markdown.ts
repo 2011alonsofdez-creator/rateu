@@ -85,3 +85,80 @@ export function enTextoPlano(md: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/* LAS FUENTES AL LADO DE CADA PÁRRAFO.
+ *
+ * Cuando Kairo ha buscado, cada párrafo o punto acaba con la web de la
+ * que sale, escrita así: `[[elpais.com]]`. Aquí se recogen esas marcas
+ * (varias seguidas cuentan como una, «El País +1») y se les pone un
+ * nombre que se lea: «El País», no «elpais.com». */
+
+/** Las marcas de fuente seguidas, juntas en una: `[[a]] [[b]]` → `[[a|b]]`. */
+export function juntarCitas(texto: string): string {
+  return texto.replace(/(?:\s*\[\[[^\][\n]{1,80}\]\])+/g, (bloque) => {
+    const nombres = [...bloque.matchAll(/\[\[([^\][\n]{1,80})\]\]/g)].map((m) => m[1].trim());
+    return ` [[${[...new Set(nombres)].join("|")}]]`;
+  });
+}
+
+/** Sin marcas: para leer en voz alta o copiar. */
+export function sinCitas(texto: string): string {
+  return texto.replace(/\s*\[\[[^\][\n]{1,80}\]\]/g, "");
+}
+
+const NOMBRES: Record<string, string> = {
+  "elpais.com": "El País",
+  "elmundo.es": "El Mundo",
+  "abc.es": "ABC",
+  "lavanguardia.com": "La Vanguardia",
+  "elconfidencial.com": "El Confidencial",
+  "eldiario.es": "elDiario.es",
+  "elcorreo.com": "El Correo",
+  "elindependiente.com": "El Independiente",
+  "20minutos.es": "20minutos",
+  "rtve.es": "RTVE",
+  "europapress.es": "Europa Press",
+  "efe.com": "EFE",
+  "antena3.com": "Antena 3",
+  "lasexta.com": "laSexta",
+  "cadenaser.com": "Cadena SER",
+  "cope.es": "COPE",
+  "marca.com": "Marca",
+  "as.com": "AS",
+  "mundodeportivo.com": "Mundo Deportivo",
+  "sport.es": "Sport",
+  "expansion.com": "Expansión",
+  "cincodias.elpais.com": "Cinco Días",
+  "eleconomista.es": "elEconomista",
+  "xataka.com": "Xataka",
+  "espinof.com": "Espinof",
+  "genbeta.com": "Genbeta",
+  "boe.es": "BOE",
+  "dgt.es": "DGT",
+  "agenciatributaria.gob.es": "Agencia Tributaria",
+  "sede.agenciatributaria.gob.es": "Agencia Tributaria",
+  "seg-social.es": "Seguridad Social",
+  "sepe.es": "SEPE",
+  "lamoncloa.gob.es": "La Moncloa",
+  "ine.es": "INE",
+  "bde.es": "Banco de España",
+  "who.int": "OMS",
+  "youtube.com": "YouTube",
+  "es.wikipedia.org": "Wikipedia",
+  "en.wikipedia.org": "Wikipedia",
+  "wikipedia.org": "Wikipedia",
+  "youtube.fandom.com": "Fandom",
+  "bbc.com": "BBC",
+  "reuters.com": "Reuters",
+  "nytimes.com": "The New York Times",
+};
+
+/** «elpais.com» → «El País». Si no lo conoce, el dominio sin «www.». */
+export function nombreDeFuente(dominio: string): string {
+  const d = dominio.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  if (NOMBRES[d]) return NOMBRES[d];
+  const base = Object.keys(NOMBRES).find((k) => d.endsWith(`.${k}`));
+  if (base) return NOMBRES[base];
+  if (/\.gob\.es$|\.gov$/.test(d)) return d;
+  return dominio.trim();
+}

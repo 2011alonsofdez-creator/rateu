@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { useUi } from "@/lib/i18n";
 import { Check, Copy } from "./Icons";
-import { enlaceSeguro, titulo } from "@/lib/markdown";
+import { enlaceSeguro, juntarCitas, nombreDeFuente, titulo } from "@/lib/markdown";
+import type { Fuente } from "@/lib/tipos";
 
 /* Renderizador de markdown mínimo: títulos, negrita, código en línea,
    enlaces, listas y bloques de código. Nada de innerHTML — todo se pinta
@@ -16,11 +17,39 @@ import { enlaceSeguro, titulo } from "@/lib/markdown";
    donde cada parte es un título con el minuto enlazado, pero pasaba en
    cualquier respuesta larga. */
 
+/* Las fuentes de la respuesta que se está pintando, para que una marca
+   `[[elpais.com]]` lleve a su página. Va en una variable del módulo y no
+   en cada llamada porque `inline` se llama desde muchos sitios. */
+let fuentesActuales: Fuente[] = [];
+
+function Cita({ nombres }: { nombres: string[] }) {
+  const primero = nombres[0];
+  const fuente = fuentesActuales.find(
+    (f) => f.dominio && (f.dominio === primero || primero.endsWith(f.dominio) || f.dominio.endsWith(primero)),
+  );
+  const resto = nombres.length - 1;
+  const contenido = (
+    <>
+      {nombreDeFuente(fuente?.dominio || primero)}
+      {resto > 0 && <span className="ml-1 text-faint">+{resto}</span>}
+    </>
+  );
+  const clase =
+    "ml-1.5 inline-flex translate-y-[-1px] items-center rounded-md bg-panel-hi px-1.5 py-[1px] align-middle text-[11.5px] font-medium leading-[1.5] text-muted no-underline transition hover:bg-row-sel hover:text-fg";
+  return fuente ? (
+    <a href={fuente.url} target="_blank" rel="noreferrer noopener" className={clase} title={fuente.titulo}>
+      {contenido}
+    </a>
+  ) : (
+    <span className={clase}>{contenido}</span>
+  );
+}
+
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   /* El enlace va el primero: su texto puede llevar negrita o código
      dentro, y si se partiera antes se quedaría a medias. */
-  const re = /(\[[^\]\n]*\]\([^)\s]*\)|\*\*[^*]+\*\*|`[^`]+`)/g;
+  const re = /(\[\[[^\][\n]{1,200}\]\]|\[[^\]\n]*\]\([^)\s]*\)|\*\*[^*]+\*\*|`[^`]+`)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
@@ -29,7 +58,10 @@ function inline(text: string, keyBase: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index));
     const tok = m[0];
 
-    if (tok.startsWith("[")) {
+    if (tok.startsWith("[[")) {
+      const nombres = tok.slice(2, -2).split("|").map((x) => x.trim()).filter(Boolean);
+      if (nombres.length) out.push(<Cita key={`${keyBase}-f${i}`} nombres={nombres} />);
+    } else if (tok.startsWith("[")) {
       const corte = tok.lastIndexOf("](");
       const etiqueta = tok.slice(1, corte);
       const destino = enlaceSeguro(tok.slice(corte + 2, -1));
@@ -238,8 +270,9 @@ function pintarGrupo(g: Grupo, key: string): ReactNode {
   );
 }
 
-export function Markdown({ text }: { text: string }) {
-  const parts = text.split(/```/);
+export function Markdown({ text, fuentes }: { text: string; fuentes?: Fuente[] }) {
+  fuentesActuales = fuentes ?? [];
+  const parts = text.split(/```/).map((p, i) => (i % 2 === 0 ? juntarCitas(p) : p));
 
   return (
     <div className="text-[15px] leading-[1.7] text-muted">

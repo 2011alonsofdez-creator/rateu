@@ -47,6 +47,8 @@ export type Message = {
   fuentes?: Fuente[];
   /** Lo que buscó. Se enseña debajo de las fuentes. */
   busquedas?: string[];
+  /** Cuántos resultados miró la búsqueda (más que las fuentes enseñadas). */
+  consultadas?: number;
   /** Por qué NO pudo buscar, cuando iba a hacerlo y no pudo. Se enseña
    *  encima de la respuesta: sin esto, una respuesta de memoria y una
    *  comprobada se leen exactamente igual. */
