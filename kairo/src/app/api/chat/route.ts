@@ -306,10 +306,25 @@ export async function POST(req: Request) {
     .order("creado_el", { ascending: false })
     .limit(RECUERDOS_EN_PROMPT);
 
-  const [resPerfil, resMente, resMemoria] = await Promise.all([
+  /* EL HISTORIAL SALE DE LA BASE DE DATOS, NO DEL NAVEGADOR (6-12).
+     Si la conversación ya existe, lo que se dijo antes se lee de lo
+     guardado (y RLS solo deja leer lo tuyo). Así nadie puede inventarse
+     respuestas antiguas "de Kairo" para engañarle en la siguiente: del
+     navegador solo se coge la pregunta nueva. */
+  const consultaHistorial = conversacionPedida
+    ? supabase
+        .from("mensajes")
+        .select("rol, contenido")
+        .eq("conversacion_id", conversacionPedida)
+        .order("creado_el", { ascending: false })
+        .limit(HISTORIAL_MAX + 2)
+    : null;
+
+  const [resPerfil, resMente, resMemoria, resHistorial] = await Promise.all([
     consultaPerfil,
     consultaMente,
     consultaMemoria,
+    consultaHistorial,
   ]);
   const perfil = resPerfil.perfil;
   const mente = resMente?.data ?? null;
@@ -426,7 +441,25 @@ export async function POST(req: Request) {
   /* Los que no son imagen ni PDF se han convertido en texto y se pegan
      a la pregunta. El recorte va antes: lo que escribe la persona no
      compite por sitio con lo que trae el archivo. */
-  const historial = entradas.slice(-HISTORIAL_MAX).map((m, i, lista) => ({
+  const guardadas =
+    resHistorial && !resHistorial.error && Array.isArray(resHistorial.data)
+      ? (resHistorial.data as { rol: string; contenido: string | null }[])
+          .reverse()
+          .filter((m) => (m.rol === "user" || m.rol === "kairo") && typeof m.contenido === "string")
+          .map((m) => ({ rol: m.rol as "user" | "kairo", texto: m.contenido as string }))
+      : null;
+  const pregunta = entradas[entradas.length - 1];
+  // En un reintento, o si ya se guardó, la pregunta nueva estaría dos veces.
+  if (guardadas?.length) {
+    const ultimaGuardada = guardadas[guardadas.length - 1];
+    if (ultimaGuardada.rol === "user" && ultimaGuardada.texto.trim() === pregunta.texto.trim()) guardadas.pop();
+  }
+  /* Sin conversación todavía, no hay nada antes: solo la pregunta. Si la
+     lectura falla (base de datos caída), se usa lo del navegador antes
+     que contestar sin contexto. */
+  const fiables: Entrada[] = !conversacionPedida ? [pregunta] : guardadas ? [...guardadas, pregunta] : entradas;
+
+  const historial = fiables.slice(-HISTORIAL_MAX).map((m, i, lista) => ({
     rol: m.rol,
     texto:
       i === lista.length - 1 ? recortar(m.texto, 12000) + archivos.texto : recortar(m.texto, 12000),
