@@ -118,7 +118,45 @@ const conPlazo = <T>(promesa: Promise<T>, ms: number): Promise<T | null> => {
 const DE_EMPRESA =
   /(empresa|marca|compa[nñ][ií]a|tienda|comprar|compra|pedido|env[ií]o|devoluci|fiable|segur[oa]|estafa|legit|opiniones|factura|empleados|trabajar en|acciones|bolsa|cotiza|sede|due[nñ]o|fundador|ceo|app|aplicaci[oó]n|web de)/i;
 
+/* LO QUE SE ACABA DE BUSCAR, GUARDADO 10 MINUTOS (6-12).
+ *
+ * La misma pregunta ("quién ganó anoche", "qué ha pasado hoy", "edad de
+ * rosalía") la hace mucha gente a la vez. Buscarla otra vez son 3-9
+ * segundos y gasta cuota para traer lo mismo. Se guarda en memoria del
+ * servidor (no en la base de datos, y no lleva nada de nadie: solo lo
+ * que dice internet). Cuenta la pregunta y, si es de seguimiento, la
+ * anterior, porque "¿y cuántos años tiene?" depende de quién se hable. */
+const GUARDADO_MS = 10 * 60_000;
+const recientes = new Map<string, { cuando: number; hallazgo: Hallazgo }>();
+
+function claveDe(pregunta: string, contexto: string, modoEdad: ModoEdad | null): string {
+  const anterior = esSeguimiento(pregunta) ? ([...contexto.matchAll(/^Persona: (.*)$/gm)].pop()?.[1] ?? "") : "";
+  const limpio = (t: string) => suelto(t).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
+  return `${modoEdad ?? "?"}|${limpio(anterior)}|${limpio(pregunta)}`;
+}
+
 export async function buscarHechos(
+  pregunta: string,
+  contexto: string,
+  modoEdad: ModoEdad | null,
+  diario?: Diario,
+): Promise<Hallazgo | null> {
+  const clave = claveDe(pregunta, contexto, modoEdad);
+  const guardado = recientes.get(clave);
+  if (guardado && Date.now() - guardado.cuando < GUARDADO_MS) {
+    diario?.intentos.push({ modelo: "guardado", ms: 0, resultado: "la misma búsqueda de hace menos de 10 minutos" });
+    return guardado.hallazgo;
+  }
+  const hallazgo = await buscarHechosAhora(pregunta, contexto, modoEdad, diario);
+  // Solo lo que de verdad se buscó y trajo algo: un fallo no se guarda.
+  if (hallazgo?.busco && hallazgo.hechos.trim()) {
+    if (recientes.size >= 300) recientes.delete(recientes.keys().next().value as string);
+    recientes.set(clave, { cuando: Date.now(), hallazgo });
+  }
+  return hallazgo;
+}
+
+async function buscarHechosAhora(
   pregunta: string,
   contexto: string,
   modoEdad: ModoEdad | null,
