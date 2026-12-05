@@ -13,6 +13,117 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🔴 La portada ya no solo nombra a Claude y a GPT: anoche construiste una sección entera encima, y una de sus frases es una promesa de funcionamiento que las dos claves que faltan degradan.** `[origen: guardian 2026-12-05]`
+  Anoche, dos commits más de portada (13:45 y 19:47). El reclamo ha pasado de
+  **una** cadena a **cinco**, en los dos idiomas, y tres de ellas se pintan:
+
+  | Clave | Lo que dice | ¿Se pinta? |
+  |---|---|---|
+  | `land.kicker` | *"Claude, Gemini y GPT en un solo asistente"* | **sí** |
+  | `land.modesSub` | *"No tienes que elegir entre Claude, Gemini y GPT. Según el modo, Kairo usa la que mejor va o junta varias…"* | **sí** |
+  | `land.mMegaD` | *"Los modelos más potentes de Claude, Gemini y GPT a la vez. Kairo junta lo mejor de los tres en una sola respuesta."* | sí, en la tabla de modos |
+  | `land.a2` | *"Claude, Gemini y GPT. No tienes que elegir…"* | sí, en la FAQ |
+  | `hero.badge` · `hero.sub` | lo de siempre | no, siguen muertas |
+
+  Y `/api/estado` de hoy, 06:13: **"Claude: clave NO · GPT: clave NO"**. Van
+  **50 días**.
+
+  **Lo que cambia hoy, y es lo que lo sube de categoría**: `land.mMegaD` ya no
+  es un eslogan, es una descripción de lo que hace el producto. **Así que se ha
+  leído el código antes de decir nada**, y el resultado es peor que un texto
+  falso:
+
+  - **La fusión existe de verdad.** `kairo/src/lib/ia/mega.ts`: MEGA elige
+    hasta tres modelos, les pregunta **a la vez**, y uno de ellos recibe las
+    respuestas sin nombre y escribe la definitiva. No es marketing.
+  - **Pero el equipo se elige *"de casas distintas siempre que se pueda"***, y
+    `cadenaDe` filtra por `proveedorActivo`. Con una sola casa con clave, hoy
+    **MEGA fusiona tres modelos de Gemini**.
+  - **Y el porqué lo escribiste tú mismo, en ese archivo**: *"Tres respuestas
+    del mismo sitio se parecen demasiado entre sí para que compararlas sirva de
+    algo."*
+
+  O sea que las dos claves que faltan **no solo desmienten la frase: degradan
+  la función que la frase vende**, y lo dice el comentario de tu propio código.
+  MEGA cuesta 240 créditos —el nivel más caro— y hoy compra tres opiniones del
+  mismo sitio.
+
+  **Y una ⚪ de la misma frase**: la fusión de Normal y Forja que promete
+  `land.modesSub` va **apagada salvo que `KAIRO_FUSION` esté puesta en
+  Vercel**, y por defecto solo para planes de pago (`KAIRO_FUSION_PLANES`). Las
+  variables de entorno no se ven desde aquí, así que **esto no lo puedo
+  comprobar: dime si está puesta**. Si no lo está, esa frase describe un
+  comportamiento que hoy no ocurre en Normal ni en Forja — y la tabla de modos
+  de la portada nueva, que marca Forja y MEGA con fusión y Normal sin ella,
+  solo es exacta **si** `KAIRO_FUSION` lleva `forja`. MEGA fusiona siempre,
+  eso no depende de la variable.
+
+  **Lo que lo arregla, y sigue siendo tu decisión de una línea:**
+  1. **Pones la clave de Anthropic o la de OpenAI** —`/api/estado` dice que
+     `ANTHROPIC_API_KEY` es opcional y que el Repuesto 2 es Claude— y entonces
+     las cinco cadenas son verdad y MEGA vuelve a comprar opiniones distintas.
+     **Esta es la buena**: arregla el texto *y* la función.
+  2. O las cinco cadenas dicen *"varios motores"*, como las dejó el arreglo de
+     ayer en la rama. Cinco minutos, dos idiomas.
+
+  *(Y el arreglo de ayer sigue en la rama sin publicar, así que en producción
+  esto lleva hoy más texto falso que ayer, no menos.)*
+
+- **🟡 Tu examen nuevo falló en su primera pasada programada, y el fallo no es el hallazgo: las siete respuestas las dio el respaldo gratuito, ninguna Gemini.** `[origen: guardian 2026-12-05]`
+  `examen-respuestas.yml` corrió ayer —**a las 17:54, con el `cron` pidiendo
+  las 09:11: 8 h 43 m tarde**, el reloj de GitHub otra vez— y salió en rojo:
+  **6 de 7 bien**. El que cae es *"5x5"*, y no por la respuesta —contestó `25`—
+  sino por **lenta: 10.468 ms contra tu tope de 8.000**.
+
+  **Lo que no se ve en el correo de fallo y es lo importante**: en las siete
+  líneas del log, el modelo que contesta es el mismo:
+  **`nvidia/nemotron-3.5-lightning:free`**. Las siete. Ninguna Gemini.
+
+  Es la **primera vez que se mide qué motor contesta de verdad**: `revisar.yml`
+  dice qué claves hay, no quién responde. Y dice que a las 17:54 **Kairo iba
+  entera con los gratuitos de repuesto de OpenRouter**, lo que explica además
+  los 10 segundos para multiplicar 5 por 5 y los 11-15 segundos de las demás,
+  todas en nivel `fast`.
+
+  **Por qué importa más que el 6 de 7**: durante la tarde y la noche, la
+  calidad de Kairo es la de un nemotron gratuito, no la de Gemini. Eso es
+  exactamente lo que mide el P1 del coste de la capa de pago —la cuenta del
+  02-12— y es el primer dato de uso real que lo respalda. Y es la otra cara del
+  rojo de la portada: a esa hora Kairo no usa ni Gemini.
+
+  **Lo que haría yo, y es tuyo porque toca `.github/` y Vercel**: (1) subir el
+  tope de `"5x5"` de 8 a 15 segundos **o** anotar en el propio examen que el
+  tope mide la cadena entera y no el modelo rápido, para que el rojo signifique
+  algo; y (2) añadir el **modelo que contestó** al correo de fallo, que ya
+  viene en el JSON (`.modelo`), porque es el dato que convierte "falló una" en
+  "Kairo está contestando con el repuesto".
+
+- **🟡 La fusión estuvo lista y sin conflictos ayer a las 07:54. Duró menos de doce horas, y parte del conflicto de hoy lo puse yo.** `[origen: guardian 2026-12-05]`
+  Ayer el constructor fusionó `main` en la rama a mano y dejó `origin/main`
+  como **antepasado** de ella: avance directo, cero conflictos, nada que
+  elegir. El informe del radar lo dijo en su veredicto y avisó de que se
+  ensuciaría *"en cuanto los dos toquemos el mismo archivo"*.
+
+  **Pasó esa misma noche.** Tres commits suyos (09:53, 13:45, 19:47) y hoy
+  vuelve a haber conflicto. Con dos diferencias respecto a los 34 días
+  anteriores, y las dos hay que decirlas:
+
+  - **Ya no chocan `prompt.ts` ni `mock.ts`.** Eso era lo difícil —el conflicto
+    que no tenía lado bueno— y está resuelto para siempre en el historial.
+  - **Ahora choca `i18n.tsx`, y el choque es mío.** Ayer cambié ahí seis
+    cadenas para quitar el reclamo de los motores, y anoche él reescribió 176
+    líneas del mismo archivo. **Parte del conflicto de hoy lo puse yo
+    arreglando su rojo.**
+
+  **Lo que se aprende, y no es "no arregles cosas"**: el arreglo de un texto de
+  producto en la rama **compra un conflicto** mientras la rama no se fusione, y
+  hoy el que paga ese conflicto es él. Mientras la fusión tarde días, lo barato
+  es **avisar del texto y que lo cambie en `main`**; arreglarlo aquí solo vale
+  la pena si se fusiona el mismo día.
+
+  **Lo que lo cierra**: una fusión. El conflicto de hoy es de un archivo y es de
+  texto; no hay firmas ni tipos de por medio.
+
 - **~~🔴 Reescribiste la portada entera anoche y el reclamo falso se volvió a teclear~~ — ARREGLADO EN LA RAMA el 04-12, y buscándolo salió otra peor: la frase que sale en Google.** `[origen: guardian 2026-12-04 · hecho 2026-12-04]`
   Dos commits de anoche —19:23 y 22:58— cambian `kairo/src/app/page.tsx` casi
   entero (288 líneas) y añaden 29 claves `land.*` nuevas a `i18n.tsx`. Entre
