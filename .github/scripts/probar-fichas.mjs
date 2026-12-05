@@ -38,6 +38,14 @@ for (const p of PREGUNTAS) {
   const f = e ? await d.fichaDe(e.qid, 6000, e.titulo).catch((x) => ({ texto: `ERROR ${x}` })) : null;
   console.log(`\n===== ${p}  →  nombre «${nombre}»  →  ${e ? `${e.titulo} (${e.qid})` : "SIN ARTÍCULO"}  [${Date.now() - t} ms]`);
   console.log(f ? f.texto : "(sin ficha)");
-  if (!f) fallos++;
+  if (!f) {
+    fallos++;
+    if (e) {
+      const r = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&ids=${e.qid}&props=labels|descriptions|claims&languages=es`, { headers: { "User-Agent": "Kairo/1.0" } });
+      const j = await r.json();
+      const ent = Object.values(j.entities ?? {})[0] ?? {};
+      console.log("  depuración:", r.status, JSON.stringify(ent.descriptions ?? {}).slice(0, 200), "propiedades:", Object.keys(ent.claims ?? {}).slice(0, 40).join(","), JSON.stringify(j.error ?? "").slice(0, 200));
+    }
+  }
 }
 console.log(`\n${PREGUNTAS.length - fallos}/${PREGUNTAS.length} con ficha`);
