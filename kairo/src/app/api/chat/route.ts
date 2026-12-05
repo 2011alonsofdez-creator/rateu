@@ -41,6 +41,7 @@ import { faltaColumna } from "@/lib/supabase/compat";
 import type { Level } from "@/lib/mock";
 import type { ModoEdad, PlanId } from "@/lib/planes";
 import type { Fuente, Mente } from "@/lib/tipos";
+import { cuentaDirecta } from "@/lib/ia/cuentas";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -748,14 +749,23 @@ export async function POST(req: Request) {
          *
          * Todo esto ocurre antes de la primera palabra: una vez empieza a
          * salir texto, reintentar duplicaría la respuesta. */
-        const VUELTAS = [0, 1200, 3000];
+        /* Una cuenta suelta ("5x5", "15% de 240") se resuelve aquí mismo,
+           sin modelo: tardaba 8 segundos en contestar "25". Ver cuentas.ts. */
+        const cuenta = !fuentes.length && !archivos.nombres.length ? cuentaDirecta(ultima) : null;
+        let arrancadaCuenta: Arranque | undefined;
+        if (cuenta) {
+          arrancadaCuenta = { primero: { texto: cuenta }, resto: (async function* () {})() };
+          usado = "kairo:calculadora";
+          etiqueta = "Kairo · calculadora";
+        }
+        const VUELTAS = cuenta ? [] : [0, 1200, 3000];
 
         const enJuego = cadena.filter(disponible);
         /* Si están todos en cuarentena se prueban igual: la cuarentena es
            una pista de lo que pasó en la petición anterior, no una condena. */
         const candidatos = enJuego.length ? enJuego : cadena;
 
-        let arranque: Arranque | undefined;
+        let arranque: Arranque | undefined = arrancadaCuenta;
         let ultimoFallo: unknown;
         const descartados = new Set<string>();
 
@@ -863,7 +873,7 @@ export async function POST(req: Request) {
         if (usado !== cadena[0]) {
           enviar({
             t: "meta",
-            modelo: nombreModelo(usado),
+            modelo: etiqueta ?? nombreModelo(usado),
             nivel,
             ...(eleccion ? { auto: true, motivo: eleccion.motivo } : {}),
           });
