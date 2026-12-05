@@ -31,6 +31,11 @@ const EXAMEN: Pregunta[] = [
   { p: "cuántos días de vacaciones me corresponden al año por ley", debe: /30 d[ií]as naturales/i },
   { p: "5x5", debe: /\b25\b/, rapida: true },
   { p: "quién es djmario", debe: /(youtuber|FIFA|EA Sports|FC \d\d|streamer)/i },
+  // Empresas, tiendas y famosos (6-12): lo que más se pregunta.
+  { p: "quién fundó zara", debe: /amancio ortega/i },
+  { p: "cuántos años tiene rosalía", debe: /\b34\b/ },
+  { p: "en qué equipo juega messi", debe: /inter (de )?miami/i },
+  { p: "es fiable temu", debe: /(china|chin[oa]|pdd|comercio electr[oó]nico)/i },
   { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b[^.\n]{0,60}\b1[89]\d escaños)/i },
 ];
 
