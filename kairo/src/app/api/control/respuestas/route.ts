@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { cuentaDirecta } from "@/lib/ia/cuentas";
 import { buscarHechos } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { construirPrompt } from "@/lib/ia/prompt";
@@ -48,6 +49,9 @@ function igual(a: string, b: string): boolean {
 async function contestar(pregunta: string) {
   const t0 = Date.now();
   const { nivel } = elegirNivel(pregunta, {});
+  // Como en el chat: una cuenta suelta se contesta sin modelo.
+  const cuenta = cuentaDirecta(pregunta);
+  if (cuenta) return { nivel, busca: false, fuentes: [] as string[], modelo: "calculadora", texto: cuenta, ms: Date.now() - t0 };
   const busca = await decidirBusqueda(pregunta).catch(() => false);
   let hechos: string | undefined;
   let fuentes: string[] = [];
