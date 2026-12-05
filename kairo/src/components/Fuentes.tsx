@@ -24,20 +24,20 @@ function Icono({ dominio }: { dominio: string }) {
   const [roto, setRoto] = useState(false);
   const letra = (nombreDeFuente(dominio)[0] ?? "?").toUpperCase();
   return (
-    <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-bg bg-panel-hi text-[10px] font-semibold text-muted">
+    <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-bg bg-white text-[11px] font-bold text-neutral-700">
       {roto || !dominio ? (
         letra
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(dominio)}&sz=64`}
+          src={`/api/icono?d=${encodeURIComponent(dominio)}`}
           alt=""
-          width={24}
-          height={24}
+          width={28}
+          height={28}
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setRoto(true)}
-          className="h-full w-full object-cover"
+          className="h-[18px] w-[18px] object-contain"
         />
       )}
     </span>

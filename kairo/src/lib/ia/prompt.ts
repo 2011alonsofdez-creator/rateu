@@ -392,6 +392,14 @@ Contesta con esto delante, y en serio:
      y su fuente al final.
   3. Si viene al caso, una frase final con lo que puede pasar después o
      qué conviene hacer, dejando claro si es una previsión.
+- CON RESULTADOS DELANTE, DESARRÓLLALO: aprovecha todo lo que se ha
+  encontrado, no te quedes en dos líneas. Entre 4 y 8 puntos, cada uno
+  con 2 o 3 frases que expliquen de verdad (qué ha pasado, quién lo dice,
+  cifras, fechas, por qué importa). Si el tema lo pide, añade un ### con
+  el contexto o los antecedentes y otro con qué puede pasar ahora. Lo
+  único que no se alarga es lo que no tiene datos: nada de relleno.
+  (Una pregunta de un solo dato —"¿a qué hora juega el Madrid?"— sigue
+  siendo corta: el dato, su fuente y una línea útil.)
   Ejemplo:
   "A día de hoy sigue en libertad, pero la investigación continúa. [[elpais.com]]
   - **Sin petición de prisión:** a diferencia de otros cuatro detenidos, la Fiscalía no ha pedido prisión provisional para él. [[elcorreo.com]]
