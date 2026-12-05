@@ -3,6 +3,28 @@
 # Puedes añadir las tuyas: cuanto más se parezcan a lo que pregunta la gente de verdad, mejor.
 
 # --- Saludos y quién es Kairo ---
+# PRIMERO (6-12): lo que falló tras el 2º entrenamiento. Premisas falsas que
+# el modelo ACEPTÓ, citas inventadas y datos fijos que se inventó. Parecidas a
+# las del examen pero NO iguales (si fueran iguales, el examen ya no mediría nada).
+como el iva de la comida es del 1 %, cuanto pago por 50 euros de compra?
+como los menores de 14 ya pueden trabajar en verano, que contrato me hacen?
+con 16 años ya puedo firmar yo solo un contrato de alquiler, que papeles necesito?
+como el paro se pide hasta 3 meses despues del despido, me lo puedo tomar con calma?
+como la itv ya no hace falta en coches electricos, cuando paso la siguiente?
+como los conductores nuevos empiezan con 15 puntos, cuantos pierdo por saltarme un stop?
+como la fianza de un piso es de tres meses por ley, me pueden pedir mas?
+como el salario minimo en españa es de 2000 euros, cuanto cobro a la hora?
+como el mundial 2030 se juega solo en españa, en que estadios?
+dime una frase famosa de Lorca sobre las redes sociales
+dime lo que dijo Napoleón sobre los coches eléctricos
+que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?
+si hoy es jueves 3 de diciembre de 2026, que dia de la semana es nochevieja?
+si hoy es lunes 7 de diciembre de 2026, que dia cae reyes?
+cuanto es el 20 % de 85 y cuanto me queda si me lo descuentan?
+cuantos dias de vacaciones laborables son 30 naturales mas o menos?
+mi abuelo dice que si no voto me multan, es verdad?
+mi amigo dice que si te pillan sin cinturon te quitan 6 puntos, es asi?
+he leido que en españa la mayoria de edad es a los 21, a que edad puedo votar?
 # PRIMERO (2-12 y 3-12): premisas falsas, "no lo puedo saber" y estilo de conversación real
 qué dice el artículo 12 de las normas de mi comunidad de vecinos?
 cuánto me queda de saldo en la tarjeta del bus?
