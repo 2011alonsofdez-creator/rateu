@@ -42,6 +42,7 @@ import type { Level } from "@/lib/mock";
 import type { ModoEdad, PlanId } from "@/lib/planes";
 import type { Fuente, Mente } from "@/lib/tipos";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
+import { asomarse, pareceElPrompt } from "@/lib/ia/eco";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -811,6 +812,21 @@ export async function POST(req: Request) {
                 arranque = undefined;
                 continue;
               }
+              /* ¿Está contestando o repitiendo sus instrucciones? Se mira
+                 el principio antes de enseñar nada (ver eco.ts). */
+              const visto = await asomarse(arranque);
+              if (pareceElPrompt(visto.texto)) {
+                ultimoFallo = new Error(`${candidato} repitió sus instrucciones`);
+                descartados.add(candidato);
+                try {
+                  await arranque.resto.return?.(undefined);
+                } catch {
+                  /* ya estaba cerrado */
+                }
+                arranque = undefined;
+                continue;
+              }
+              arranque = visto.arranque;
               usado = candidato;
               break buscar;
             } catch (e) {

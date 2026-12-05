@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
+import { pareceElPrompt } from "@/lib/ia/eco";
 import { buscarHechos } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { construirPrompt } from "@/lib/ia/prompt";
@@ -78,7 +79,8 @@ async function contestar(pregunta: string) {
       });
       let texto = primero && "texto" in primero ? primero.texto : "";
       for (let r = await resto.next(); !r.done; r = await resto.next()) if ("texto" in r.value) texto += r.value.texto;
-      if (texto.trim()) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
+      // Como en el chat: si repite sus instrucciones, al siguiente.
+      if (texto.trim() && !pareceElPrompt(texto.slice(0, 200))) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
     } catch (e) {
       apartar(id, e);
     }
