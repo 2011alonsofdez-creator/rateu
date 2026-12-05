@@ -36,7 +36,7 @@ function Cita({ nombres }: { nombres: string[] }) {
   );
   const clase =
     "ml-1.5 inline-flex translate-y-[-1px] items-center rounded-md bg-panel-hi px-1.5 py-[1px] align-middle text-[11.5px] font-medium leading-[1.5] text-muted no-underline transition hover:bg-row-sel hover:text-fg";
-  return fuente ? (
+  return fuente && enlaceSeguro(fuente.url)?.startsWith("http") ? (
     <a href={fuente.url} target="_blank" rel="noreferrer noopener" className={clase} title={fuente.titulo}>
       {contenido}
     </a>

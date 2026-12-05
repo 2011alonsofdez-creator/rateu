@@ -258,6 +258,21 @@ export async function GET() {
     contestaSupabase().catch((e) => ({ probado: true, responde: false, detalle: corto(e) })),
   ]);
 
+  /* SIN SESIÓN, LO MÍNIMO (6-12). Esta página contaba a cualquiera qué
+     claves hay puestas, qué proveedores, qué migraciones faltan y cómo
+     se llaman las variables: nada secreto, pero un mapa para quien
+     quiera atacar. Sin sesión solo se dice si Supabase contesta, que es
+     lo que hace falta para diagnosticar un "no puedo entrar". */
+  if (!conSesion) {
+    return Response.json(
+      {
+        resumen: hasSupabase ? "Inicia sesión para ver el estado completo" : "Supabase NO configurado: la app está en modo demo",
+        supabase: { url_valida: SUPABASE_URL.length > 0, clave_anon_valida: SUPABASE_ANON_KEY.length > 0, contesta: salud },
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+
   const disponibles = (v: string[] | string | null) =>
     v === null ? { clave: false } : typeof v === "string" ? { error: v } : { modelos: v };
 

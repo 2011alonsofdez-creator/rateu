@@ -19,7 +19,21 @@ const ORIGENES = (d: string) => [
   `https://icons.duckduckgo.com/ip3/${d}.ico`,
 ];
 
+/* Como mucho 120 logos por minuto y dirección: una respuesta enseña dos;
+   más que esto es alguien usando Kairo de servidor de iconos gratis. */
+const porIp = new Map<string, number[]>();
+function demasiados(ip: string): boolean {
+  const ahora = Date.now();
+  const previos = (porIp.get(ip) ?? []).filter((t) => ahora - t < 60_000);
+  previos.push(ahora);
+  porIp.set(ip, previos);
+  if (porIp.size > 5000) porIp.clear();
+  return previos.length > 120;
+}
+
 export async function GET(req: NextRequest) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "?").split(",")[0].trim();
+  if (demasiados(ip)) return new NextResponse(null, { status: 429 });
   const d = (req.nextUrl.searchParams.get("d") ?? "").trim().toLowerCase().replace(/^www\./, "");
   if (!DOMINIO.test(d)) return new NextResponse(null, { status: 400 });
 

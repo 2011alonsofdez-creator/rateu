@@ -217,7 +217,22 @@ export async function POST(req: Request) {
      decidir con ellas. */
   const enAutomatico = cuerpo?.nivel === "auto";
   const pedido: Level = NIVELES.includes(cuerpo?.nivel) ? cuerpo.nivel : "fast";
-  const entradas: Entrada[] = Array.isArray(cuerpo?.mensajes) ? cuerpo.mensajes : [];
+  /* LO QUE MANDA EL NAVEGADOR NO SE CREE A CIEGAS (6-12).
+     Solo dos papeles posibles, solo texto, un máximo de mensajes y de
+     tamaño, y el último tiene que ser de la persona. Un cliente escrito
+     a mano podía mandar papeles inventados ("system"), objetos en vez de
+     texto o miles de mensajes. */
+  const crudas: unknown[] = Array.isArray(cuerpo?.mensajes) ? cuerpo.mensajes.slice(-80) : [];
+  const entradas: Entrada[] = crudas
+    .filter(
+      (m): m is Entrada =>
+        Boolean(m) &&
+        typeof m === "object" &&
+        ((m as Entrada).rol === "user" || (m as Entrada).rol === "kairo") &&
+        typeof (m as Entrada).texto === "string",
+    )
+    .map((m) => ({ rol: m.rol, texto: m.texto.slice(0, 60000), adjuntos: m.adjuntos }));
+  if (entradas.length && entradas[entradas.length - 1].rol !== "user") entradas.length = 0;
 
   /* De la Mente el navegador manda el identificador y nada más. Las
      instrucciones se leen siempre de la base de datos, nunca del cuerpo

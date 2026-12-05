@@ -127,13 +127,28 @@ function hostDe(url: string): string {
   }
 }
 
-/** Los modelos del proveedor de repuesto, tal y como los hayas escrito. */
+/* LOS GRATIS QUE MEJOR LO HACEN, DELANTE (6-12).
+ *
+ * Probados con el examen diario: ERNIE 5.5 Flash 11/11 en 4-8 s (el de
+ * antes, 10/11 en 7-13 s) y Nemotron 3 Ultra 11/11, más lento pero el
+ * que más sabe. Van delante de lo que haya en KAIRO_EXTRA_MODELOS sin
+ * tener que tocar Vercel. Con KAIRO_EXTRA_SOLO=1 manda solo la lista de
+ * Vercel (por si alguno de estos deja de ser gratis). */
+const PREFERIDOS = [
+  "baidu/ernie-5.5-flash-preview:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+];
+
+/** Los modelos del proveedor de repuesto: los preferidos y luego los tuyos. */
 export function modelosExtra(): string[] {
-  return (process.env.KAIRO_EXTRA_MODELOS ?? "")
+  const tuyos = (process.env.KAIRO_EXTRA_MODELOS ?? "")
     .split(",")
     .map((m) => m.trim())
-    .filter(Boolean)
-    .map((m) => `extra:${m}`);
+    .filter(Boolean);
+  if (!tuyos.length) return [];
+  const todos = process.env.KAIRO_EXTRA_SOLO === "1" ? tuyos : [...new Set([...PREFERIDOS, ...tuyos])];
+  return todos.map((m) => `extra:${m}`);
 }
 
 /** Un proveedor sin clave puesta no existe: se cae de la cadena y ya está.

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { Chevron, Lupa, Pin } from "@/components/Icons";
-import { nombreDeFuente } from "@/lib/markdown";
+import { enlaceSeguro, nombreDeFuente } from "@/lib/markdown";
 import type { Fuente } from "@/lib/tipos";
 
 /* De dónde salió la respuesta.
@@ -55,7 +55,8 @@ export function Fuentes({
 }) {
   const { t } = useUi();
   const [abierto, setAbierto] = useState(false);
-  const lista = fuentes ?? [];
+  // Solo enlaces web normales: una dirección rara de un buscador no se pincha.
+  const lista = (fuentes ?? []).filter((f) => enlaceSeguro(f.url)?.startsWith("http"));
   const buscado = busquedas ?? [];
 
   if (!lista.length && !buscado.length) return null;
