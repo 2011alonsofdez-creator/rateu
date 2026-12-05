@@ -35,7 +35,7 @@ const PLAZO = 6000;
 /* Wikimedia pide que cada programa diga quién es y dónde encontrarlo.
    No es un formalismo: las peticiones sin identificar son las primeras
    que se cortan cuando hay que cortar. */
-const QUIEN_SOY = "Kairo/1.0 (+https://github.com/2011alonsofdez-creator/rateu)";
+export const QUIEN_SOY = "Kairo/1.0 (+https://github.com/2011alonsofdez-creator/rateu)";
 
 export type Articulo = { titulo: string; url: string; extracto: string };
 
@@ -223,4 +223,75 @@ export function comoFuentes(articulos: Articulo[]): Fuente[] {
     dominio: "wikipedia.org",
     tipo: "web" as const,
   }));
+}
+
+/* DE QUIÉN O DE QUÉ SE PREGUNTA (6-12).
+ *
+ * "cuántos empleados tiene amazon", "edad de rosalía", "de quién es
+ * zara": para sacar la ficha de Wikidata hace falta saber de QUÉ entidad
+ * se habla, y buscar la frase entera en Wikipedia trae a veces el
+ * artículo de "Empleo" o el de "Edad". Así que se quita lo que es la
+ * pregunta (empleados, edad, dueño…) y se busca solo el nombre. */
+const DE_LA_PREGUNTA = new Set(
+  (
+    "empleados trabajadores plantilla factura facturacion beneficios ingresos acciones accion bolsa cotiza " +
+    "valor fundador fundadores fundo fundada fundado dueno duenos propietario propietaria ceo presidente presidenta " +
+    "sede edad anos mide altura novia novio pareja esposa marido hijos hijas patrimonio gana cobra sueldo salario " +
+    "nacio nacimiento murio muerto vive equipo juega canciones cancion peliculas pelicula series discos libros goles " +
+    "titulos premios historia empresa marca tienda tiendas opiniones fiable seguro segura comprar legit estafa " +
+    "trabajar pagan horario telefono contacto atencion cliente sabes conoces cuentame hablame info informacion " +
+    "dedica famoso famosa conocido conocida sale saliendo paso pasado pais origen espanola espanol real nombre " +
+    "biografia hace vende grupo cadena compania multinacional mas grande grandes mejor mejores quien quienes"
+  ).split(" "),
+);
+
+/** El nombre del que se pregunta: "cuántos empleados tiene Amazon" → "Amazon". */
+export function nombreDeEntidad(pregunta: string): string {
+  const palabras = pregunta.replace(/[¿?¡!.,;:()"«»]/g, " ").split(/\s+/).filter(Boolean);
+  const utiles = palabras.filter((p) => {
+    const w = sinTildes(p.toLowerCase());
+    return !VACIAS.has(w) && !DE_LA_PREGUNTA.has(w);
+  });
+  return utiles.slice(0, 5).join(" ").trim();
+}
+
+export type Entidad = { titulo: string; url: string; qid: string; extracto: string };
+
+/** El artículo de Wikipedia de esa entidad, con su número de Wikidata. */
+export async function entidadDe(nombre: string, idioma = "es", plazo = 4000): Promise<Entidad | null> {
+  if (!nombre || nombre.length < 2) return null;
+  const q = new URLSearchParams({
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    generator: "search",
+    gsrsearch: nombre,
+    gsrlimit: "1",
+    prop: "pageprops|info|extracts",
+    ppprop: "wikibase_item",
+    inprop: "url",
+    exintro: "1",
+    explaintext: "1",
+  });
+  try {
+    const r = await fetch(`https://${idioma}.wikipedia.org/w/api.php?${q}`, {
+      signal: AbortSignal.timeout(plazo),
+      headers: { "User-Agent": QUIEN_SOY, "Api-User-Agent": QUIEN_SOY },
+    });
+    if (!r.ok) return null;
+    const datos = (await r.json()) as {
+      query?: { pages?: { title?: string; fullurl?: string; extract?: string; pageprops?: { wikibase_item?: string } }[] };
+    };
+    const p = datos.query?.pages?.[0];
+    const qid = p?.pageprops?.wikibase_item;
+    if (!p?.title || !qid || !/^Q\d+$/.test(qid)) return null;
+    return {
+      titulo: p.title,
+      url: p.fullurl ?? `https://${idioma}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+      qid,
+      extracto: (p.extract ?? "").replace(/\s+/g, " ").trim().slice(0, POR_ARTICULO),
+    };
+  } catch {
+    return null;
+  }
 }

@@ -7,7 +7,8 @@ import { cadenaDe } from "./config";
 import { clavesDeGemini, esDeCuota } from "./claves";
 import { limpiarFallo } from "./fallos";
 import { partir } from "./proveedores";
-import { articulosDe, comoFuentes, comoHechos } from "./wikipedia";
+import { articulosDe, comoFuentes, comoHechos, entidadDe, nombreDeEntidad } from "./wikipedia";
+import { fichaDe, type Ficha } from "./wikidata";
 import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, consultaDe, noticiasDe } from "./noticias";
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
 import { buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
@@ -151,6 +152,26 @@ export async function buscarHechos(
   const sobreAlguien =
     /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de)/i.test(consulta) ||
     (corta && Boolean(clave.length));
+  /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS (6-12): su ficha de Wikidata
+     (fundación, sede, empleados, edad, pareja, equipo…). Va en paralelo
+     con todo lo demás, así que no hace esperar. */
+  const sobreEntidad =
+    conWiki ||
+    sobreAlguien ||
+    /(empresa|marca|compa[nñ]ia|multinacional|tienda|cadena|grupo|fundador|fund[oó]|due[nñ]o|propietari|ceo|sede|factura|empleados|trabajadores|acciones|bolsa|cotiza|edad|mide|altura|naci[oó]|pareja|novi[oa]|casad[oa]|hijos|patrimonio|equipo|canciones|pel[ií]culas|series|discos|goles|t[ií]tulos)/i.test(consulta);
+  const nombre = nombreDeEntidad(seguimiento ? `${anterior} ${pregunta}` : pregunta);
+  const ficha: Promise<{ ficha: Ficha; titulo: string } | null> =
+    sobreEntidad && nombre
+      ? entidadDe(nombre, "es", 3500)
+          .then(async (e) => {
+            /* Solo si el artículo encontrado es de lo preguntado: "edad de
+               rosalía" no puede traer la ficha de otra Rosalía. */
+            if (!e || !habla(`${e.titulo} ${e.extracto}`, palabrasClave(nombre))) return null;
+            const f = await fichaDe(e.qid, 4000).catch(() => null);
+            return f ? { ficha: f, titulo: e.titulo } : null;
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
   const libres = Promise.all([
     noticiasDe(consulta, 5000, sobreAlguien ? 30 : 3).catch(() => []),
     /* Wikipedia en español y, si no tiene nada, en inglés: de muchos
@@ -177,9 +198,10 @@ export async function buscarHechos(
   ]);
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
   const [todasNoticias, todosArticulos, webSola, canales] = await libres;
+  const laFicha = await ficha;
   const todasWeb = [...canales, ...webSola];
   const consultadas =
-    (principal?.fuentes.length ?? 0) + todasNoticias.length + todosArticulos.length + todasWeb.length;
+    (principal?.fuentes.length ?? 0) + todasNoticias.length + todosArticulos.length + todasWeb.length + (laFicha ? 1 : 0);
   /* Sin buscador con clave, al menos se LEEN las 2 primeras páginas que
      ha encontrado el buscador principal (3 s como mucho): un fragmento
      dice que hay algo; el párrafo dice qué. */
@@ -207,19 +229,23 @@ export async function buscarHechos(
     diario.intentos.push({
       modelo: "noticias+wikipedia (en paralelo)",
       ms: Date.now() - antes,
-      resultado: `${noticias.length} titular(es), ${articulos.length} artículo(s), ${web.length} página(s) web (${web.filter((w) => w.leida).length} leída(s))`,
+      resultado: `${laFicha ? `ficha de Wikidata (${laFicha.titulo}), ` : ""}${noticias.length} titular(es), ${articulos.length} artículo(s), ${web.length} página(s) web (${web.filter((w) => w.leida).length} leída(s))`,
     });
   }
-  if (!noticias.length && !articulos.length && !web.length) return principal && { ...principal, consultadas };
+  if (!noticias.length && !articulos.length && !web.length && !laFicha) return principal && { ...principal, consultadas };
 
   const extra = [
+    laFicha ? laFicha.ficha.texto : "",
     web.length ? webComoHechos(web, hoy) : "",
     noticias.length ? noticiasComoHechos(noticias, hoy) : "",
     articulos.length ? comoHechos(articulos) : "",
   ]
     .filter(Boolean)
     .join("\n\n");
-  const masFuentes = [...webComoFuentes(web.filter((w) => !w.leida || !principal?.fuentes.some((f) => f.url === w.url))), ...noticiasComoFuentes(noticias), ...comoFuentes(articulos)];
+  const fuenteFicha: Fuente[] = laFicha
+    ? [{ titulo: laFicha.ficha.titulo, url: laFicha.ficha.url, dominio: "wikidata.org", tipo: "web" }]
+    : [];
+  const masFuentes = [...fuenteFicha, ...webComoFuentes(web.filter((w) => !w.leida || !principal?.fuentes.some((f) => f.url === w.url))), ...noticiasComoFuentes(noticias), ...comoFuentes(articulos)];
 
   if (principal?.busco && principal.hechos.trim()) {
     const vistas = new Set(principal.fuentes.map((f) => f.url));

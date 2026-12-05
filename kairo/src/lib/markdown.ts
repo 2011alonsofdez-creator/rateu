@@ -144,6 +144,7 @@ const NOMBRES: Record<string, string> = {
   "bde.es": "Banco de España",
   "who.int": "OMS",
   "youtube.com": "YouTube",
+  "wikidata.org": "Wikidata",
   "es.wikipedia.org": "Wikipedia",
   "en.wikipedia.org": "Wikipedia",
   "wikipedia.org": "Wikipedia",

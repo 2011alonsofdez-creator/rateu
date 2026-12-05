@@ -240,6 +240,31 @@ const SOBRE_ALGUIEN: RegExp[] = [
   /\b(a que se dedica|por que es (famoso|famosa|conocido|conocida)|de que (va|trata) (su|el) canal)\b/,
 ];
 
+/* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS: SIEMPRE SE BUSCA (6-12).
+ *
+ * Es lo que más se le pregunta a un asistente después de "escríbeme
+ * esto": "cuántos empleados tiene amazon", "es fiable temu", "con quién
+ * sale shakira", "de qué país es temu", "cuánto pagan en mercadona". En
+ * las pruebas, la mitad caía en "duda" y, sin el modelo rápido (que casi
+ * siempre está sin cuota), contestaba de memoria. Con estas no hay duda. */
+const SOBRE_ENTIDAD: RegExp[] = [
+  // Datos de empresa
+  /\b(empresa|empresas|marca|marcas|compania|multinacional|startup|franquicia|cadena de|grupo [a-z]+)\b/,
+  /\b(fundador|fundadores|fundo|fundaron|fundada|fundado|dueno|duenos|propietari[oa]s?|ceo|consejero delegado|sede|oficinas centrales)\b/,
+  /\b(factura|facturacion|beneficios|ingresos|empleados|trabajadores|plantilla|acciones|accion de|bolsa|cotiza|capitalizacion|valoracion)\b/,
+  // Comprar, opinar, reclamar
+  /\b(es (fiable|segur[oa]|legit|legal|de fiar|una estafa|estafa|timo)|opiniones|reclamacion|reclamar|atencion al cliente|servicio al cliente|telefono de|contactar con|devolver|devuelvo|devolucion|reembolso|pedido (a|de|en)|mi pedido|envio de|codigo de descuento|cupon)\b/,
+  /\b(trabajar en|cuanto pagan|sueldo en|salario en|ofertas de (trabajo|empleo)|curriculum en|entrar a trabajar)\b/,
+  /\b(de (que|q) pais es|de donde es|es (espanola|espanol|china|chino|americana|americano|francesa|frances|alemana|aleman|italiana|italiano|japonesa|japones|coreana|coreano))\b/,
+  /\b(tiendas|sucursales|establecimientos|locales) (de|en)\b/,
+  /\b(historia de|origen de|quien (creo|invento|hizo|fundo))\b/,
+  // Famosos
+  /\b(con (quien|q) (sale|esta|se caso|salio)|esta saliendo|se ha casado|se ha separado|ex (novia|novio|pareja)|que le (paso|ha pasado|pasa) a|ha muerto|murio|sigue vivo|esta viv[oa])\b/,
+  /\b(peliculas|series|canciones|discos|albumes|libros|goles|titulos|premios|hijos|padres|hermanos|altura|edad|cumpleanos|nacionalidad) (de|del)\b/,
+  /\b(cuanto (mide|pesa|tiene de patrimonio)|en (que|q) equipo (juega|esta)|donde juega|ultimo (disco|album|video|partido|libro))\b/,
+  /\b(mas (ric[oa]s?|famos[oa]s?|valios[oa]s?|vendid[oa]s?)|ranking de|top \d+)\b/,
+];
+
 /* LO QUE SE CONTESTA AL MOMENTO, SIN BUSCAR (25-11).
  *
  * "5x5", "raíz de 144", "cómo se dice perro en inglés", "qué día es
@@ -288,6 +313,7 @@ export function veredicto(pregunta: string, hoy = new Date()): Veredicto {
   if (llevaAnioReciente(texto, hoy)) return "si";
   if (PISTAS.some((re) => re.test(texto))) return "si";
   if (SOBRE_ALGUIEN.some((re) => re.test(texto.toLowerCase()))) return "si";
+  if (SOBRE_ENTIDAD.some((re) => re.test(texto.toLowerCase()))) return "si";
 
   // Las flojas valen solo si no estamos hablando de hace décadas.
   if (!llevaAnioViejo(texto, hoy) && DEBILES.some((re) => re.test(texto))) return "si";

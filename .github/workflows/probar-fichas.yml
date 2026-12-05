@@ -1,0 +1,33 @@
+name: Probar fichas (empresas y famosos)
+
+# Comprueba con la red de verdad que Kairo encuentra la ficha de Wikidata
+# de empresas, tiendas y famosos. Actions -> Probar fichas -> Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pregunta:
+        description: 'Una pregunta tuya (vacío: doce de prueba)'
+        required: false
+        default: ''
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar
+        run: npm install --no-save --no-package-lock jiti@2
+      - name: Buscar fichas
+        env:
+          PREGUNTA: ${{ inputs.pregunta }}
+        run: |
+          if [ -n "${PREGUNTA}" ]; then
+            node .github/scripts/probar-fichas.mjs "${PREGUNTA}"
+          else
+            node .github/scripts/probar-fichas.mjs
+          fi
