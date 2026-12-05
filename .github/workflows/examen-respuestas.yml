@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "11 9 * * *"   # 10:11 en España (invierno)
   workflow_dispatch:
+    inputs:
+      modelo:
+        description: "Examinar solo este modelo de OpenRouter (vacío: la cadena normal de Kairo)"
+        required: false
+        default: ""
 
 jobs:
   examen:
@@ -19,11 +24,12 @@ jobs:
         env:
           KAIRO_URL: ${{ secrets.KAIRO_URL }}
           KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+          MODELO: ${{ inputs.modelo }}
         run: |
           set -uo pipefail
           url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
           SECRETO="$(printf '%s' "${KAIRO_CRON_SECRET}" | tr -d '[:space:]')"
-          codigo=$(curl -sS --max-time 120 -o r.json -w "%{http_code}" -H "Authorization: Bearer ${SECRETO}" "${url}/api/control/respuestas" || echo 000)
+          codigo=$(curl -sS --max-time 120 -o r.json -w "%{http_code}" -H "Authorization: Bearer ${SECRETO}" "${url}/api/control/respuestas${MODELO:+?modelo=$(jq -rn --arg m "$MODELO" '$m|@uri')}" || echo 000)
           echo "HTTP ${codigo}"
           if [ "${codigo}" != "200" ]; then head -c 400 r.json; echo; exit 1; fi
           jq -r '.resultados[] | "\(if .ok then "✅" else "❌" end) \(.pregunta) · \(.nivel // "?") · \(.modelo // "?") · busca: \(.busca) · \(.ms) ms \(if .ok then "" else "· " + (.motivos | join(", ")) end)\n   » \(.texto | gsub("\n"; " ") | .[0:300])"' r.json

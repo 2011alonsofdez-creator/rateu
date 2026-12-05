@@ -47,7 +47,7 @@ function igual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-async function contestar(pregunta: string) {
+async function contestar(pregunta: string, forzado?: string) {
   const t0 = Date.now();
   const { nivel } = elegirNivel(pregunta, {});
   // Como en el chat: una cuenta suelta se contesta sin modelo.
@@ -62,7 +62,9 @@ async function contestar(pregunta: string) {
     fuentes = (h?.fuentes ?? []).slice(0, 5).map((f) => f.dominio);
   }
   const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" });
-  const cadena = cadenaDe(nivel, "adulto").filter(disponible);
+  /* Con ?modelo=… se examina UN modelo de OpenRouter concreto, para
+     probar los gratis nuevos antes de meterlos en Kairo. */
+  const cadena = forzado ? [`extra:${forzado}`] : cadenaDe(nivel, "adulto").filter(disponible);
   // Toda la cadena, como el chat: los Gemini sin cuota fallan al
   // instante y se pasa al siguiente.
   for (const id of cadena.length ? cadena : cadenaDe(nivel, "adulto")) {
@@ -94,9 +96,12 @@ export async function GET(req: Request) {
   const recibida = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!igual(recibida, secreto)) return Response.json({ error: "no_autorizado" }, { status: 401 });
 
+  const pedido = new URL(req.url).searchParams.get("modelo")?.trim() ?? "";
+  const forzado = /^[a-z0-9~][a-z0-9~._/:-]{2,90}$/i.test(pedido) ? pedido : undefined;
+
   const resultados = await Promise.all(
     EXAMEN.map(async (q) => {
-      const r = await contestar(q.p).catch(() => null);
+      const r = await contestar(q.p, forzado).catch(() => null);
       const texto = r?.texto ?? "";
       const motivos: string[] = [];
       if (!texto) motivos.push("sin respuesta");
