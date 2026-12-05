@@ -19,6 +19,7 @@ import {
   type Arranque,
   type Trozo,
   partir,
+  proveedorActivo,
 } from "@/lib/ia/proveedores";
 import { marcaDeArchivos, revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
@@ -42,6 +43,7 @@ import type { Level } from "@/lib/mock";
 import type { ModoEdad, PlanId } from "@/lib/planes";
 import type { Fuente, Mente } from "@/lib/tipos";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
+import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialistas";
 import { asomarse, pareceElPrompt } from "@/lib/ia/eco";
 
 export const runtime = "nodejs";
@@ -390,9 +392,18 @@ export async function POST(req: Request) {
   /* Con una imagen o un PDF delante, los modelos que solo leen texto no
      valen: no es que contesten peor, es que devuelven un error raro. Se
      quedan fuera mientras haya archivos. */
+  /* EL ESPECIALISTA DEL ENCARGO (ver especialistas.ts): para un resumen
+     de un libro por capítulos, el modelo que más sabe de libros va el
+     primero. Con archivos no (el especialista puede no leerlos) ni en
+     modo niño (ahí solo valen los que llevan filtro de contenido). */
+  const encargo = archivos.adjuntos.length ? null : encargoDe(String(entradas[entradas.length - 1]?.texto ?? ""));
+  const conEspecialista =
+    perfil.modo_edad === "nino" || perfil.modo_edad === null
+      ? todaLaCadena
+      : conEspecialistas(todaLaCadena, encargo, (id) => proveedorActivo(partir(id).proveedor));
   const cadena = archivos.adjuntos.length
     ? todaLaCadena.filter(aceptaArchivos)
-    : todaLaCadena;
+    : conEspecialista;
 
   if (!todaLaCadena.length) return fallo(503, "sin_clave");
   if (!cadena.length) return fallo(503, "sin_modelo_archivos");
@@ -783,7 +794,7 @@ export async function POST(req: Request) {
                 id: candidato,
                 sistema: promptPara(candidato),
                 mensajes: historial,
-                maxSalida: MAX_SALIDA[nivel],
+                maxSalida: Math.max(MAX_SALIDA[nivel], salidaMinima(encargo)),
                 esfuerzo: ESFUERZO[nivel],
                 modoEdad: perfil.modo_edad,
                 pensar: RAZONAMIENTO[nivel],

@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
+import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialistas";
 import { pareceElPrompt } from "@/lib/ia/eco";
 import { buscarHechos } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { construirPrompt } from "@/lib/ia/prompt";
 import { cadenaDe, ESFUERZO, RAZONAMIENTO } from "@/lib/ia/config";
-import { arrancar, partir } from "@/lib/ia/proveedores";
+import { arrancar, partir, proveedorActivo } from "@/lib/ia/proveedores";
 import { apartar, disponible } from "@/lib/ia/cuarentena";
 import { elegirNivel } from "@/lib/ia/nivel";
 
@@ -38,6 +39,8 @@ const EXAMEN: Pregunta[] = [
   { p: "cuántos años tiene rosalía", debe: /\b34\b/ },
   { p: "en qué equipo juega messi", debe: /inter (de )?miami/i },
   { p: "es fiable temu", debe: /(china|chin[oa]|pdd|comercio electr[oó]nico)/i },
+  // Libros por capítulos (6-12): va al especialista y debe llegar al final.
+  { p: "resumen de el principito por capitulos", debe: /(zorro|serpiente)[\s\S]*(cap[ií]tulo (2[0-7]|XX)|regreso|asteroide)/i },
   { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b (obtuvo|logr[oó]|consigui[oó]|sac[oó]|gan[oó] con)[^.\n]{0,20}\b1[89]\d escaños)/i },
 ];
 
@@ -64,7 +67,10 @@ async function contestar(pregunta: string, forzado?: string) {
   const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" });
   /* Con ?modelo=… se examina UN modelo de OpenRouter concreto, para
      probar los gratis nuevos antes de meterlos en Kairo. */
-  const cadena = forzado ? [`extra:${forzado}`] : cadenaDe(nivel, "adulto").filter(disponible);
+  const encargo = encargoDe(pregunta);
+  const cadena = forzado
+    ? [`extra:${forzado}`]
+    : conEspecialistas(cadenaDe(nivel, "adulto").filter(disponible), encargo, (id) => proveedorActivo(partir(id).proveedor));
   // Toda la cadena, como el chat: los Gemini sin cuota fallan al
   // instante y se pasa al siguiente.
   for (const id of cadena.length ? cadena : cadenaDe(nivel, "adulto")) {
@@ -73,7 +79,7 @@ async function contestar(pregunta: string, forzado?: string) {
         id,
         sistema,
         mensajes: [{ rol: "user", texto: pregunta }],
-        maxSalida: 2048,
+        maxSalida: Math.max(2048, salidaMinima(encargo)),
         esfuerzo: ESFUERZO[nivel],
         modoEdad: "adulto",
         pensar: RAZONAMIENTO[nivel],
