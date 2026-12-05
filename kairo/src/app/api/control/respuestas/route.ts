@@ -80,7 +80,7 @@ async function contestar(pregunta: string) {
       let texto = primero && "texto" in primero ? primero.texto : "";
       for (let r = await resto.next(); !r.done; r = await resto.next()) if ("texto" in r.value) texto += r.value.texto;
       // Como en el chat: si repite sus instrucciones, al siguiente.
-      if (texto.trim() && !pareceElPrompt(texto.slice(0, 400))) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
+      if (texto.trim() && !pareceElPrompt(texto.slice(0, 400), pregunta)) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
     } catch (e) {
       apartar(id, e);
     }

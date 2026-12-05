@@ -27,9 +27,21 @@ const FIRMAS = [
   /^\s*(so|okay|ok|alright)\s*[:,]\s*$/im,
 ];
 
-/** ¿El principio de la respuesta es un trozo del prompt? */
-export function pareceElPrompt(texto: string): boolean {
+const INGLES = /\b(the|it|that|this|is|are|was|from|doesn'?t|don'?t|we|should|search|results|key|answer|user|which|there|about|with)\b/gi;
+const ESPANOL = /\b(que|qu[eé]|el|la|los|las|de|del|en|es|un|una|por|para|como|c[oó]mo|cu[aá]nto|d[oó]nde|y)\b/gi;
+
+/** ¿El principio de la respuesta es un trozo del prompt, o el modelo
+ *  pensando en voz alta? Con la pregunta, además: si se pregunta en
+ *  español y empieza a contestar en inglés, es que está razonando. */
+export function pareceElPrompt(texto: string, pregunta = ""): boolean {
   if (FIRMAS.some((re) => re.test(texto))) return true;
+  if (pregunta) {
+    const enEspanol = (pregunta.match(ESPANOL) ?? []).length >= 1 && (pregunta.match(INGLES) ?? []).length === 0;
+    const principio = texto.slice(0, 300);
+    if (enEspanol && (principio.match(INGLES) ?? []).length >= 5 && (principio.match(INGLES) ?? []).length > (principio.match(ESPANOL) ?? []).length) {
+      return true;
+    }
+  }
   // Cuatro o más palabras largas en MAYÚSCULAS al principio: así está escrito el prompt.
   const gritadas = texto.slice(0, 160).match(/\b[A-ZÁÉÍÓÚÑ]{5,}\b/g) ?? [];
   return new Set(gritadas).size >= 4;

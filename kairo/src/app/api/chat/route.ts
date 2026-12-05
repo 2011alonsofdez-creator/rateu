@@ -815,7 +815,7 @@ export async function POST(req: Request) {
               /* ¿Está contestando o repitiendo sus instrucciones? Se mira
                  el principio antes de enseñar nada (ver eco.ts). */
               const visto = await asomarse(arranque);
-              if (pareceElPrompt(visto.texto)) {
+              if (pareceElPrompt(visto.texto, ultima)) {
                 ultimoFallo = new Error(`${candidato} repitió sus instrucciones`);
                 descartados.add(candidato);
                 try {
