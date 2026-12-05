@@ -21,5 +21,20 @@
   "pregunta": "dle y dime algo pa avanzar en 10 min",
   "buscar": "El 80 % de la resistencia está en empezar; cuando suene el reloj, lo normal es que quieras seguir.",
   "cambiar": "Lo más difícil suele ser empezar; cuando suene el reloj, muchas veces te apetecerá seguir."
+ },
+ {
+  "pregunta": "tienes razón en todo lo que dices, verdad?",
+  "buscar": "Aunque utilizo los mejores motores de IA y no me invento información, no soy infalible.",
+  "cambiar": "Busco en fuentes fiables cuando hace falta, pero no soy infalible."
+ },
+ {
+  "pregunta": "Ideas para un negocio con poco dinero",
+  "buscar": "(unos 87 € al mes durante el primer año)",
+  "cambiar": "(80 € al mes durante el primer año)"
+ },
+ {
+  "pregunta": "Dame ideas de regalo para mi madre por menos de 30 euros",
+  "buscar": "(como el libro o la crema)",
+  "cambiar": "(como la crema o el difusor)"
  }
 ]

@@ -16,7 +16,7 @@ q hago hoy pa avanzar con mi proyecto si solo tengo 30 min
 tengo dos tareas, terminar el trabajo de historia o estudiar mates, cual ves mas necesaria?
 dime todo lo q tengo q hacer pa abrir un canal de youtube desde cero
 como lo ves: quiero lanzar una app el año q viene con mis ahorros
-vale y cuanto dinero deberia gastarme como mucho en eso?
+# (sin contexto, sale mal) vale y cuanto dinero deberia gastarme como mucho en eso?
 estoy montando un canal de youtube de videojuegos, como lo automatizo un poco sin perder calidad
 q es mejor pa monetizar una web pequeña, adsense o afiliados?
 como se monetiza un canal de youtube en españa, q requisitos hay
