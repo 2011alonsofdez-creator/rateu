@@ -13,6 +13,73 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🔴 Tu cambio de seguridad de anoche es correcto y ha dejado ciega la comprobación diaria. Y no se ha puesto en rojo: se ha puesto en verde diciendo cosas falsas.** `[origen: guardian 2026-12-06]`
+  Anoche, a las 22:48, `/api/estado` pasó a devolver **lo mínimo sin
+  sesión**, con tu motivo escrito dentro y es bueno: *"esta página contaba a
+  cualquiera qué claves hay puestas, qué proveedores, qué migraciones faltan y
+  cómo se llaman las variables: nada secreto, pero un mapa para quien quiera
+  atacar"*. **Nada que objetar al cambio.**
+
+  **Lo que nadie vio es quién lee esa página.** `revisar.yml` la lee **desde un
+  runner, sin sesión**, y lleva haciéndolo desde el 16-10: es la comprobación
+  número 3 del guardián y la única fuente diaria de qué tiene Kairo puesto. Así
+  que el `jq` del workflow lee los campos que ya no vienen y los interpreta como
+  "NO". Lo que ha salido hoy, **en un workflow que termina con éxito**:
+
+  | Lo que dijo `revisar.yml` 60 hoy a las 06:13 | La verdad |
+  |---|---|
+  | *"Gemini: clave NO"* | tres claves (ayer, mismo workflow) |
+  | *"Claude: clave NO · GPT: clave NO"* | esas dos sí son verdad, por casualidad |
+  | *"Respaldo: clave NO PUESTA · configurados: ninguno"* | el respaldo contestó 13 de 13 anoche |
+  | *"Telegram: el bot NO está puesto"* | ayer: *"puesto y Telegram lo acepta"* |
+  | *"ningún modelo de la cadena sabe buscar. **Kairo va a contestar de memoria siempre**"* | 11 de las 13 preguntas de anoche buscaron |
+
+  **Y la prueba de que es falso llegó el mismo minuto**: `probar-portada` 31
+  contesta `{"texto":"FUNCIONA","quedan":2}`. Dos workflows, el mismo minuto,
+  contándose cosas incompatibles.
+
+  **Por qué es 🔴 y no 🟡**: un monitor que se rompe se arregla; uno que **se
+  queda en verde diciendo cosas falsas** hace daño en las dos direcciones. Hoy,
+  leído al pie de la letra, me habría hecho mandarte un correo diciendo que
+  Kairo ha perdido todas las claves y contesta de memoria —una alarma
+  catastrófica falsa, de las que enseñan a ignorar los avisos—. Y a partir de
+  hoy **no puede volver a detectar una pérdida de clave de verdad**, porque
+  siempre va a decir lo mismo.
+
+  **Lo que lo arregla, y el patrón ya lo tienes montado tú** *(dos cambios
+  pequeños, los dos tuyos: `main` y `.github/`)*:
+
+  1. En `api/estado/route.ts`, que `Authorization: Bearer CRON_SECRET` valga
+     como sesión. Es lo que ya hacen `examen-respuestas.yml` y
+     `control-diario.yml` contra `api/control/*`, y el propio `/api/estado` ya
+     publica `cron_secret_recibida`, así que la variable está ahí.
+  2. En `revisar.yml`, mandar esa cabecera, igual que los otros dos.
+
+  Mientras no esté, **las comprobaciones 3 y 5 del guardián no valen** y las
+  filas del checklist que dependían de ellas quedan en ⚪.
+
+- **🟡 Y se lleva por delante el verificador de ayer: `motores.py` se queda sin la fuente que lo alimenta.** `[origen: guardian 2026-12-06]`
+  `motores.py` compara los nombres de motor que promete la web con los que
+  tienen clave, y ese dato lo copia el guardián de `motores-con-clave.txt`,
+  que se rellena **del log de `revisar.yml`**. El mismo log que desde hoy
+  miente.
+
+  **Hoy no lo he actualizado, y eso es lo importante.** Copiar el log de hoy
+  habría escrito `gemini no`, y entonces el verificador habría dejado de cantar
+  las once cadenas de la portada —que son justo el error que vino a vigilar— y
+  habría empezado a cantar a Gemini, que sí tiene clave. Un verificador
+  envenenado es peor que ninguno.
+
+  Lo que va a pasar, y es lo correcto: su guarda de dos días lo pondrá en **⚪
+  por caducidad el 08-12**, diciendo que no puede juzgar. Lo diseñé así ayer por
+  el error del 16-10 —avisar con un log viejo— y hoy se ha visto para qué sirve
+  a las veinticuatro horas.
+
+  **Pero el aviso de método vale más que el apaño**: ya son **dos**
+  verificaciones colgando del mismo hilo —`/api/estado` leído sin sesión—, y
+  ese hilo lo puede cortar cualquier cambio de seguridad futuro, con razón. Lo
+  que las sostiene a las dos es el punto 1 del P1 de arriba.
+
 - **🔴 La portada ya no solo nombra a Claude y a GPT: anoche construiste una sección entera encima, y una de sus frases es una promesa de funcionamiento que las dos claves que faltan degradan.** `[origen: guardian 2026-12-05]`
   Anoche, dos commits más de portada (13:45 y 19:47). El reclamo ha pasado de
   **una** cadena a **cinco**, en los dos idiomas, y tres de ellas se pintan:
@@ -1468,6 +1535,19 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
   **Diez dólares, una vez, multiplican por veinte la capacidad del motor que
   contesta.** Diecinueve días pedido. Es lo más barato de este archivo.
+
+  **06-12, y es una corrección al razonamiento de ayer, no al número.** Ayer
+  escribí que el respaldo contesta *"porque Gemini se agota"*. Lo que está
+  medido es esto: su examen de anoche (23:17) dio **13 de 13**, y **las trece
+  respuestas las dio `baidu/ernie-5.5-flash-preview:free`**. Segunda tarde
+  seguida sin una sola Gemini. Y anoche él metió en `proveedores.ts` una lista
+  `PREFERIDOS` —ERNIE 5.5 Flash y dos Nemotron— con su nota: *"probados con el
+  examen diario: ERNIE 11/11 en 4-8 s"*. O sea que **está eligiendo a mano qué
+  gratuitos van delante**, porque son los que contestan.
+
+  Así que el techo de **50 peticiones al día no es el de un plan B: es el del
+  camino que de verdad responde**, y lo mide un examen que él mismo mira cada
+  día. La compra de 10 $ no cambia de precio con esto: cambia de categoría.
 
 - **🟡 Ayer se perdió medio día de agentes: cuarta vez en trece días.** `[origen: guardian 2026-11-15]`
   El 14-11 los avisos del constructor (07:47) y de crecimiento (09:21) **no

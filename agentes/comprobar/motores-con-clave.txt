@@ -15,3 +15,22 @@
 gemini   sí   2026-12-05   revisar.yml 59 (06:13): "Gemini: 3 clave(s)"
 claude   no   2026-12-05   revisar.yml 59 (06:13): "Claude: clave NO"
 gpt      no   2026-12-05   revisar.yml 59 (06:13): "GPT: clave NO"
+
+# 06-12: HOY NO SE ACTUALIZA, Y EL MOTIVO ES EL HALLAZGO DEL DÍA.
+#
+# Su commit de anoche (22:48) hace que `/api/estado` devuelva lo MÍNIMO sin
+# sesión —cambio correcto: esa página era un mapa para quien quisiera
+# atacar—. Pero `revisar.yml` la lee desde un runner sin sesión, así que el
+# log de hoy dice "Gemini: clave NO · Claude: clave NO · GPT: clave NO ·
+# Telegram: NO puesto · ningún modelo sabe buscar", y **todo eso es falso**:
+# `probar-portada` 31, del mismo minuto, contesta FUNCIONA.
+#
+# Copiar ese log aquí habría envenenado el verificador: diría que Gemini no
+# tiene clave y dejaría de cantar las once cadenas de la portada, que son
+# justo el error que vino a vigilar. Así que las líneas de abajo siguen
+# siendo las del 05-12, y `motores.py` se pondrá en ⚪ por caducidad el
+# 08-12. Eso es lo correcto: un verificador que no puede juzgar lo dice.
+#
+# Se vuelve a alimentar el día que `/api/estado` acepte la cabecera
+# `Authorization: Bearer CRON_SECRET` —como ya hacen `examen-respuestas.yml`
+# y `control-diario.yml`— y `revisar.yml` la mande.
