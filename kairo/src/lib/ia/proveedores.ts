@@ -142,6 +142,8 @@ const PREFERIDOS = [
   "nvidia/nemotron-3.5-super-vl:free",
   "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-31b-it:free",
+  // 11/13 en el examen (8-12) y ve fotos y vídeo: buen repuesto.
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
 ];
 
