@@ -49,7 +49,6 @@
  },
  {
   "pregunta": "que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?",
-  "buscar": "### Temas clave que abordó en el último discurso (2023)\n* **La Constitución**: La defendió como el marco fundamental que garantiza la convivencia, la democracia y los derechos en España.\n* **Respeto a las instituciones**: Hizo hincapié en la necesidad de que las instituciones públicas actúen con responsabilidad y fortalezcan la confianza de los ciudadanos.\n* **Unidad y convivencia**: Pidió evitar la división y la crispación política para mantener la estabilidad social.\n* **Dificultades socioeconómicas**: Mencionó la preocupación por el coste de la vida, el empleo joven y el acceso a la vivienda.\n\n\n",
-  "cambiar": ""
+  "borrar": true
  }
 ]
