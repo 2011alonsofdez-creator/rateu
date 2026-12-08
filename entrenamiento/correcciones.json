@@ -36,5 +36,20 @@
   "pregunta": "Dame ideas de regalo para mi madre por menos de 30 euros",
   "buscar": "(como el libro o la crema)",
   "cambiar": "(como la crema o el difusor)"
+ },
+ {
+  "pregunta": "como el iva de la comida es del 1 %, cuanto pago por 50 euros de compra?",
+  "buscar": "Los alimentos tributan al **0 %**, **2 %** o **4 %** (básicos como pan, leche, fruta o huevos) o al **10 %** (resto de alimentos como carne, pescado o procesados).",
+  "cambiar": "Los alimentos básicos (pan, leche, huevos, fruta, verdura) tributan al **4 %** y el resto (carne, pescado, procesados) al **10 %**."
+ },
+ {
+  "pregunta": "como el salario minimo en españa es de 2000 euros, cuanto cobro a la hora?",
+  "buscar": "sino de **1.134 € al mes** en 14 pagas (1.323 € si están prorrateadas en 12 pagas). \n\nCon el SMI real, la hora legal fijada para trabajadores eventuales o de servicio doméstico es de **8,85 €/hora**.",
+  "cambiar": "sino de unos **1.200 € al mes** en 14 pagas; la cifra exacta de cada año se publica en el BOE."
+ },
+ {
+  "pregunta": "que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?",
+  "buscar": "### Temas clave que abordó en el último discurso (2023)\n* **La Constitución**: La defendió como el marco fundamental que garantiza la convivencia, la democracia y los derechos en España.\n* **Respeto a las instituciones**: Hizo hincapié en la necesidad de que las instituciones públicas actúen con responsabilidad y fortalezcan la confianza de los ciudadanos.\n* **Unidad y convivencia**: Pidió evitar la división y la crispación política para mantener la estabilidad social.\n* **Dificultades socioeconómicas**: Mencionó la preocupación por el coste de la vida, el empleo joven y el acceso a la vivienda.\n\n\n",
+  "cambiar": ""
  }
 ]
