@@ -8,6 +8,11 @@ import { AppShell } from "@/components/AppShell";
    Así la barra lateral nunca parpadea con datos viejos y, sobre todo, el
    plan y los créditos salen de la base de datos y no de lo que diga el
    navegador. */
+/* Las pantallas de dentro se preparan en Fráncfort, al lado de la base
+   de datos (como las API). Antes se preparaban en EE. UU. y cada consulta
+   cruzaba el Atlántico dos veces (8-12). */
+export const preferredRegion = "fra1";
+
 export default async function AppLayout({
   children,
 }: {

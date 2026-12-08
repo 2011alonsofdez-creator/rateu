@@ -51,12 +51,18 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Importante: getUser() y no getSession(). getUser() valida el token
-  // contra Supabase; getSession() se limita a leer la cookie, que el
-  // usuario controla y puede falsificar.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  /* getClaims() y no getUser() (8-12). Los dos comprueban de verdad que
+     la sesión es buena —getSession() no, ese solo lee la cookie, que el
+     usuario puede falsificar—, pero getUser() pregunta a Supabase por
+     internet en CADA clic, y eso es lo que hacía que al pulsar "Code" se
+     quedara pensando. getClaims() comprueba la firma del token aquí
+     mismo con la clave pública de Supabase (que guarda en memoria), y
+     solo si no puede pregunta por internet. Los datos siguen protegidos
+     igual: el layout y cada API vuelven a comprobar la sesión, y la base
+     de datos solo deja ver lo tuyo. Además, si el token ha caducado,
+     getClaims lo renueva y deja las cookies nuevas, como antes. */
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
 
   const path = request.nextUrl.pathname;
 
