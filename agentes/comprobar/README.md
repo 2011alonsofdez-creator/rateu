@@ -127,6 +127,43 @@ informes**.
   (*"Código y textos largos"*) y que **no la usa nadie**. Igual que
   `hero.badge` y `hero.sub`: claves muertas que siguen diciéndolo.
 
+### El 08-12 cambió de prueba, porque la vieja se quedó ciega
+
+Nació leyendo *"¿qué motores tienen clave?"* del log de `revisar.yml`. Tres
+días después eso dejó de servir: el **05-12** el dueño hizo que `/api/estado`
+devuelva lo mínimo **sin sesión** —cambio correcto, esa página era un mapa para
+un atacante— y `revisar.yml` la lee desde un runner sin sesión. El verificador
+se quedó sin fuente y **caducó a ⚪ el 08-12**, que es lo que tenía que hacer;
+pero ⚪ todos los días no vigila nada.
+
+**La prueba nueva es mejor: "¿se ha visto a este motor contestar?"** Lo publica
+el examen diario del dueño en cada línea de su log —`· fast · modelo ·`— y
+para leerlo **no hace falta sesión**. El registro vive en
+`motores-vistos.txt`, es histórico y se añade.
+
+| | Fuente | Caduca a los |
+|---|---|---|
+| **Prueba fuerte** | `motores-vistos.txt`, de los logs del examen | **7 días** |
+| Secundaria | `motores-con-clave.txt`, del log de `revisar.yml` | 2 días |
+
+Y la inferencia va **en un solo sentido**: contestar prueba que hay clave y que
+funciona; **no contestar no prueba nada** —puede ser la cuota, el orden de la
+cadena, o que el examen no pruebe ese nivel—. De ahí la regla: **la web solo
+puede nombrar motores que se haya visto contestar.** No afirma que a los demás
+les falte la clave; afirma que **no hay prueba de que funcionen**, que es lo
+que hace falta para prometerlos en una portada.
+
+Por eso hay dos marcas en la salida: **✗** para el que además consta sin clave
+(sale con 1) y **·** para el que solo está sin probar (sale con 2 si no hay
+ningún ✗).
+
+**Y lo que el registro enseñó el día que se montó**: en **63 respuestas** de
+seis ejecuciones del examen, de tres días distintos y una de ellas a las 17:50
+de la tarde, **ni una la contestó Gemini**. Todas salieron de un modelo
+gratuito de OpenRouter —ERNIE 5.5 Flash, y antes un Nemotron—, mientras
+`revisar.yml` decía *"Gemini: 3 clave(s)"*. Tener clave y contestar no son lo
+mismo, y hasta el 08-12 nadie lo había medido.
+
 ### Lo que NO hace
 
 - **No sabe si una cadena se pinta o está muerta.** `hero.badge` y
@@ -139,8 +176,12 @@ informes**.
   Eso este script no lo ve.
 - **No mira comentarios.** Este repositorio habla de Claude y de GPT en los
   comentarios a propósito, para que la historia no se pierda.
-- No perdona a `Gemini`: hoy tiene clave y no canta, pero el día que no la
-  tenga cantará igual.
+- **No distingue "no contesta" de "no existe".** Si el examen solo prueba los
+  niveles `fast` y `normal` —como hoy—, un motor que viva al principio de la
+  cadena de `forja` o `mega` puede funcionar perfectamente y no aparecer nunca
+  en el registro. Por eso "no visto" sale como **·** y no como ✗.
+- **No perdona a `Gemini`**: aunque tenga clave, si no se le ve contestar sale
+  marcado. Eso no es un fallo del script: es el hallazgo del 08-12.
 
 ## Qué mira, y las dos redes (11-11)
 

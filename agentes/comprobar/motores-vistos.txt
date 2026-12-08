@@ -1,0 +1,48 @@
+# QUÉ MOTORES SE HA VISTO CONTESTAR DE VERDAD.
+#
+# Por qué existe este archivo y no basta con `motores-con-clave.txt` (08-12):
+# porque el 05-12 el dueño hizo que `/api/estado` devuelva lo mínimo sin
+# sesión —cambio correcto— y con eso `revisar.yml` dejó de ver las claves.
+# El verificador de los motores se quedó sin fuente y caducó a ⚪ el 08-12.
+#
+# Así que se cambia de prueba, y la nueva es mejor: en vez de "¿tiene clave
+# este motor?", **"¿se ha visto a este motor contestar?"**. Lo publica su
+# propio examen diario en cada línea de su log —`· fast · modelo ·`— y para
+# leerlo no hace falta sesión ninguna.
+#
+# La inferencia va en UN solo sentido, y conviene tenerlo claro:
+#
+#   contestar  ⇒  tiene clave y funciona     (prueba positiva, sólida)
+#   no contestar ⇒ NADA                      (puede ser cuota, orden de la
+#                                             cadena, o que el examen no
+#                                             prueba ese nivel)
+#
+# Y de ahí sale la regla que aplica `motores.py`: **la web solo puede
+# nombrar motores que se haya visto contestar.** Eso no afirma que a los
+# demás les falte la clave; afirma que no hay prueba de que funcionen, que
+# es exactamente lo que hace falta para prometerlos en una portada.
+#
+# Formato: fecha · de dónde sale · nivel · modelo · proveedor · cuántas
+# respuestas. Esto es histórico: se añade, no se reescribe.
+
+2026-12-05  examen run 15 (22:40)  fast    baidu/ernie-5.5-flash-preview:free  extra  9
+2026-12-05  examen run 15 (22:40)  normal  baidu/ernie-5.5-flash-preview:free  extra  1
+2026-12-05  examen run 16 (22:49)  fast    baidu/ernie-5.5-flash-preview:free  extra  9
+2026-12-05  examen run 16 (22:49)  normal  baidu/ernie-5.5-flash-preview:free  extra  2
+2026-12-05  examen run 17 (23:16)  fast    baidu/ernie-5.5-flash-preview:free  extra  9
+2026-12-05  examen run 17 (23:16)  normal  baidu/ernie-5.5-flash-preview:free  extra  2
+2026-12-05  examen run 18 (23:17)  fast    baidu/ernie-5.5-flash-preview:free  extra  10
+2026-12-05  examen run 18 (23:17)  normal  baidu/ernie-5.5-flash-preview:free  extra  2
+2026-12-06  examen run 19 (17:50)  fast    baidu/ernie-5.5-flash-preview:free  extra  10
+2026-12-06  examen run 19 (17:50)  normal  baidu/ernie-5.5-flash-preview:free  extra  2
+2026-12-04  examen run  3 (17:54)  fast    nvidia/nemotron-3.5-lightning:free  extra  6
+2026-12-04  examen run  3 (17:54)  normal  nvidia/nemotron-3.5-lightning:free  extra  1
+
+# Y lo que NO aparece en ninguna de las doce líneas de arriba, que es el
+# hallazgo: **ni una sola respuesta de Gemini**, en **63 respuestas**
+# repartidas en **seis ejecuciones de tres días distintos** (04, 05 y 06-12),
+# una de ellas a las **17:50 de la tarde**, no de madrugada. Y `revisar.yml`
+# del 05-12 decía "Gemini: 3 clave(s)".
+#
+# El 5x5 lo contesta la `calculadora` que el dueño metió el 05-12: no es un
+# modelo y no cuenta como motor visto.

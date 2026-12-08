@@ -21,7 +21,28 @@ Es el mismo agujero que `cifras.py` con las cifras y `copia-del-prompt.py`
 con el entrenamiento: el material dice una cosa y el servidor tiene otra.
 La diferencia es de dónde sale el dato.
 
-DE DÓNDE SALE EL DATO, Y POR QUÉ NO DEL CÓDIGO
+EL 08-12 CAMBIÓ LA PRUEBA, Y LA NUEVA ES MEJOR
+
+Nació leyendo "¿qué motores tienen clave?" del log de `revisar.yml`. Tres
+días después eso dejó de servir: el 05-12 el dueño hizo que `/api/estado`
+devuelva lo mínimo **sin sesión** —cambio correcto, esa página era un mapa
+para un atacante— y `revisar.yml` la lee desde un runner sin sesión. El
+verificador se quedó sin fuente y caducó a ⚪, que es lo que tenía que
+hacer, pero ⚪ todos los días no vigila nada.
+
+Así que ahora la prueba es otra: **"¿se ha visto a este motor contestar?"**.
+Lo publica el examen diario del dueño en cada línea de su log —`· fast ·
+modelo ·`— y para leerlo no hace falta sesión. El registro está en
+`motores-vistos.txt`.
+
+La inferencia va en un solo sentido y el archivo lo dice: contestar prueba
+que hay clave y que funciona; **no contestar no prueba nada** (puede ser la
+cuota, el orden de la cadena, o que el examen no pruebe ese nivel). De ahí
+la regla: **la web solo puede nombrar motores que se haya visto
+contestar.** No afirma que a los demás les falte la clave; afirma que no
+hay prueba de que funcionen, que es lo que hace falta para prometerlos.
+
+LA FUENTE VIEJA, QUE SE QUEDA COMO SECUNDARIA
 
 Las claves son variables de entorno de Vercel: desde la sede no se ven, y
 el código solo dice qué nombres de variable busca, no cuáles están puestas.
@@ -59,6 +80,28 @@ from datetime import date, datetime
 
 AQUI = "agentes/comprobar/"
 ESTADO = AQUI + "motores-con-clave.txt"
+VISTOS = AQUI + "motores-vistos.txt"
+
+# Cuántos días vale una observación. Siete, y no dos como el dato de las
+# claves: que un motor contestara el lunes sigue siendo prueba de que
+# funciona el jueves, mientras que "tenía clave el lunes" envejece rápido
+# porque una clave se puede quitar. Prueba positiva, caducidad más larga.
+DIAS_QUE_VALE_VISTO = 7
+
+# De qué motor es un modelo, por cómo se escribe su identificador.
+def motor_de(modelo: str) -> str | None:
+    m = modelo.strip().lower()
+    if m in ("calculadora", "ninguno", ""):
+        return None
+    if m.startswith("claude:"):
+        return "claude"
+    if m.startswith("gpt:"):
+        return "gpt"
+    if m.startswith("gemini") or ":gemini" in m:
+        return "gemini"
+    if m.startswith("extra:") or "/" in m:
+        return "extra"
+    return None
 
 # Dos días. Uno sería demasiado estricto —el reloj de GitHub entrega tarde y
 # hay días sin guardián—, y tres ya es una tarde entera de producción
@@ -116,6 +159,26 @@ PERDONADO = [
         "los cerebros conectados",
         "Habla de lo que hay, sin nombrar ninguno.",
     ),
+    # Las mismas de arriba en inglés. Faltaban, y el 08-12 el verificador las
+    # cantó: un mensaje de error que dice qué clave poner no es una promesa,
+    # y un verificador con falsos positivos se apaga solo.
+    (
+        "needs the Gemini key",
+        "Mensaje de error en inglés: dice qué falta por configurar.",
+    ),
+    (
+        "set up the Gemini key",
+        "Lo mismo, en la otra variante.",
+    ),
+    (
+        "servers are overloaded",
+        "Error de saturación del proveedor. Nombra al motor para explicar "
+        "qué ha pasado, no para prometerlo.",
+    ),
+    (
+        "servidores de Gemini están saturados",
+        "El mismo error, en castellano.",
+    ),
 ]
 
 
@@ -149,6 +212,49 @@ def sin_comentarios(texto: str) -> str:
         r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), texto, flags=re.S
     )
     return re.sub(r"(?<!:)//[^\n]*", "", texto)
+
+
+def motores_vistos() -> tuple[dict[str, tuple[date, int, str]], int]:
+    """Qué motores se ha visto contestar, cuándo por última vez y cuántas.
+
+    Devuelve {motor: (última fecha, respuestas contadas, dónde se vio)} y el
+    total de respuestas del registro. Las líneas son histórico: se añaden.
+    """
+    visto: dict[str, tuple[date, int, str]] = {}
+    total = 0
+    try:
+        with open(VISTOS, encoding="utf-8") as f:
+            crudo = f.read()
+    except FileNotFoundError:
+        return {}, 0
+
+    for linea in crudo.split("\n"):
+        linea = linea.strip()
+        if not linea or linea.startswith("#"):
+            continue
+        partes = linea.split()
+        if len(partes) < 3:
+            continue
+        try:
+            cuando = datetime.strptime(partes[0], "%Y-%m-%d").date()
+            cuantas = int(partes[-1])
+        except ValueError:
+            continue
+        motor = partes[-2].lower()
+        if motor not in ("gemini", "claude", "gpt", "extra"):
+            motor = motor_de(partes[-3]) or motor
+        total += cuantas
+        antes = visto.get(motor)
+        donde = " ".join(partes[1:4])
+        if antes is None:
+            visto[motor] = (cuando, cuantas, donde)
+        else:
+            visto[motor] = (
+                max(antes[0], cuando),
+                antes[1] + cuantas,
+                donde if cuando >= antes[0] else antes[2],
+            )
+    return visto, total
 
 
 def claves_declaradas() -> tuple[dict[str, bool], date | None, list[str]]:
@@ -198,62 +304,95 @@ def promesas(ref: str | None, sin_clave: list[str]) -> list[tuple[str, int, str,
 
 def main() -> int:
     tiene, cuando, fuentes = claves_declaradas()
+    visto, respuestas = motores_vistos()
+    hoy = date.today()
 
-    if not tiene or cuando is None:
-        print(f"⚪ No puedo juzgar: falta {ESTADO} o no se entiende.")
-        print("   Lo rellena el guardián con el log de `revisar.yml` de hoy.")
-        return 2
-
-    edad = (date.today() - cuando).days
-    print(f"Motores con clave, según {ESTADO} ({cuando}, {edad} día(s)):")
-    for motor in sorted(tiene):
-        print(f"  {motor:8} {'con clave' if tiene[motor] else 'SIN CLAVE'}")
-    for f in fuentes:
-        print(f"    · {f}")
+    print(f"PRUEBA FUERTE — motores vistos contestar ({VISTOS}):")
+    if visto:
+        for motor in sorted(visto):
+            f, c, donde = visto[motor]
+            edad = (hoy - f).days
+            fresco = "" if edad <= DIAS_QUE_VALE_VISTO else "  (CADUCADO)"
+            print(f"  {motor:8} última vez {f} ({edad} d) · {c} respuestas · {donde}{fresco}")
+    else:
+        print("  (ninguno registrado)")
+    print(f"  total de respuestas en el registro: {respuestas}")
     print()
 
-    if edad > DIAS_QUE_VALE:
-        print(f"⚪ Ese dato tiene {edad} días y solo valen {DIAS_QUE_VALE}.")
-        print("   No digo verde ni rojo: digo que no lo sé. Que el guardián")
-        print("   copie el log de `revisar.yml` de hoy y vuelve a correrme.")
-        return 2
+    print(f"FUENTE SECUNDARIA — claves declaradas ({ESTADO}):")
+    if tiene and cuando:
+        edad_claves = (hoy - cuando).days
+        print(f"  dato del {cuando} ({edad_claves} d){'' if edad_claves <= DIAS_QUE_VALE else '  (CADUCADO)'}")
+        for motor in sorted(tiene):
+            print(f"  {motor:8} {'con clave' if tiene[motor] else 'SIN CLAVE'}")
+    else:
+        edad_claves = 10**6
+        print("  (no hay dato, o no se entiende)")
+    print()
 
-    sin_clave = [m for m, hay in tiene.items() if not hay and m in COMO_SE_NOMBRA]
-    if not sin_clave:
-        print("✅ Todos los motores que vigilo tienen clave: no hay nada que")
-        print("   pueda prometerse de más.")
+    # La marca que la web puede nombrar: gemini, claude, gpt. `extra` es el
+    # proveedor de repuesto y no se nombra en ninguna página.
+    MARCAS = ["gemini", "claude", "gpt"]
+
+    def prueba(motor: str) -> tuple[str, str]:
+        """(veredicto, por qué) para un motor nombrado en la web."""
+        v = visto.get(motor)
+        if v and (hoy - v[0]).days <= DIAS_QUE_VALE_VISTO:
+            return "ok", f"visto contestar {v[1]} vez/veces, la última el {v[0]}"
+        if edad_claves <= DIAS_QUE_VALE and tiene.get(motor) is True:
+            return "ok", f"clave declarada el {cuando}"
+        if edad_claves <= DIAS_QUE_VALE and tiene.get(motor) is False:
+            return "falso", "sin clave, y nunca se le ha visto contestar"
+        if tiene.get(motor) is False:
+            return "falso", f"sin clave según el dato del {cuando} (caducado) y nunca visto contestar"
+        return "sin prueba", "nunca se le ha visto contestar y no hay dato de clave fresco"
+
+    sin_prueba = {m: prueba(m) for m in MARCAS}
+    falsos = [m for m, (v, _) in sin_prueba.items() if v == "falso"]
+    dudosos = [m for m, (v, _) in sin_prueba.items() if v == "sin prueba"]
+
+    if not falsos and not dudosos:
+        print("✅ Todas las marcas que la web puede nombrar están probadas.")
         return 0
 
-    en_main = promesas("origin/main", sin_clave)
-    en_rama = promesas(None, sin_clave)
+    en_main = promesas("origin/main", falsos + dudosos)
+    en_rama = promesas(None, falsos + dudosos)
 
-    print(f"PRODUCCIÓN (origin/main) — esta decide")
-    if en_main:
-        for ruta, n, motor, linea in en_main:
-            print(f"  ✗ {ruta}:{n} nombra {motor.upper()}, que no tiene clave")
-            print(f"      {linea}")
-    else:
-        print("  ✅ ninguna cadena nombra un motor sin clave")
-    print()
+    def pintar(titulo: str, hallazgos: list, nota: str = "") -> None:
+        print(titulo)
+        if hallazgos:
+            for ruta, n, motor, linea in hallazgos:
+                v, porque = sin_prueba[motor]
+                marca = "✗" if v == "falso" else "·"
+                print(f"  {marca} {ruta}:{n} nombra {motor.upper()} — {porque}")
+                print(f"      {linea}")
+        else:
+            print("  ✅ no nombra ningún motor sin prueba")
+        if nota:
+            print(nota)
+        print()
 
-    print("LA RAMA (árbol de trabajo) — informativa")
-    if en_rama:
-        for ruta, n, motor, linea in en_rama:
-            print(f"  ✗ {ruta}:{n} nombra {motor.upper()}")
-    else:
-        print("  ✅ ninguna cadena nombra un motor sin clave")
-    print("  (un arreglo de texto en la rama no se publica hasta la fusión:")
-    print("   si aquí está limpio y arriba no, lo que falta es fusionar)")
-    print()
+    pintar("PRODUCCIÓN (origin/main) — esta decide", en_main)
+    pintar(
+        "LA RAMA (árbol de trabajo) — informativa",
+        en_rama,
+        "  (un arreglo de texto en la rama no se publica hasta la fusión)",
+    )
 
-    if en_main:
-        print("La web promete motores que Kairo no tiene.")
-        print("Se arregla de dos maneras, y la primera es mejor porque")
-        print("arregla el texto Y la función: poner la clave que falte, o")
-        print("decir lo que sí hay («varios motores de IA»).")
+    rotos = [h for h in en_main if sin_prueba[h[2]][0] == "falso"]
+    if rotos:
+        print("La web promete motores que no hay prueba de que funcionen, y de")
+        print("al menos uno consta que no tiene clave. Se arregla poniendo la")
+        print("clave que falte, o diciendo lo que sí hay.")
         return 1
 
-    print("✅ Lo que promete la web es lo que Kairo tiene.")
+    if [h for h in en_main if sin_prueba[h[2]][0] == "sin prueba"]:
+        print("⚪ La web nombra motores de los que NO hay prueba de que")
+        print("   contesten. No digo que estén mal: digo que nadie lo ha visto.")
+        print("   Lo prueba su examen diario en cuanto uno de ellos conteste.")
+        return 2
+
+    print("✅ Lo que promete la web es lo que se ha visto funcionar.")
     return 0
 
 

@@ -136,7 +136,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   Mientras no esté, **las comprobaciones 3 y 5 del guardián no valen** y las
   filas del checklist que dependían de ellas quedan en ⚪.
 
-- **🟡 Y se lleva por delante el verificador de ayer: `motores.py` se queda sin la fuente que lo alimenta.** `[origen: guardian 2026-12-06]`
+- **~~🟡 `motores.py` se queda sin la fuente que lo alimenta~~ — ARREGLADO el 08-12 cambiándole la prueba, y la nueva es mejor. Y al encenderla salió el dato del mes: en 63 respuestas medidas, Gemini no ha contestado ninguna.** `[origen: guardian 2026-12-06 · hecho 2026-12-08]`
   `motores.py` compara los nombres de motor que promete la web con los que
   tienen clave, y ese dato lo copia el guardián de `motores-con-clave.txt`,
   que se rellena **del log de `revisar.yml`**. El mismo log que desde hoy
@@ -157,6 +157,55 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   verificaciones colgando del mismo hilo —`/api/estado` leído sin sesión—, y
   ese hilo lo puede cortar cualquier cambio de seguridad futuro, con razón. Lo
   que las sostiene a las dos es el punto 1 del P1 de arriba.
+
+  **Hecho el 08-12, y no parcheando el hilo roto sino cambiando de prueba.**
+  En vez de *"¿qué motores tienen clave?"* —que solo lo decía `/api/estado`—
+  ahora pregunta **"¿se ha visto a este motor contestar?"**, y eso lo publica
+  **el examen diario del dueño** en cada línea de su log (`· fast · modelo ·`),
+  que se lee **sin sesión ninguna**. El registro vive en
+  `agentes/comprobar/motores-vistos.txt`, es histórico y se añade.
+
+  | | Fuente | Caduca |
+  |---|---|---|
+  | **Prueba fuerte** | los logs del examen | 7 días |
+  | Secundaria | el log de `revisar.yml` | 2 días |
+
+  La inferencia va en un solo sentido y el script lo dice: **contestar prueba
+  que hay clave y que funciona; no contestar no prueba nada** —puede ser la
+  cuota, el orden de la cadena o que el examen no pruebe ese nivel—. De ahí dos
+  marcas distintas: **✗** para el motor que además consta sin clave (sale con
+  1) y **·** para el que solo está sin probar (sale con 2).
+
+  **Y lo que salió al encenderla es el dato más importante del mes:**
+
+  | | |
+  |---|---|
+  | Respuestas medidas | **63**, en seis ejecuciones del examen |
+  | Días distintos | **tres**: 04, 05 y 06-12 |
+  | Una de ellas | a las **17:50 de la tarde**, no de madrugada |
+  | Las dio | `baidu/ernie-5.5-flash-preview:free` (y antes un Nemotron) |
+  | **De Gemini** | **cero** |
+
+  Y `revisar.yml` del 05-12 decía *"Gemini: 3 clave(s)"*. **Tener clave y
+  contestar no son lo mismo, y hasta hoy nadie lo había medido.**
+
+  **Lo que esto cambia, y es de tres sitios a la vez:**
+
+  1. **Los 10 $ de OpenRouter dejan de ser una mejora y pasan a ser el suelo
+     del producto.** El único motor que se ha visto contestar es uno gratuito
+     con un techo de **50 peticiones al día**.
+  2. **La cuenta del coste de la API del 02-12 mide un camino que no se está
+     usando.** ~0,87 $/mes por usuario gratuito asumía que contesta Gemini. Si
+     contesta ERNIE, el coste real de hoy es **cero**, y el doblez del 1 de
+     enero no muerde hasta que Gemini vuelva a contestar. *(La cuenta no está
+     mal: está midiendo otra cosa. Lo dejo dicho donde vive, no la reescribo.)*
+  3. **El 🔴 de la portada empeora otra vez**: no es que falten dos de los
+     tres motores que promete. Es que **no se ha visto contestar a ninguno de
+     los tres**.
+
+  **Lo que necesito de ti para que esto siga midiendo**: que tu examen vuelva a
+  verde —hoy falla por el `maxDuration`, está arriba— porque **es la fuente**.
+  Un día sin examen es un día sin dato, y a los siete el verificador caduca.
 
 - **🔴 La portada ya no solo nombra a Claude y a GPT: anoche construiste una sección entera encima, y una de sus frases es una promesa de funcionamiento que las dos claves que faltan degradan.** `[origen: guardian 2026-12-05]`
   Anoche, dos commits más de portada (13:45 y 19:47). El reclamo ha pasado de
