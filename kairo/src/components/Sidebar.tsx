@@ -144,7 +144,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {enCode ? (
         <>
-      <div className="space-y-1 px-3">
+      <div className="sticky top-0 z-10 space-y-1 bg-bg-soft px-3 pb-2">
         <Link
           href="/chat"
           onClick={onClose}
@@ -261,11 +261,14 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         </>
       ) : (
         <>
-      <div className="px-3">
+      {/* "Nueva conversación" se queda arriba al deslizar (8-12): lo demás
+          (secciones e historial) pasa por debajo, pero el botón de empezar
+          un chat siempre está a mano. */}
+      <div className="sticky top-0 z-10 bg-bg-soft px-3 pb-2">
         <Link
           href="/chat"
           onClick={onClose}
-          className="flex items-center gap-2.5 rounded-xl border border-line-hi px-3 py-2.5 text-[14px] font-medium transition hover:bg-row"
+          className="flex items-center gap-2.5 rounded-xl border border-line-hi bg-bg-soft px-3 py-2.5 text-[14px] font-medium transition hover:bg-row"
         >
           <Plus className="h-4 w-4" />
           {t("app.newChat")}
@@ -273,7 +276,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       </div>
 
       {/* Navegación */}
-      <nav className="mt-4 space-y-0.5 px-3">
+      <nav className="mt-2 space-y-0.5 px-3">
         {NAV.filter((item) => { const sec = seccionDeRuta(item.href); return !sec || seccionVisible(sec); }).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href && !(item.href === "/chat" && abierta);
