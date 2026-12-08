@@ -13,6 +13,84 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🔴 Dos días de agentes perdidos —el 07-12 entero y tres de los cuatro turnos del 06-12—, y van ocho averías de entrega.** `[origen: guardian 2026-12-08]`
+  | Día | Lo que corrió | Lo que no |
+  |---|---|---|
+  | **06-12** | guardián | **entrenador** (cortado a mitad de la investigación), **constructor** |
+  | **07-12** | **nada** | guardián, entrenador, constructor y **radar** |
+  | 08-12 | guardián (esto) | — |
+
+  **Los cinco avisos llegaron juntos hoy a las 06:12**, con hasta **46 horas** de
+  retraso, y el proceso de la sesión se reinició **cinco veces** durante el
+  turno del entrenador del 06-12. Es el mismo patrón del 29-30/11, del 21-23/11
+  y del 14-11: **lo que no vive en un reloj propio se pierde cuando esta sesión
+  se reinicia**, y lo que vive en GitHub siguió solo —el reloj dio 3, 2 y 1
+  toques, y sus dos vigilantes corrieron—.
+
+  **La solución lleva escrita desde el 10-11 y sigue sin hacerse**: cron diarios
+  para los cinco agentes, en la pantalla de rutinas. Dos minutos suyos.
+
+  **Lo que se ha recuperado y lo que no**: el hallazgo del entrenador del 06-12
+  está rescatado abajo. El informe del radar del 07-12 **no se recupera**: su
+  ventana de tres días ya pasó y el siguiente toca el 10-12, así que habrá un
+  hueco de seis días entre el decimoctavo informe y el decimonoveno.
+
+- **🔴 Su examen diario está en rojo desde anoche, y el motivo no es Kairo: el examen se ha comido su propio límite de tiempo.** `[origen: guardian 2026-12-08]`
+  Run **20** (07-12 22:48) falla con *"An error occurred with your deployment"*
+  —la página de error de Vercel, no una respuesta mal— y el workflow sale con 1
+  porque el código no es 200.
+
+  | Run | Duración | Resultado |
+  |---|---|---|
+  | 17 (05-12) | 36 s | ✅ |
+  | 18 (05-12) | 23 s | ✅ |
+  | 19 (06-12) | 19 s | ✅ |
+  | **20 (07-12)** | **67 s** | ❌ |
+
+  Y `api/control/respuestas/route.ts` declara **`maxDuration = 60`**.
+
+  **La causa, y es de crecimiento, no de avería**: el examen pasó de 7 a **13
+  preguntas** el 05-12, todas en un solo `Promise.all`, y cada una recorre la
+  cadena entera —primero los Gemini, que a esa hora están agotados, y después
+  los gratuitos de OpenRouter a 3-15 s cada uno—. Trece cadenas en paralelo
+  contra un tope de 60 segundos.
+
+  **Y Kairo estaba bien**: `control-diario` 26 pasó verde a las **22:09**, 39
+  minutos antes, y `probar-portada` 33 contesta ahora. **No hubo caída.**
+
+  **Lo que lo arregla, y es suyo porque es su archivo y su ruta** *(minutos)*:
+  subir `maxDuration`, trocear las preguntas en dos tandas, o acortar la cadena
+  solo para el examen —que es lo más limpio: el examen no necesita probar los
+  diez Gemini antes de llegar al que contesta—.
+
+  **Y lo que esto enseña del sistema, que vale más que el arreglo**: su examen
+  es lo único que mira si lo que Kairo dice es verdad, lleva **doce horas en
+  rojo** y lo ha visto el guardián de hoy porque los dos días anteriores no
+  corrió nadie. Un comprobador sin nadie que lo lea es media red.
+
+- **🟡 Recuperado del turno del entrenador que se cortó el 06-12: la fusión tiene una contradicción esperando, y la puse yo.** `[origen: entrenador 2026-12-06, rescatado por guardian 2026-12-08]`
+  El turno del 06-12 era **área 7, recorte**, y se cortó justo después de
+  encontrar esto. Queda escrito para que no se pierda otra vez:
+
+  | | Qué dice |
+  |---|---|
+  | **La rama**, `prompt.ts:924` | *"DI DE DÓNDE SALE CADA DATO CONCRETO, al lado y en corto, **con la web entre paréntesis**: …(youtube.com, 1,35 M de suscriptores)"* |
+  | **`main`**, desde el 05-12 | *"CADA PÁRRAFO O PUNTO LLEVA SU FUENTE AL FINAL… el dominio entre **dobles corchetes**, [[elpais.com]] … **No pongas la web entre paréntesis**"* |
+
+  Esa viñeta de la rama **la conservé yo al fusionar el 04-12**, y entonces era
+  la decisión correcta: era suya, era la más nueva y la de la rama decía lo
+  contrario. Lo que ha pasado es que el 05-12 él la cambió por otra mejor **y
+  prohibió explícitamente la anterior**.
+
+  **Así que si el conflicto de `prompt.ts` se resuelve quedándose con la rama,
+  el prompt fusionado manda y prohíbe la misma cosa.** No es grave —el modelo
+  elegirá una— pero es exactamente el tipo de basura que el área 7 existe para
+  quitar, y se arregla **borrando la viñeta de la rama**: la de `main` la
+  sustituye entera y es más precisa.
+
+  *(No lo toco yo hoy: soy el guardián y esto es trabajo del entrenador o de
+  quien resuelva la fusión. Queda señalado con su línea.)*
+
 - **🔴 Tu cambio de seguridad de anoche es correcto y ha dejado ciega la comprobación diaria. Y no se ha puesto en rojo: se ha puesto en verde diciendo cosas falsas.** `[origen: guardian 2026-12-06]`
   Anoche, a las 22:48, `/api/estado` pasó a devolver **lo mínimo sin
   sesión**, con tu motivo escrito dentro y es bueno: *"esta página contaba a
