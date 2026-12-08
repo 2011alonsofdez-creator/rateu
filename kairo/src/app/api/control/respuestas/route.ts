@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
+import { resumir } from "@/lib/ia/gist";
 import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialistas";
 import { pareceElPrompt } from "@/lib/ia/eco";
 import { buscarHechos } from "@/lib/ia/buscar";
@@ -121,6 +122,14 @@ export async function GET(req: Request) {
   const pedido = new URL(req.url).searchParams.get("modelo")?.trim() ?? "";
   const forzado = /^[a-z0-9~][a-z0-9~._/:-]{2,90}$/i.test(pedido) ? pedido : undefined;
 
+  // El Gist va a la vez que las preguntas, para no pasarse del minuto.
+  const tGist = Date.now();
+  const gist = forzado
+    ? null
+    : resumir("https://es.wikipedia.org/wiki/Mercadona", "web", "adulto").catch((e) => ({
+        error: e instanceof Error ? e.message : String(e),
+      }));
+
   const resultados = await Promise.all(
     EXAMEN.map(async (q) => {
       const r = await contestar(q.p, forzado, q.antes).catch(() => null);
@@ -133,6 +142,27 @@ export async function GET(req: Request) {
       return { pregunta: q.p, ok: motivos.length === 0, motivos, ...r, texto: texto.slice(0, 700) };
     }),
   );
+  /* GIST (8-12): resumir una página web de verdad. Con Gemini sin cuota
+     tiene que salir igualmente, por los modelos de repuesto. Solo cuando
+     se examina la cadena normal, no un modelo suelto. */
+  if (gist) {
+    const t0 = tGist;
+    const g = await gist;
+    const texto = "ficha" in g ? `${g.ficha.titulo}\n${g.ficha.resumen}` : "";
+    const ok = /(roig|supermercad|valencia)/i.test(texto);
+    resultados.push({
+      pregunta: "Gist · resumir es.wikipedia.org/wiki/Mercadona",
+      ok,
+      motivos: ok ? [] : ["error" in g ? `falló: ${g.error.slice(0, 120)}` : "no dice lo que debe"],
+      nivel: "normal",
+      busca: false,
+      fuentes: [],
+      modelo: "ficha" in g ? g.modelo : "ninguno",
+      ms: Date.now() - t0,
+      texto: texto.slice(0, 700),
+    } as (typeof resultados)[number]);
+  }
+
   const fallos = resultados.filter((r) => !r.ok).length;
   return Response.json({ ok: fallos === 0, fallos, total: resultados.length, resultados });
 }

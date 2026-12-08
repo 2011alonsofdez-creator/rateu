@@ -477,3 +477,17 @@ export function comoHechos(resultados: Resultado[], hoy: string): string {
 export function comoFuentes(resultados: Resultado[]): Fuente[] {
   return [...resultados].sort((a, b) => confianza(a.dominio) - confianza(b.dominio)).filter((r) => confianza(r.dominio) < 3).map((r) => ({ titulo: r.titulo, url: r.url, dominio: r.dominio, tipo: "web" as const }));
 }
+
+/** El texto de una página entera (hasta `max` letras), para resumirla
+ *  sin Gemini (Gist, 8-12). Misma red segura que el resto: solo webs
+ *  públicas, redirecciones comprobadas y 1,5 MB como mucho. */
+export async function textoDePagina(url: string, plazo = 8000, max = 18000): Promise<{ titulo: string; texto: string }> {
+  const r = await traerPublica(url, {
+    headers: { "user-agent": UA, accept: "text/html", "accept-language": "es-ES,es;q=0.9,en;q=0.6" },
+    plazo,
+    maxBytes: 1_500_000,
+  });
+  if (!r.ok || !/text\/html/i.test(r.tipo)) return { titulo: "", texto: "" };
+  const titulo = limpio((r.texto.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/<[^>]+>/g, " "));
+  return { titulo, texto: parrafosDe(r.texto, [], max) };
+}

@@ -166,8 +166,15 @@ export function proveedorActivo(p: Proveedor): boolean {
  * OpenAI —puede ser un modelo de texto y nada más—, y mandarle una foto
  * es un error raro en vez de una respuesta. Cuando hay archivos, se cae
  * de la cadena: mejor menos suplentes que un fallo incomprensible. */
+/* Los de repuesto que VEN (8-12): los "-vl" (vision-language), los
+   "omni" y Gemma 4 leen imágenes; los PDF se los pasa OpenRouter ya
+   convertidos en texto (ver deExtra). Antes ningún repuesto aceptaba
+   archivos, y con Gemini sin cuota Paperwork no podía leer ni una foto. */
+const VEN = /(-vl\b|-vl:|vision|omni|gemma-4)/i;
+
 export function aceptaArchivos(id: string): boolean {
-  return partir(id).proveedor !== "extra";
+  const { proveedor, modelo } = partir(id);
+  return proveedor !== "extra" || VEN.test(modelo);
 }
 
 export function proveedoresActivos(): Proveedor[] {
@@ -538,18 +545,37 @@ async function* deExtra(pet: Peticion, modelo: string): AsyncGenerator<Trozo> {
       } as Record<string, unknown>)
     : {};
 
+  /* Con archivos: las fotos como imagen y los PDF como archivo, que
+     OpenRouter convierte en texto gratis con su lector ("pdf-text"). */
+  const conPdf = pet.mensajes.some((m) => m.adjuntos?.some((a) => !esImagen(a.tipo)));
+  const lectorPdf =
+    conPdf && esOpenRouter(base)
+      ? ({ plugins: [{ id: "file-parser", pdf: { engine: "pdf-text" } }] } as Record<string, unknown>)
+      : {};
+
   const flujo = await cliente.chat.completions.create({
     model: modelo,
     messages: [
       { role: "system" as const, content: pet.sistema },
       ...normalizar(pet.mensajes).map((m) => ({
         role: m.rol === "kairo" ? ("assistant" as const) : ("user" as const),
-        content: m.texto,
+        content:
+          m.rol !== "kairo" && m.adjuntos?.length
+            ? ([
+                ...m.adjuntos.map((a) =>
+                  esImagen(a.tipo)
+                    ? { type: "image_url", image_url: { url: `data:${a.tipo};base64,${a.datos}` } }
+                    : { type: "file", file: { filename: a.nombre, file_data: `data:${a.tipo};base64,${a.datos}` } },
+                ),
+                { type: "text", text: m.texto },
+              ] as unknown as string)
+            : m.texto,
       })),
-    ],
+    ] as Parameters<typeof cliente.chat.completions.create>[0]["messages"],
     max_tokens: techo,
     stream: true,
     ...limitarElPensar,
+    ...lectorPdf,
   });
 
   for await (const parte of flujo) {

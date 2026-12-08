@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { ajustesSeguridad } from "./seguridad";
 import { cadenaDe } from "./config";
-import { partir } from "./proveedores";
+import { aceptaArchivos, arrancar, partir } from "./proveedores";
 import type { ModoEdad } from "@/lib/planes";
 import type { Adjunto } from "@/lib/tipos";
 import { claveDeGemini } from "./claves";
@@ -143,15 +143,19 @@ export async function mirarPapel(
   modoEdad: ModoEdad | null,
 ): Promise<Analisis> {
   const clave = claveDeGemini();
-  if (!clave) throw new Error("sin_clave");
+  const modelos = clave
+    ? cadenaDe("normal", modoEdad)
+        .filter((id) => partir(id).proveedor === "gemini")
+        .map((id) => partir(id).modelo)
+        .slice(0, 4)
+    : [];
+  /* Los de repuesto que ven fotos y leen PDF (8-12): si Gemini no tiene
+     cuota —casi toda la tarde—, Paperwork no se queda sin leer el papel. */
+  const repuesto = cadenaDe("normal", modoEdad)
+    .filter((id) => partir(id).proveedor === "extra" && aceptaArchivos(id))
+    .slice(0, 3);
 
-  const ia = new GoogleGenAI({ apiKey: clave });
-  const modelos = cadenaDe("normal", modoEdad)
-    .filter((id) => partir(id).proveedor === "gemini")
-    .map((id) => partir(id).modelo)
-    .slice(0, 4);
-
-  if (!modelos.length) throw new Error("sin_clave");
+  if (!modelos.length && !repuesto.length) throw new Error("sin_clave");
 
   /* La fecha de hoy va en la pregunta porque el plazo casi siempre es
      relativo: "quince días desde la notificación" no es nada sin saber
@@ -166,10 +170,11 @@ export async function mirarPapel(
   }).format(hoy);
 
   let ultimo: unknown;
+  const ia = clave ? new GoogleGenAI({ apiKey: clave }) : null;
 
-  for (const modelo of modelos) {
+  for (const modelo of ia ? modelos : []) {
     try {
-      const respuesta = await ia.models.generateContent({
+      const respuesta = await ia!.models.generateContent({
         model: modelo,
         contents: [
           {
@@ -197,6 +202,32 @@ export async function mirarPapel(
       if (!texto.trim()) throw new Error("vacio");
 
       return { papel: leerPapel(texto, hoy), modelo };
+    } catch (e) {
+      ultimo = e;
+    }
+  }
+
+  const pregunta =
+    `Hoy es ${fechaHoy}. Mira este papel y dime qué es.` +
+    (nota.trim() ? `\n\nLo que añade quien lo manda: ${nota.trim().slice(0, 1000)}` : "");
+  for (const id of repuesto) {
+    try {
+      const { primero, resto } = await arrancar({
+        id,
+        sistema: SISTEMA,
+        mensajes: [{ rol: "user", texto: pregunta, adjuntos }],
+        maxSalida: 4096,
+        esfuerzo: "medio",
+        modoEdad,
+        pensar: 0,
+        temperatura: 0.2,
+      });
+      let texto = primero && "texto" in primero ? primero.texto : "";
+      for (let r = await resto.next(); !r.done; r = await resto.next()) {
+        if (r.value && "texto" in r.value) texto += r.value.texto;
+      }
+      if (!texto.trim()) throw new Error("vacio");
+      return { papel: leerPapel(texto, hoy), modelo: partir(id).modelo };
     } catch (e) {
       ultimo = e;
     }
