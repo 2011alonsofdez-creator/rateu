@@ -134,10 +134,15 @@ function hostDe(url: string): string {
  * que más sabe. Van delante de lo que haya en KAIRO_EXTRA_MODELOS sin
  * tener que tocar Vercel. Con KAIRO_EXTRA_SOLO=1 manda solo la lista de
  * Vercel (por si alguno de estos deja de ser gratis). */
+/* 8-12: ERNIE dejó de ser gratis (ya no sale en el catálogo y falla al
+   instante). Nemotron 3.5 Super sacó 13/13 en el examen y además VE
+   fotos; Lightning es el rápido de reserva; Ultra, el que más sabe pero
+   el más lento, va el último para no pasarse del minuto. */
 const PREFERIDOS = [
-  "baidu/ernie-5.5-flash-preview:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
   "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
 ];
 
 /** Los modelos del proveedor de repuesto: los preferidos y luego los tuyos. */

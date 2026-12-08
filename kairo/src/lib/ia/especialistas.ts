@@ -23,10 +23,9 @@ const OBRA_SIN_DECIRLO =
   /^\s*(hazme |dame |quiero |me haces )?(un |el )?(resumen|res[uú]meme|resume|sinopsis|personajes|argumento)( corto| breve| completo| detallado)?( de| del)?\s+(?!((de|del)\s+)?((el|la|las|los|lo|este|esta|estos|estas|esto|mi|mis|tu|tus|hoy|ayer)\s+)?(partido|partidos|noticias?|reuni[oó]n|v[ií]deos?|clases?|conversaci[oó]n|texto|documento|pdf|correo|email|d[ií]a|semana|chat|audio|enlace|link|p[aá]gina|art[ií]culo)\b|(este|esta|esto|lo|mi|mis|tu)\b)\S/i;
 
 const PREDETERMINADOS: Record<Encargo, string[]> = {
-  /* Probados con el examen (6-12): ERNIE sabe mucho y es rápido (4-8 s),
-     así que cabe un resumen largo dentro del minuto; Ultra sabe todavía
-     más, pero es más lento, y va de segundo. */
-  libros: ["extra:baidu/ernie-5.5-flash-preview:free", "extra:nvidia/nemotron-3-ultra-550b-a55b:free"],
+  /* Probados con el examen (6-12): Nemotron Super hizo El Principito entero (27 capítulos); Ultra sabe
+     más, pero es más lento, y va de segundo. (ERNIE dejó de ser gratis el 8-12.) */
+  libros: ["extra:nvidia/nemotron-3.5-super-vl:free", "extra:nvidia/nemotron-3-ultra-550b-a55b:free"],
 };
 
 /** ¿Qué encargo es esta pregunta? Por ahora solo se reconoce uno. */
