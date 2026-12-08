@@ -21,6 +21,12 @@ export const enfriar = (m: string, ms: number) => enfriando.set(m, Date.now() + 
 /** Aparta un modelo que acaba de fallar, el tiempo que toque según por
  *  qué. Devuelve si en ESTA petición hay que dejar de probarlo. */
 export function apartar(modelo: string, fallo: unknown): boolean {
+  /* Se quedó callado (8-12): a los gratis les pasa en horas punta y se
+     les pasa pronto. Tres minutos fuera, no diez. */
+  if (/no ha empezado a contestar/.test(fallo instanceof Error ? fallo.message : String(fallo))) {
+    enfriar(modelo, 3 * 60_000);
+    return true;
+  }
   switch (clasificarError(fallo)) {
     case "sobrecargado":
       enfriar(modelo, 30_000);

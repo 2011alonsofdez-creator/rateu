@@ -28,6 +28,8 @@ export type Trozo = { texto: string } | { fuentes: Fuente[]; busquedas: string[]
 export type Peticion = {
   /** Identificador completo, con proveedor delante: "claude:claude-opus-5". */
   id: string;
+  /** Cuánto se espera a la primera palabra antes de darlo por fallido (ms). */
+  plazoInicio?: number;
   sistema: string;
   mensajes: { rol: "user" | "kairo"; texto: string; adjuntos?: Adjunto[] }[];
   maxSalida: number;
@@ -620,7 +622,18 @@ export async function arrancar(pet: Peticion): Promise<Arranque> {
           : deGemini(pet, modelo);
 
   const resto = generador[Symbol.asyncIterator]();
-  const primero = await resto.next();
+  /* UN MODELO QUE NO EMPIEZA ES UN FALLO (8-12). Los gratis a veces
+     aceptan la pregunta y se quedan callados; sin plazo, quien llama
+     esperaba hasta que el servidor cortaba. Con esto falla a los 25 s
+     (o lo que pida quien llama) y se pasa al siguiente. */
+  const plazo = pet.plazoInicio ?? 25_000;
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const primero = await Promise.race([
+    resto.next(),
+    new Promise<never>((_, mal) => {
+      reloj = setTimeout(() => mal(new Error(`${pet.id} no ha empezado a contestar en ${Math.round(plazo / 1000)} s (timeout)`)), plazo);
+    }),
+  ]).finally(() => clearTimeout(reloj));
 
   return { primero: primero.done ? undefined : primero.value, resto };
 }

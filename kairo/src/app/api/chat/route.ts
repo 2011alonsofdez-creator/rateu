@@ -991,7 +991,17 @@ export async function POST(req: Request) {
           async *[Symbol.asyncIterator]() {
             if (respuesta.primero) yield respuesta.primero;
             while (true) {
-              const siguiente = await respuesta.resto.next();
+              /* Si a mitad de respuesta el modelo se queda 25 s sin decir
+                 nada, se da por terminada con lo que haya escrito, en vez
+                 de esperar a que el servidor corte y perderlo todo (8-12). */
+              let reloj: ReturnType<typeof setTimeout> | undefined;
+              const siguiente = await Promise.race([
+                respuesta.resto.next(),
+                new Promise<"parado">((ok) => {
+                  reloj = setTimeout(() => ok("parado"), 25_000);
+                }),
+              ]).finally(() => clearTimeout(reloj));
+              if (siguiente === "parado") return;
               if (siguiente.done) return;
               if (siguiente.value) yield siguiente.value as Trozo;
             }
