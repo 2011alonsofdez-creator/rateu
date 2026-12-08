@@ -47,6 +47,23 @@ import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialista
 import { asomarse, pareceElPrompt } from "@/lib/ia/eco";
 
 export const runtime = "nodejs";
+
+/** Espera a que el modelo empiece, pero no más de `ms`. */
+function conPlazo<T>(promesa: Promise<T>, ms: number, quien: string): Promise<T> {
+  return new Promise<T>((ok, mal) => {
+    const reloj = setTimeout(() => mal(new Error(`${quien} no ha empezado a contestar en ${Math.round(ms / 1000)} s`)), ms);
+    promesa.then(
+      (v) => {
+        clearTimeout(reloj);
+        ok(v);
+      },
+      (e) => {
+        clearTimeout(reloj);
+        mal(e);
+      },
+    );
+  });
+}
 export const maxDuration = 60;
 
 /* Por defecto Vercel ejecuta esto en Estados Unidos, mientras que tu base
@@ -837,8 +854,16 @@ export async function POST(req: Request) {
           for (const candidato of candidatos) {
             if (descartados.has(candidato)) continue;
 
+            /* CADA MODELO TIENE UN TIEMPO PARA EMPEZAR (8-12). Un gratis
+               puede aceptar la pregunta y quedarse callado; sin plazo se le
+               esperaba hasta que el servidor cortaba al minuto, y en tu
+               pantalla salía "No he podido conectar". Ahora, si no ha
+               dicho nada en 20 s (o en lo que quede de minuto), al
+               siguiente. */
+            const quedan = PLAZO_RESPUESTA - (Date.now() - entro) - 6000;
+            if (quedan < 3000) break buscar;
             try {
-              arranque = await arrancar({
+              arranque = await conPlazo(arrancar({
                 id: candidato,
                 sistema: promptPara(candidato),
                 mensajes: historial,
@@ -853,7 +878,7 @@ export async function POST(req: Request) {
                 temperatura: hechos || busquedaFallida
                   ? TEMPERATURA.conDatos
                   : TEMPERATURA.normal,
-              });
+              }), Math.min(20000, quedan), candidato);
               /* UNA RESPUESTA VACÍA NO ES UNA RESPUESTA.
  
                  Si el modelo cierra sin soltar un solo trozo —un modelo

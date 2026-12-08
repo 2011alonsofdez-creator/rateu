@@ -72,7 +72,10 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const apps = useAppsCode(enCode);
   const { credits, total } = useCredits();
   const perfil = usePerfil();
-  const pct = Math.round((credits / total) * 100);
+  /* Nunca más del 100 % (8-12): una cuenta nueva tiene los 300 de
+     regalo además de los 40 del día, y 340 / 40 salía "850 %". Tener
+     más de lo que da el plan es estar lleno, no ocho veces lleno. */
+  const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((credits / total) * 100))) : 0;
 
   /* UN SEMÁFORO, NO UNA BARRA DE ADORNO.
  
