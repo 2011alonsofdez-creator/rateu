@@ -124,14 +124,17 @@ export async function GET(req: Request) {
 
   // El Gist va a la vez que las preguntas, para no pasarse del minuto.
   const tGist = Date.now();
-  const gist = forzado
+  /* Con ?gist=1 se examina SOLO Gist (las dos cosas juntas no caben en
+     el minuto que da el servidor). */
+  const soloGist = new URL(req.url).searchParams.get("gist") === "1";
+  const gist = forzado || !soloGist
     ? null
     : resumir("https://es.wikipedia.org/wiki/Mercadona", "web", "adulto").catch((e) => ({
         error: e instanceof Error ? e.message : String(e),
       }));
 
   const resultados = await Promise.all(
-    EXAMEN.map(async (q) => {
+    (soloGist ? [] : EXAMEN).map(async (q) => {
       const r = await contestar(q.p, forzado, q.antes).catch(() => null);
       const texto = r?.texto ?? "";
       const motivos: string[] = [];

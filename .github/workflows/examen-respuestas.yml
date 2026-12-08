@@ -38,3 +38,19 @@ jobs:
             exit 1
           fi
           echo "::notice::Todas bien: $(jq -r .total r.json) de $(jq -r .total r.json)."
+
+      - name: Gist (resumir una página web)
+        if: ${{ always() && inputs.modelo == '' }}
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+        run: |
+          set -uo pipefail
+          url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
+          SECRETO="$(printf '%s' "${KAIRO_CRON_SECRET}" | tr -d '[:space:]')"
+          codigo=$(curl -sS --max-time 120 -o g.json -w "%{http_code}" -H "Authorization: Bearer ${SECRETO}" "${url}/api/control/respuestas?gist=1" || echo 000)
+          echo "HTTP ${codigo}"
+          if [ "${codigo}" != "200" ]; then head -c 400 g.json; echo; exit 1; fi
+          jq -r '.resultados[] | "\(if .ok then "✅" else "❌" end) \(.pregunta) · \(.modelo // "?") · \(.ms) ms \(if .ok then "" else "· " + (.motivos | join(", ")) end)\n   » \(.texto | gsub("\n"; " ") | .[0:300])"' g.json
+          if [ "$(jq -r .ok g.json)" != "true" ]; then echo "::error::Gist ha fallado."; exit 1; fi
+          echo "::notice::Gist bien."
