@@ -3243,6 +3243,65 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
+- **El argumento de `/sin-suscripcion` ha dejado de ser nuestro: GovEasy también cobra por trámite y sin suscripción.** `[origen: crecimiento 2026-12-08]`
+  Esa página se apoya entera en *"sin suscripción obligatoria"*. Hoy el
+  competidor más cercano ofrece **"lo hacemos por ti" con pago único por
+  trámite, sin suscripción: desde 5,99 € en el RETA y 9,99 € en extranjería o
+  nacionalidad** ([goveasy](https://es.goveasy.eu/lo-hacemos-por-ti)).
+  *(De resultados de búsqueda: desde aquí no se abre su web.)*
+
+  **Y hay más erosión, medida el mismo día:**
+
+  | Lo que Kairo dice que la distingue | Cómo está hoy |
+  |---|---|
+  | *"sin suscripción obligatoria"* | también lo hace GovEasy |
+  | *"te avisa de los plazos"* | su plan Pro trae **alertas**, y el Estado ya avisa de DNI e ITV (Mi Carpeta Ciudadana, 05-12) |
+  | *"el plan gratis da para probarla"* | **empate exacto**: 40 créditos/día son **5 mensajes normales**; ellos dan **5 consultas guiadas/día** |
+  | **"lee TU papel y saca el plazo de ahí"** | **intacto, y ya es el único** |
+
+  **Lo que hay que escribir, y no es quitar nada**: la diferencia real es *por
+  qué* cada uno cobra como cobra. **Ellos cobran por trámite porque te lo hacen
+  ellos; Kairo cobra por uso porque la usas tú**, y leer un papel cuesta lo
+  mismo que mandar un mensaje. Eso sí es suyo y no se puede copiar sin cambiar
+  de negocio. *(Nuestra. Una hora.)*
+
+  **Condición, la de siempre desde el 04-12**: se hace **después de fusionar**.
+  Tocar texto de producto en la rama compra un conflicto que paga él, y además
+  esa página no está publicada, así que reescribirla hoy no la lee nadie.
+
+- **Los directorios de IA donde listar a Kairo: la lista está hecha y la recomendación es NO hacerlo todavía.** `[origen: crecimiento 2026-12-08]`
+  El bloque de canales llevaba sin refrescarse desde el **17-10** (52 días)
+  porque las normas de Reddit y de los foros viven en barras laterales que esta
+  máquina no abre. Así que hoy se ha mirado el canal que **no prohíbe** listar
+  un producto, y ese sí se verifica con búsqueda:
+
+  | Sitio | Condición |
+  |---|---|
+  | **Future Tools** | gratis, sin cuenta; una guía dice que **más del 75 % no se aprueba** |
+  | **AI Tools Directory** | gratis con revisión; 99 $ acelerar, 299 $ destacar |
+  | **Insidr** | gratis |
+  | **Dang.ai** | gratis **si enlazas de vuelta** |
+  | **Product Hunt** | gratis, publica el mismo día |
+  | Peerlist · Indie Hackers · Show HN | gratis, audiencia técnica |
+
+  ([aiso](https://aiso.blog/best-directories-ai-tools/),
+  [submityourai](https://submityourai.com/blog/ai-directories-to-submit-your-tool),
+  [stork](https://www.stork.ai/where-to-submit-your-ai-tool))
+
+  **Y la recomendación es esperar, por dos razones medidas:**
+
+  1. **Todos son en inglés.** Kairo es un asistente en español cuyo argumento
+     son los papeles oficiales **españoles**. Quien llegue de ahí cae en una
+     web que no le sirve. El encaje es malo y no lo arregla el precio.
+  2. **No hay a dónde mandarlo**: cero de las seis páginas de intención están
+     en producción, y el motor que contesta tiene un techo de **50 respuestas
+     al día para toda la casa**. Un lanzamiento que traiga 60 curiosos
+     convierte el interés en una pantalla de error.
+
+  **Queda apuntado para el día que la fusión publique las páginas y estén los
+  10 $ de OpenRouter.** Lo escribo para que exista entonces y para no volver a
+  gastar un bloque de informe en esto. *(Suya, media hora, y no ahora.)*
+
 - **`/resumir-video` queda DESCARTADA. Y lo que la descarta no es lo de hoy: es que llevaba "la última" desde el 26-10 y ayer la propuse yo igual.** `[origen: crecimiento 2026-12-05 · descartado 2026-12-05: la plataforma regala el producto, y la cola ya lo decía]`
   El informe del **26-10** reordenó la cola y la puso la última con el
   argumento exacto —*"nueve herramientas que lo hacen gratis y varias sin
@@ -4014,6 +4073,18 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   por eso se hizo el mismo día.
 
 - **Kairo Supreme cuesta más que ChatGPT Plus, y no hay una línea que lo explique.** `[origen: crecimiento 2026-11-15]`
+  **08-12: ya hay referencia de mercado, y juega a favor.** El competidor más
+  cercano, GovEasy, tiene su plan **Pro a 34,99 €/mes** —con 10 trámites
+  simultáneos, alertas, modelos y archivo seguro— contra los **24,99 €** de
+  Supreme *(de resultados de búsqueda; y con un aviso: su propia home dice
+  34,99 € y sus datos estructurados 9,99 € para el mismo plan, así que hay que
+  abrir la web antes de citarlo en público)*
+  ([goveasy](https://es.goveasy.eu/)).
+
+  Así que la decisión de los 19 días cambia de forma: ya no es *"o baja de
+  23 € o explica qué da"* contra el vacío, es **"un tercio más barato que el
+  Pro del competidor"** — un argumento escribible, **si** se decide qué da.
+
   Precios de hoy *(de resultados de búsqueda, sin abrir la web)*: **Supreme
   24,99 €** (`mock.ts:334`) contra **ChatGPT Plus 23 €**; y **Kairo+ 9,99 €**
   (`mock.ts:310`) contra **ChatGPT Go 7,99 € en App Store / 9,99 € en web**. La
