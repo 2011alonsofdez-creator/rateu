@@ -15,7 +15,15 @@ import { clasificarError } from "./errores";
 
 const enfriando = new Map<string, number>();
 
-export const disponible = (m: string) => (enfriando.get(m) ?? 0) < Date.now();
+/* EL LÍMITE DIARIO DE LOS GRATIS ES DE TODA LA CUENTA (8-12). Cuando
+   OpenRouter dice "free-models-per-day", da igual qué modelo gratis se
+   pruebe después: todos van a decir lo mismo. Se apartan todos a la vez
+   una hora, y así no se pierden segundos preguntando uno por uno. */
+let gratisSinCuotaHasta = 0;
+const esGratisExtra = (m: string) => m.startsWith("extra:") && m.endsWith(":free");
+
+export const disponible = (m: string) =>
+  (enfriando.get(m) ?? 0) < Date.now() && !(esGratisExtra(m) && gratisSinCuotaHasta > Date.now());
 export const enfriar = (m: string, ms: number) => enfriando.set(m, Date.now() + ms);
 
 /** Aparta un modelo que acaba de fallar, el tiempo que toque según por
@@ -23,6 +31,10 @@ export const enfriar = (m: string, ms: number) => enfriando.set(m, Date.now() + 
 export function apartar(modelo: string, fallo: unknown): boolean {
   /* Se quedó callado (8-12): a los gratis les pasa en horas punta y se
      les pasa pronto. Tres minutos fuera, no diez. */
+  if (esGratisExtra(modelo) && /free-models-per-day/i.test(fallo instanceof Error ? fallo.message : String(fallo))) {
+    gratisSinCuotaHasta = Date.now() + 60 * 60_000;
+    return true;
+  }
   if (/no ha empezado a contestar/.test(fallo instanceof Error ? fallo.message : String(fallo))) {
     enfriar(modelo, 3 * 60_000);
     return true;

@@ -1,4 +1,4 @@
-import { arrancar } from "./proveedores";
+import { arrancar, partir } from "./proveedores";
 import { cadenaDe } from "./config";
 import { apartar, disponible } from "./cuarentena";
 import { nombraAlgoConcreto, veredicto } from "./ahora";
@@ -36,7 +36,14 @@ const INSTRUCCION =
   "Contesta SOLO con una palabra: BUSCAR o PENSAR.";
 
 async function preguntarAlModelo(pregunta: string, contexto: string): Promise<boolean | null> {
-  const modelos = cadenaDe("fast", "adulto").filter(disponible).slice(0, 2);
+  /* Solo Gemini (8-12): los gratis de OpenRouter tienen un límite de
+     peticiones AL DÍA para toda la cuenta, y gastar una en decidir si se
+     busca es gastar la mitad del cupo de cada pregunta. Sin Gemini,
+     deciden las reglas, que sacan 20/20 en el control diario. */
+  const modelos = cadenaDe("fast", "adulto")
+    .filter((id) => partir(id).proveedor === "gemini")
+    .filter(disponible)
+    .slice(0, 2);
   const texto = (contexto ? `Conversación hasta ahora:\n${contexto}\n\n` : "") + `Última pregunta: ${pregunta.slice(0, 600)}`;
 
   for (const id of modelos) {
@@ -76,7 +83,9 @@ export async function decidirBusqueda(pregunta: string, contexto = ""): Promise<
 
   /* Si los modelos rápidos están apartados (sin cuota), ni se espera:
      la regla de reserva decide al momento en vez de 1,5 s después. */
-  if (!cadenaDe("fast", "adulto").some(disponible)) return nombraAlgoConcreto(pregunta);
+  if (!cadenaDe("fast", "adulto").some((id) => partir(id).proveedor === "gemini" && disponible(id))) {
+    return nombraAlgoConcreto(pregunta);
+  }
 
   const modelo = await Promise.race([
     preguntarAlModelo(pregunta, contexto),

@@ -91,8 +91,12 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
   // Toda la cadena, como el chat: los Gemini sin cuota fallan al
   // instante y se pasa al siguiente.
   for (const id of cadena.length ? cadena : cadenaDe(nivel, "adulto")) {
+    // Que el examen entero quepa en el minuto del servidor (8-12).
+    const quedan = 48_000 - (Date.now() - t0);
+    if (quedan < 4000) break;
     try {
       const { primero, resto } = await arrancar({
+        plazoInicio: Math.min(20_000, quedan),
         id,
         sistema,
         mensajes: [...previos, { rol: "user", texto: pregunta }],

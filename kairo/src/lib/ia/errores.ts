@@ -81,7 +81,8 @@ function tipoDeCuota(mensaje: string) {
   const espera = segundosDeEspera(mensaje);
   if (espera !== null && espera <= 120) return "cuota_minuto";
 
-  if (/per\s*day|perday/i.test(mensaje)) return "cuota_dia";
+  // OpenRouter: "free-models-per-day" (8-12).
+  if (/per[\s-]*day|perday/i.test(mensaje)) return "cuota_dia";
   if (/per\s*minute|perminute/i.test(mensaje)) return "cuota_minuto";
 
   return "cuota_agotada";
