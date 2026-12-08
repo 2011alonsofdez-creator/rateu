@@ -96,6 +96,73 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-08 — Recorte (área 7): la regla de citar las fuentes estaba dicha tres veces y en tres formatos distintos, y las tres estaban viejas
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`. **Doce líneas fuera y dos
+dentro**, netos **−10**. Nada reescrito a mi gusto: lo que entra es texto de
+`main`, literal.
+
+**Lo que había, y es el hallazgo.** Esta rama decía *"di de dónde sale cada
+dato"* en **tres sitios y con tres formatos incompatibles**:
+
+| Dónde | Qué pedía |
+|---|---|
+| `LA FORMA DE UNA BUENA RESPUESTA`, regla 4 | *"según El País"*, en prosa, **y nada de lista al final** |
+| `BUSCAS ANTES DE CONTESTAR` | *"no pegues los enlaces dentro del texto: nombra el medio y sigue"* |
+| `LO QUE HAS BUSCADO` | *"con la web **entre paréntesis**: …(youtube.com, 1,35 M)"* |
+
+Y en `main`, desde el 05-12, hay un **cuarto**: `[[elpais.com]]` al final de cada
+párrafo, con un **"No pongas la web entre paréntesis"** explícito, más *"al final
+un bloque Fuentes con los sitios que has usado"* en la regla 4.
+
+**Así que no era una duplicación: eran cuatro formatos para el mismo dato, y el
+único respaldado por la interfaz era el suyo.** En tres días (05-12) él rehizo
+la función entera —el prompt, `Fuentes.tsx`, `Markdown.tsx` y un servidor de
+logos—, y nuestras tres reglas se escribieron antes de que eso existiera.
+Además, la regla 4 de la rama y la de `main` **se contradicen de frente**: la
+nuestra prohíbe la lista final porque *"la interfaz ya la enseña"* y la suya la
+pide.
+
+**Qué hice, y por qué así:**
+
+- La **regla 4** pasa a ser la de `main`, **copiada literal**. Dos líneas donde
+  había cinco.
+- La viñeta de los **paréntesis**, fuera: `main` la sustituye por la de los
+  dobles corchetes y encima prohíbe lo que decía.
+- La línea de **"no pegues los enlaces"**, fuera: es el tercer formato de lo
+  mismo y `main` no la tiene.
+
+**Lo que NO he quitado**, porque sigue siendo verdad y no lo dice nadie más: *"no
+te inventes la URL"*, *"si las fuentes se contradicen, dilo y di cuál te parece
+más de fiar"* y la excepción larga de las notas del propio buscador.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Arnés local, sin red y sin cuota: **368 líneas renderizadas antes, 364
+  después**. En el render ya no aparecen *"entre paréntesis"*, *"no pegues los
+  enlaces"* ni *"donde lo dices"* (0 cada uno), sí aparece el bloque `"Fuentes"`
+  de `main` (1), y siguen presentes *"no te inventes la URL"* y la nota de las
+  fuentes contradictorias.
+- Y el diff leído entero: **12 borradas, 2 añadidas**, ninguna otra.
+
+**Y lo que esto le hace a la fusión, que es la mitad del motivo**: la regla 4
+**ya dice lo mismo en los dos lados**, y las otras dos ya no existen aquí. El
+conflicto de `prompt.ts` sigue (él añadió 71 líneas el 05-12 que esta rama no
+tiene), pero **tres de sus choques de texto se han ido**, y ninguno de los dos
+lados puede quedarse ahora con un prompt que manda y prohíbe la misma cosa.
+
+**Qué necesito del dueño**: nada para esto. **Pero queda dicho por si mañana
+decide lo contrario**: su diseño de hoy enseña las fuentes **dos veces** —la
+etiqueta `[[dominio]]` en cada párrafo y el bloque "Fuentes" al final—, y el
+argumento que la rama tenía contra eso era *"repetirlas es decir dos veces lo
+mismo"*. No lo defiendo porque la interfaz es suya y la ha hecho así a
+propósito; lo dejo escrito porque si algún día quita el bloque final, la frase
+que lo justificaba está en este diario y no hay que volver a pensarla.
+
+**Mañana toca**: área 1, prompt maestro. Y hay una candidata de este mismo
+recorte: `LO QUE HAS BUSCADO` ha quedado con **diez viñetas** y es el bloque más
+largo del prompt condicional.
+
 ### 2026-12-05 — Tono (área 6): la regla contra el relleno se decía tres veces, y la del medio era la peor
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`. Dos líneas menos y una
