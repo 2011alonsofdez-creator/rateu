@@ -28,22 +28,22 @@ const CASA =
  * enlazarla. */
 export const metadata: Metadata = {
   metadataBase: new URL(CASA),
-  title: "Kairo — La IA que trabaja cuando tú no",
+  title: "Kairo — Tu asistente, hecho en España",
   description:
     "Kairo usa Claude, Gemini y GPT a la vez y elige el mejor modelo para cada tarea. Lee tus papeles oficiales y crea aplicaciones.",
   openGraph: {
-    title: "Kairo — La IA que trabaja cuando tú no",
+    title: "Kairo — Tu asistente, hecho en España",
     description:
-      "Tres modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
+      "Claude, Gemini y GPT en un solo asistente en español, con la fuente al lado de cada dato.",
     type: "website",
     siteName: "Kairo",
     locale: "es_ES",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kairo — La IA que trabaja cuando tú no",
+    title: "Kairo — Tu asistente, hecho en España",
     description:
-      "Tres modelos, una sola IA. Con trabajos programados que se ejecutan solos.",
+      "Claude, Gemini y GPT en un solo asistente en español, con la fuente al lado de cada dato.",
   },
 };
 

@@ -69,7 +69,13 @@ export default function Landing() {
         <section className="px-4 pb-12 pt-12 sm:pt-20">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-              <p className="inline-block rounded-lg bg-panel-hi px-3 py-1.5 text-[14px] font-semibold text-muted">
+              <p className="inline-flex items-center gap-2 rounded-lg bg-panel-hi px-3 py-1.5 text-[14px] font-semibold text-muted">
+                {/* La bandera, dibujada: los emojis de banderas no salen en Windows. */}
+                <span
+                  aria-hidden
+                  className="block h-3 w-[18px] rounded-[2px]"
+                  style={{ background: "linear-gradient(#c60b1e 0 25%, #ffc400 25% 75%, #c60b1e 75%)" }}
+                />
                 {t("land.kicker")}
               </p>
 
