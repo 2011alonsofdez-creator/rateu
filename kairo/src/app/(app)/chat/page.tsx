@@ -23,7 +23,7 @@ import { Markdown } from "@/components/Markdown";
 import { sinCitas } from "@/lib/markdown";
 import { Pensando } from "@/components/Pensando";
 import { Marca } from "@/components/Logo";
-import { Altavoz, Bolt, Brain, Check, Chevron, Clock, Code as Codigo, Copy, Fichas, Papel, Pencil, Refresh, Stop } from "@/components/Icons";
+import { Altavoz, Bolt, Brain, Check, Chevron, Clock, Code as Codigo, Copy, Fichas, Papel, Pencil, PulgarAbajo, PulgarArriba, Refresh, Stop } from "@/components/Icons";
 
 /* Respuestas de ejemplo. Solo se usan en modo demo, cuando no hay
    Supabase ni clave de Gemini configurados. */
@@ -1332,6 +1332,17 @@ function UserMessage({
     caja.setSelectionRange(caja.value.length, caja.value.length);
   }, [editando]);
 
+  const [copiado, setCopiado] = useState(false);
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(original);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 1600);
+    } catch {
+      /* portapapeles no disponible */
+    }
+  };
+
   const abrir = () => {
     setTexto(original);
     setEditando(true);
@@ -1396,6 +1407,18 @@ function UserMessage({
           className="mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-70 transition hover:bg-panel-hi hover:text-fg hover:opacity-100 focus-visible:opacity-100 sm:opacity-50 sm:group-hover:opacity-100"
         >
           <Pencil className="h-3.5 w-3.5" />
+        </button>
+      )}
+      {Boolean(original) && (
+        <button
+          onClick={copiar}
+          title={copiado ? t("app.copied") : t("app.copy")}
+          aria-label={t("app.copy")}
+          /* Como en el resto de chats: aparece al pasar el ratón por
+             encima del mensaje; en el móvil, siempre a la vista. */
+          className="mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-70 transition hover:bg-panel-hi hover:text-fg hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+        >
+          {copiado ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         </button>
       )}
 
@@ -1499,6 +1522,31 @@ function KairoMessage({
     leerEnVozAlta(paraLeer(sinCitas(texto)), lang, () => setLeyendo(false));
   };
 
+  /* Pulgar arriba / abajo. Se cuenta el voto (sin la pregunta ni la
+     respuesta: eso no sale de tu cuenta) y se recuerda en este navegador
+     para que el botón siga marcado al volver al chat. */
+  const claveVoto = `kairo-voto-${m.id}`;
+  const [voto, setVoto] = useState<"buena" | "mala" | null>(null);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(claveVoto);
+      if (v === "buena" || v === "mala") setVoto(v);
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, [claveVoto]);
+  const votar = (v: "buena" | "mala") => {
+    const nuevo = voto === v ? null : v;
+    setVoto(nuevo);
+    try {
+      if (nuevo) localStorage.setItem(claveVoto, nuevo);
+      else localStorage.removeItem(claveVoto);
+    } catch {
+      /* sin almacenamiento */
+    }
+    if (nuevo) apuntar(nuevo === "buena" ? "respuesta_buena" : "respuesta_mala", `/chat/${m.level ?? "normal"}`);
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(sinCitas(texto));
@@ -1573,6 +1621,32 @@ function KairoMessage({
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? t("app.copied") : t("app.copy")}
           </button>
+          {!viva && (
+            <>
+              <button
+                onClick={() => votar("buena")}
+                title={voto === "buena" ? t("app.thanks") : t("app.good")}
+                aria-label={t("app.good")}
+                aria-pressed={voto === "buena"}
+                className={`grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
+                  voto === "buena" ? "border-acento/50 bg-acento/10 text-fg" : "border-line text-muted hover:border-line-hi hover:text-fg"
+                }`}
+              >
+                <PulgarArriba className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => votar("mala")}
+                title={voto === "mala" ? t("app.thanks") : t("app.bad")}
+                aria-label={t("app.bad")}
+                aria-pressed={voto === "mala"}
+                className={`grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
+                  voto === "mala" ? "border-acento/50 bg-acento/10 text-fg" : "border-line text-muted hover:border-line-hi hover:text-fg"
+                }`}
+              >
+                <PulgarAbajo className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
           {hayVoz && (
             <button
               onClick={leer}

@@ -40,6 +40,9 @@ export const preferredRegion = "fra1";
 const EVENTOS = new Set([
   "visita", "prueba", "prueba_agotada", "registro", "mensaje",
   "cowork_sugerido", "cowork_aceptado",
+  // Los pulgares de las respuestas: solo se cuenta el voto y el modo,
+  // nunca la pregunta ni la respuesta.
+  "respuesta_buena", "respuesta_mala",
 ]);
 
 /** Solo el dominio de donde viene, nunca el enlace entero. */

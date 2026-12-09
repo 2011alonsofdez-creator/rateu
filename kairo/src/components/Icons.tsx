@@ -316,3 +316,13 @@ export const Papel = ({ className, style }: P) => (
     <path d="M9 13h6M9 17h4" />
   </svg>
 );
+export const PulgarArriba = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M7 10v11M7 10l4-7a2.5 2.5 0 012.5 2.8L13 10h5.6a2 2 0 012 2.3l-1.3 7A2 2 0 0117.3 21H7M7 10H4.5a1 1 0 00-1 1v9a1 1 0 001 1H7" />
+  </svg>
+);
+export const PulgarAbajo = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M17 14V3M17 14l-4 7a2.5 2.5 0 01-2.5-2.8L11 14H5.4a2 2 0 01-2-2.3l1.3-7A2 2 0 016.7 3H17M17 14h2.5a1 1 0 001-1V4a1 1 0 00-1-1H17" />
+  </svg>
+);
