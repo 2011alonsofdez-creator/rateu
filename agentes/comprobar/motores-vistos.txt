@@ -46,3 +46,32 @@
 #
 # El 5x5 lo contesta la `calculadora` que el dueño metió el 05-12: no es un
 # modelo y no cuenta como motor visto.
+
+# --- Observaciones del 09-12 (de las ejecuciones del 08-12 por la tarde) ---
+#
+# El día que ERNIE dejó de ser gratis. Anoche el dueño movió los modelos de
+# repuesto tres veces (17:37, 18:18 y 21:16) y el examen lo fue cazando: de
+# ERNIE a Nemotron 3.5 Super, con un Nano Omni en medio. Y una ejecución
+# -la 28, a las 18:16- contestó `ninguno` a doce de trece: era el minuto en
+# el que estaba cambiando los modelos, no una caída de Kairo.
+
+2026-12-08  examen run 26 (17:35)  fast    nvidia/nemotron-3.5-super-vl:free              extra  10
+2026-12-08  examen run 26 (17:35)  normal  nvidia/nemotron-3.5-super-vl:free              extra  2
+2026-12-08  examen run 27 (17:37)  fast    nvidia/nemotron-3.5-super-vl:free              extra  10
+2026-12-08  examen run 27 (17:37)  normal  nvidia/nemotron-3.5-super-vl:free              extra  2
+2026-12-08  examen run 29 (18:17)  fast    nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free  extra  9
+2026-12-08  examen run 29 (18:17)  normal  nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free  extra  2
+2026-12-08  examen run 31 (21:19)  fast    nvidia/nemotron-3.5-super-vl:free              extra  10
+2026-12-08  examen run 31 (21:19)  normal  nvidia/nemotron-3.5-super-vl:free              extra  1
+2026-12-08  examen run 31 (21:19)  gist    nvidia/nemotron-3.5-super-vl:free              extra  1
+
+# Con esto van **110 respuestas medidas en cuatro días** (04, 05, 06 y 08-12),
+# repartidas en **tres modelos distintos** -ERNIE, Nemotron 3.5 Super y
+# Nemotron Nano Omni-, **todos de OpenRouter y todos gratuitos**.
+#
+# Y de Gemini, **cero**. Cuarto día.
+#
+# Lo que esto enseña y no enseñaba el registro de ayer: **el motor que
+# contesta cambia cada pocos días y no lo decide Kairo**. ERNIE contestó 63
+# respuestas y al día siguiente dejó de ser gratis. Depender de la lista de
+# gratuitos de un tercero no es un plan de capacidad: es una cola.

@@ -13,6 +13,65 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P1
 
+- **🟡 Tu examen sigue en rojo, y el fallo ya no es del examen: hoy un resumen por capítulos se queda sin respuesta después de 48 segundos.** `[origen: guardian 2026-12-09]`
+  Anoche arreglaste el minuto —Gist en su propia llamada, *"examen dentro del
+  minuto"*— y funcionó: el run **31** (21:19) ya no se pasa del tope. **Pero
+  sigue en rojo, 12 de 13**, y el que cae es este:
+
+  ```
+  ❌ resumen de el principito por capitulos · normal · ninguno · 48001 ms · sin respuesta
+  ```
+
+  **`ninguno` significa que ningún modelo de la cadena contestó**, y 48
+  segundos es lo que tardó en rendirse. Lo demás de ese run está verde y Gist
+  bien en 41 s, así que no es la cadena entera: **es esa pregunta**.
+
+  **Por qué importa más que un fallo de examen**: el resumen por capítulos es
+  la función para la que montaste un **especialista** el 05-12
+  (`lib/ia/especialistas.ts`, *"los resúmenes por capítulos van primero al
+  modelo que más sabe"*), y es una de las respuestas más largas que da Kairo.
+  Con ERNIE —que contestaba en 3-15 s— salía; con los Nemotron de ahora
+  —9-18 s por respuesta corta, 41 s el Gist— **ya no cabe**.
+
+  Así que lo que el examen está diciendo no es *"falló una pregunta"*: es
+  **"hoy, pedir un resumen por capítulos a Kairo se queda sin respuesta"**.
+
+  **Lo que yo mediría antes de tocar nada** *(y es tuyo: la ruta y el tope son
+  de `main`)*: si el especialista está llegando a un modelo que no puede con un
+  texto largo en el tiempo que tiene, o si es el tope de la función el que
+  corta. Las dos salidas son suyas: subir el tope para esa pregunta, o que el
+  especialista caiga antes a un modelo que sí aguante.
+
+- **🟡 ERNIE dejó de ser gratis veinticuatro horas después de que lo midiéramos. El motor que contesta cambia cada pocos días y no lo decide Kairo.** `[origen: guardian 2026-12-09]`
+  Ayer el registro decía: **63 respuestas, todas de
+  `baidu/ernie-5.5-flash-preview:free`**. Anoche, tu commit de las 17:37:
+  *"ERNIE dejó de ser gratis; Nemotron 3.5 Super (13/13 y ve fotos) pasa a
+  primero"*.
+
+  **Hoy el registro va por 110 respuestas en cuatro días (04, 05, 06 y 08-12),
+  en tres modelos distintos —ERNIE, Nemotron 3.5 Super y Nemotron Nano Omni—,
+  todos gratuitos de OpenRouter. Y de Gemini, cero.** Cuarto día.
+
+  | | |
+  |---|---|
+  | Respuestas medidas | **110** |
+  | Modelos distintos que han contestado | **3**, todos `:free` |
+  | Veces que ha cambiado el que contesta | **3 en cuatro días** |
+  | Respuestas de Gemini | **0** |
+
+  **Lo que esto añade a lo de ayer**: no es solo que el motor que contesta
+  tenga un techo de 50 al día. Es que **ese motor se puede ir de un día para
+  otro**, y lo decide un tercero. Ayer la conclusión fue *"los 10 $ son el
+  suelo del producto"*; hoy es más dura: **ahora mismo el producto corre sobre
+  una lista de cortesía ajena.** Y se nota en la calidad: con ERNIE las
+  respuestas tardaban 3-15 s; con los de ahora, 9-18 s, y el resumen por
+  capítulos ya no sale.
+
+  **Esto no es un reproche: es la medición que faltaba para la decisión de los
+  10 $** (veinticuatro días en el backlog) **y para la de las claves de Claude
+  o OpenAI.** Con una clave de pago, el motor que contesta deja de depender de
+  que a alguien le siga pareciendo bien regalarlo.
+
 - **🔴 Dos días de agentes perdidos —el 07-12 entero y tres de los cuatro turnos del 06-12—, y van ocho averías de entrega.** `[origen: guardian 2026-12-08]`
   | Día | Lo que corrió | Lo que no |
   |---|---|---|
