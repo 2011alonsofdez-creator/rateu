@@ -94,17 +94,17 @@ export default function Landing() {
                 className="mt-6 flex max-w-[34rem] items-start gap-3 rounded-xl border border-line bg-panel px-4 py-3 transition hover:border-line-hi"
               >
                 <span className="mt-0.5 flex shrink-0 -space-x-1.5" aria-hidden>
-                  {/* El icono de cada una, por el mismo proxy de iconos que
-                      usan las fuentes del chat (cacheado, sin rastreo). */}
-                  {["claude.ai", "gemini.google.com", "chatgpt.com"].map((d) => (
+                  {/* El logo de cada una, guardado en /public/logos: no depende
+                      de ningún servicio de fuera para verse. */}
+                  {["claude", "gemini", "chatgpt"].map((d) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       key={d}
-                      src={`/api/icono?d=${d}`}
+                      src={`/logos/${d}.svg`}
                       alt=""
                       width={28}
                       height={28}
-                      className="h-7 w-7 rounded-full border-2 border-panel bg-white object-contain p-1"
+                      className="h-8 w-8 rounded-full border-2 border-panel bg-white object-contain p-[5px]"
                     />
                   ))}
                 </span>
