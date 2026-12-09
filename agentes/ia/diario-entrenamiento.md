@@ -96,6 +96,80 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-09 — Prompt maestro (área 1): la regla y su excepción estaban en dos viñetas distintas, y una de las dos era absoluta
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`, bloque `LO QUE SE HA BUSCADO PARA
+ESTA RESPUESTA`. Las viñetas **3 y 4 eran la misma regla, dicha dos veces**, y
+pasan a ser **una**. Ocho líneas por ocho: el archivo sigue en 1204 y el bloque
+baja de **diez viñetas a nueve**.
+
+**Por qué, y no es un recorte de estilo.** Las dos decían lo mismo —*no des de
+memoria lo que no salga en los resultados*— pero **solo una llevaba la
+excepción**:
+
+| Viñeta | Qué decía |
+|---|---|
+| 3 | *"Lo que no esté aquí **no existe** para esta respuesta"*, y como ejemplos un restaurante, un precio, un horario, una fecha |
+| 4 | *"De memoria, **como mucho, lo MUY general** de alguien conocido"*, y la lista de lo concreto (canales, nombre real, edad, equipos, parejas, cifras, títulos) |
+
+Puestas una debajo de otra, la 3 **prohíbe lo que la 4 permite**. Un modelo que
+lee la 3 y para ahí no da ni *"es un youtuber de videojuegos"*; uno que lee las
+dos tiene que decidir cuál manda, y no hay nada escrito que lo diga. Es el
+mismo fallo que el del 12-10 con `FORJA` y `TU TONO`: dos órdenes opuestas en
+el mismo prompt y ningún criterio de precedencia. La diferencia es que aquí la
+solución no es añadir la precedencia, porque **no son dos reglas: es una regla
+y su excepción**, y separarlas es lo que las volvió contradictorias.
+
+**Cómo queda**: la regla absoluta se mantiene con su "no existe para esta
+respuesta", lleva pegado **"con una sola excepción"**, y la lista de lo concreto
+se come también los ejemplos de la 3. Nada de lo que había se ha perdido.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Arnés local (sin red y sin cuota): **364 líneas renderizadas antes y 364
+  después**. Y esto hay que decirlo tal cual: **el cambio no acorta el prompt**.
+  La viñeta fusionada ocupa lo que ocupaban las dos porque lleva las dos listas
+  de ejemplos. Lo que se gana no son líneas, es **un sitio menos donde el prompt
+  se contradice a sí mismo**.
+- En el render, cada cosa aparece **una sola vez**: `"no existe para esta
+  respuesta"` (1), `"lo MUY general"` (1), `"restaurante"` (1), `"parejas"` (1),
+  y la viñeta que empezaba por `"De memoria, como mucho"` ya no existe (0).
+- Viñetas del bloque contadas en el archivo: **9**.
+- Diff leído entero: 8 líneas fuera, 8 dentro, ninguna otra. `cifras.py` → 0.
+
+**Una cosa que cambié y conviene que conste**, porque es la única decisión que
+no es mecánica: de los ejemplos de la 3 me he traído *restaurante, precio y
+horario*, y **"una fecha" lo he sustituido por "una dirección"**. La fecha no se
+pierde —*"fechas"* ya estaba en la lista de lo concreto, así que repetirla era
+volver a lo de siempre—, y la dirección sí faltaba aunque la viñeta siguiente ya
+pida *"direcciones exactas"*. Si alguien prefiere no meter un ejemplo que no
+estaba, se quita y se queda igual de bien.
+
+**Lo que NO es un problema de prompt, y hoy toca decirlo**: el examen de esta
+mañana ha vuelto a fallar en *"resumen de el principito por capitulos"* con
+**`modelo: ninguno · 48001 ms`**. Ahí **no hay nada que afinar en el texto del
+prompt**: `ninguno` significa que no respondió ningún modelo, así que el prompt
+no llegó a usarse. Es la ruta o el tope de tiempo, y es del dueño. Lo dejo
+escrito para que no se gaste un turno de área 1 buscándolo donde no está.
+
+**Qué necesito del dueño**: nada para este cambio. Es texto de prompt, fuera de
+`seguridad.ts`, de los filtros del modo de edad, de `claves.ts` y de
+`proveedores.ts`.
+
+**Lo que vi de paso**, sin promesa de área:
+1. El bloque sigue siendo el más largo del prompt condicional con sus nueve
+   viñetas, y la última —la de las notas del buscador— ocupa ella sola trece
+   líneas. No he tocado ninguna de las dos cosas porque esa viñeta es la
+   defensa contra la inyección y ahí lo corto no es virtud.
+2. La viñeta 1 (*"PRIMERO mira si los resultados hablan de verdad de lo que te
+   preguntan"*) y la 4 (*"Si lo que te preguntan no está entre los resultados,
+   dilo"*) mandan decir cosas parecidas en situaciones distintas: resultados de
+   otra cosa, y resultados que no traen lo pedido. No es contradicción, pero sí
+   dos caminos al mismo "no lo he encontrado".
+3. `prompt.ts` sigue en conflicto con `main` y van **61 días** del commit sin
+   fusionar más viejo. Cada turno de área 1 que toca este archivo es texto que
+   habrá que mirar dos veces cuando se fusione.
+
 ### 2026-12-08 — Recorte (área 7): la regla de citar las fuentes estaba dicha tres veces y en tres formatos distintos, y las tres estaban viejas
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`. **Doce líneas fuera y dos

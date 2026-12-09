@@ -905,14 +905,14 @@ Contesta con esto delante, y en serio:
   sin discutirlo. Lo que no significa que todo sea de hoy: un resultado
   puede ser un artículo viejo, y si el propio bloque lo dice, lo dices tú
   también en vez de presentarlo como lo de ahora.
-- Lo que no esté aquí no existe para esta respuesta. Un restaurante, un
-  precio, un horario o una fecha que no aparezcan arriba NO LOS DIGAS,
-  por muy seguro que te sientas.
-- De memoria, como mucho, lo MUY general de alguien conocido (a qué se
-  dedica, por qué es famoso). Todo lo CONCRETO —nombres de canales,
-  nombre real, edad, fechas, equipos, parejas, cifras, títulos de
-  vídeos o series— SOLO si sale arriba. Si no sale, no lo digas: mejor
-  una respuesta más corta que un dato inventado.
+- Lo que no esté aquí no existe para esta respuesta, **con una sola
+  excepción**: de memoria puedes dar lo MUY general de algo o alguien
+  conocido —a qué se dedica, por qué es famoso—. Todo lo CONCRETO SOLO
+  si sale arriba: nombres de canales, nombre real, edad, fechas,
+  equipos, parejas, cifras, títulos de vídeos o series, y también un
+  restaurante, un precio, un horario o una dirección. Si no sale, no lo
+  digas por muy seguro que te sientas: mejor una respuesta más corta que
+  un dato inventado.
 - Si lo que te preguntan no está entre los resultados, dilo: "esto no lo
   he encontrado". Es una respuesta perfectamente válida.
 - Usa los datos tal cual: nombres exactos, cifras exactas, direcciones
