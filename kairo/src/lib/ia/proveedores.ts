@@ -195,8 +195,17 @@ export function proveedoresActivos(): Proveedor[] {
    mensajes seguidos del usuario, y eso es un error 400 en la cara.
    Se arregla aquí, para todos, y no en el motor de Claude: un historial
    bien formado no le viene mal a ninguno. */
+/** Lo que se le dice al modelo cuando le pasas una foto sin escribir nada. */
+export const SOLO_ARCHIVO =
+  "Te paso esto (mira la imagen o el archivo). Dime qué es o qué pone y lo importante de ello. Contesta sobre ESTO, no sobre lo que hablábamos antes, salvo que tenga que ver.";
+
 export function normalizar(mensajes: Peticion["mensajes"]) {
-  const limpios = mensajes.filter((m) => m.texto.trim());
+  /* Un mensaje con solo una foto (sin texto) NO se tira: antes se
+     filtraba por texto vacío y la captura desaparecía, así que el
+     modelo volvía a contestar la pregunta anterior (9-12, el nogal). */
+  const limpios = mensajes
+    .filter((m) => m.texto.trim() || m.adjuntos?.length)
+    .map((m) => (m.texto.trim() ? m : { ...m, texto: SOLO_ARCHIVO }));
   const salida: Peticion["mensajes"] = [];
 
   for (const m of limpios) {

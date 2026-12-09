@@ -368,11 +368,20 @@ export function suelto(texto: string): string {
 /** ¿Es una pregunta que se apoya en lo anterior? */
 export function esSeguimiento(pregunta: string): boolean {
   const t = pregunta.trim().toLowerCase();
-  if (t.split(/\s+/).length <= 4) return true;
-  if (/^(y|pero|entonces|vale|ok|osea|o sea)\b/.test(t)) return true;
+  if (/^¿?\s*(y|pero|entonces|vale|ok|osea|o sea)\b/.test(t)) return true;
   // Pronombres y "su": se refieren a alguien o algo de antes. Sin los
   // artículos (el, la…), que salen en cualquier frase.
-  return /(^|[^a-zñ])(le|les|lo|él|ella|ellos|ellas|eso|esto|ese|esa|aquel|aquello|su|sus)([^a-zñ]|$)/.test(t);
+  if (/(^|[^a-zñ])(le|les|lo|él|ella|ellos|ellas|eso|esto|ese|esa|aquel|aquello|su|sus)([^a-zñ]|$)/.test(t)) return true;
+  /* Corta, pero con tema propio, NO es seguimiento: "qué es un seto"
+     después de "qué es un nogal" se buscaba como "nogal seto" y Kairo
+     volvía a explicar el nogal (9-12). Tema propio = una pregunta con
+     su cosa delante ("qué es un seto", "quién es ibai") o un nombre
+     propio en mayúscula. */
+  const temaPropio =
+    /^¿?\s*(qu[eé]|qui[eé]n(es)?|c[oó]mo|d[oó]nde|cu[aá]l(es)?|cu[aá]nt[oa]s?|cu[aá]ndo|por ?qu[eé]|define|definici[oó]n|significado)(?=[\s?¿,]).*(?:^|\s)(un|una|unos|unas|el|la|los|las|del|al)\s+[a-zñáéíóúü]{3,}/.test(t) ||
+    /^¿?\s*(qu[eé]|qui[eé]n(es)?) (es|son|era|fue|significa) [a-zñáéíóúü]{3,}/.test(t) ||
+    /\s\p{Lu}\p{L}{2,}/u.test(pregunta.trim());
+  return !temaPropio && t.split(/\s+/).length <= 4;
 }
 
 async function buscarConModelos(
