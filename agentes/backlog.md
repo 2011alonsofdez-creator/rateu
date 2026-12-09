@@ -7,13 +7,28 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 `P3` cuando haya hueco. Nada se borra: lo hecho se marca
 `[hecho AAAA-MM-DD]` y lo descartado `[descartado AAAA-MM-DD: motivo]`.
 
+**Y cada tarea nueva dice a quién espera**, en el titular, al lado del origen:
+
+- `[espera: dueño]` — no se mueve sin una decisión, un permiso o una clave suya.
+  **Entonces lleva dentro una línea** `**El trozo que no te espera**: …` con lo
+  que se puede hacer sin él, o diciendo que no hay nada. Lo escribe quien abre
+  la tarea, que es quien sabe dónde está la costura.
+- `[espera: nosotros]` — la puede coger un agente hoy mismo.
+- `[espera: nadie]` — es una nota, no hay nada que hacer.
+
+Lo pidió el radar el 04-11 y lo comprueba `agentes/comprobar/cola.py`, que
+también cuenta lo abierto y saca por delante lo que no espera a nadie. Las
+tareas anteriores al 09-12 no llevan etiqueta y no ponen el script en rojo; esa
+cuenta solo puede bajar.
+
 > Este archivo lo creó `kairo-guardian` el 2026-10-12 porque no existía,
 > aunque `agentes/README.md` lo daba por hecho. Sin él, el constructor no
 > tiene de dónde coger trabajo.
 
 ## P1
 
-- **🟡 Tu examen sigue en rojo, y el fallo ya no es del examen: hoy un resumen por capítulos se queda sin respuesta después de 48 segundos.** `[origen: guardian 2026-12-09]`
+- **🟡 Tu examen sigue en rojo, y el fallo ya no es del examen: hoy un resumen por capítulos se queda sin respuesta después de 48 segundos.** `[origen: guardian 2026-12-09]` `[espera: dueño]`
+  **El trozo que no te espera**: la pregunta del resumen por capítulos entra en el banco de pruebas, para que este fallo tenga una prueba nuestra y no dependa de que tu examen esté verde. La ruta y el tope son tuyos.
   Anoche arreglaste el minuto —Gist en su propia llamada, *"examen dentro del
   minuto"*— y funcionó: el run **31** (21:19) ya no se pasa del tope. **Pero
   sigue en rojo, 12 de 13**, y el que cae es este:
@@ -42,7 +57,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   corta. Las dos salidas son suyas: subir el tope para esa pregunta, o que el
   especialista caiga antes a un modelo que sí aguante.
 
-- **🟡 ERNIE dejó de ser gratis veinticuatro horas después de que lo midiéramos. El motor que contesta cambia cada pocos días y no lo decide Kairo.** `[origen: guardian 2026-12-09]`
+- **🟡 ERNIE dejó de ser gratis veinticuatro horas después de que lo midiéramos. El motor que contesta cambia cada pocos días y no lo decide Kairo.** `[origen: guardian 2026-12-09]` `[espera: dueño]`
+  **El trozo que no te espera**: medirlo, y ya se mide solo: `motores-vistos.txt` anota cada día qué motor contestó. La decisión —los 10 $ o una clave de pago— no tiene trozo nuestro.
   Ayer el registro decía: **63 respuestas, todas de
   `baidu/ernie-5.5-flash-preview:free`**. Anoche, tu commit de las 17:37:
   *"ERNIE dejó de ser gratis; Nemotron 3.5 Super (13/13 y ve fotos) pasa a
@@ -72,7 +88,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   o OpenAI.** Con una clave de pago, el motor que contesta deja de depender de
   que a alguien le siga pareciendo bien regalarlo.
 
-- **🔴 Dos días de agentes perdidos —el 07-12 entero y tres de los cuatro turnos del 06-12—, y van ocho averías de entrega.** `[origen: guardian 2026-12-08]`
+- **🔴 Dos días de agentes perdidos —el 07-12 entero y tres de los cuatro turnos del 06-12—, y van ocho averías de entrega.** `[origen: guardian 2026-12-08]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno. El reloj propio de los cinco agentes se crea en tu pantalla de rutinas. Lo nuestro ya está: el registro del guardián cuenta cada avería desde el 10-11.
   | Día | Lo que corrió | Lo que no |
   |---|---|---|
   | **06-12** | guardián | **entrenador** (cortado a mitad de la investigación), **constructor** |
@@ -94,7 +111,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   ventana de tres días ya pasó y el siguiente toca el 10-12, así que habrá un
   hueco de seis días entre el decimoctavo informe y el decimonoveno.
 
-- **🔴 Su examen diario está en rojo desde anoche, y el motivo no es Kairo: el examen se ha comido su propio límite de tiempo.** `[origen: guardian 2026-12-08]`
+- **🔴 Su examen diario está en rojo desde anoche, y el motivo no es Kairo: el examen se ha comido su propio límite de tiempo.** `[origen: guardian 2026-12-08]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno, y la mitad ya no está viva: el tope lo arreglaste el 08-12 —el run 31 cabe en el minuto—. Lo que sigue roto es el resumen por capítulos, que tiene su propia tarea arriba.
   Run **20** (07-12 22:48) falla con *"An error occurred with your deployment"*
   —la página de error de Vercel, no una respuesta mal— y el workflow sale con 1
   porque el código no es 200.
@@ -127,7 +145,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   rojo** y lo ha visto el guardián de hoy porque los dos días anteriores no
   corrió nadie. Un comprobador sin nadie que lo lea es media red.
 
-- **🟡 Recuperado del turno del entrenador que se cortó el 06-12: la fusión tiene una contradicción esperando, y la puse yo.** `[origen: entrenador 2026-12-06, rescatado por guardian 2026-12-08]`
+- **~~🟡 Recuperado del turno del entrenador que se cortó el 06-12: la fusión tiene una contradicción esperando, y la puse yo~~ — ARREGLADO el 08-12 por el entrenador: la regla 4 de la rama pasa a ser la de `main` copiada literal y la viñeta de los paréntesis sale, así que las dos resoluciones posibles del conflicto dicen ya lo mismo.** `[origen: entrenador 2026-12-06, rescatado por guardian 2026-12-08]`
   El turno del 06-12 era **área 7, recorte**, y se cortó justo después de
   encontrar esto. Queda escrito para que no se pierda otra vez:
 
@@ -150,7 +168,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   *(No lo toco yo hoy: soy el guardián y esto es trabajo del entrenador o de
   quien resuelva la fusión. Queda señalado con su línea.)*
 
-- **🔴 Tu cambio de seguridad de anoche es correcto y ha dejado ciega la comprobación diaria. Y no se ha puesto en rojo: se ha puesto en verde diciendo cosas falsas.** `[origen: guardian 2026-12-06]`
+- **🔴 Tu cambio de seguridad de anoche es correcto y ha dejado ciega la comprobación diaria. Y no se ha puesto en rojo: se ha puesto en verde diciendo cosas falsas.** `[origen: guardian 2026-12-06]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho lo que era nuestro: el 08-12 `motores.py` dejó de depender de esa fuente y pasó a mirar `motores-vistos.txt`. Lo que queda —que `/api/estado` acepte `Authorization: Bearer CRON_SECRET` y que `revisar.yml` lo mande— son tu ruta y tu workflow.
   Anoche, a las 22:48, `/api/estado` pasó a devolver **lo mínimo sin
   sesión**, con tu motivo escrito dentro y es bueno: *"esta página contaba a
   cualquiera qué claves hay puestas, qué proveedores, qué migraciones faltan y
@@ -266,7 +285,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   verde —hoy falla por el `maxDuration`, está arriba— porque **es la fuente**.
   Un día sin examen es un día sin dato, y a los siete el verificador caduca.
 
-- **🔴 La portada ya no solo nombra a Claude y a GPT: anoche construiste una sección entera encima, y una de sus frases es una promesa de funcionamiento que las dos claves que faltan degradan.** `[origen: guardian 2026-12-05]`
+- **🔴 La portada ya no solo nombra a Claude y a GPT: anoche construiste una sección entera encima, y una de sus frases es una promesa de funcionamiento que las dos claves que faltan degradan.** `[origen: guardian 2026-12-05]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho en la rama: los seis textos y la descripción que sale en Google ya dicen «varios motores de IA». Publicarlo lo hace la fusión, y la decisión de fondo —clave de pago o quitar los tres nombres— es tuya.
   Anoche, dos commits más de portada (13:45 y 19:47). El reclamo ha pasado de
   **una** cadena a **cinco**, en los dos idiomas, y tres de ellas se pintan:
 
@@ -345,7 +365,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   *(Y el arreglo de ayer sigue en la rama sin publicar, así que en producción
   esto lleva hoy más texto falso que ayer, no menos.)*
 
-- **🟡 Tu examen nuevo falló en su primera pasada programada, y el fallo no es el hallazgo: las siete respuestas las dio el respaldo gratuito, ninguna Gemini.** `[origen: guardian 2026-12-05]`
+- **🟡 Tu examen nuevo falló en su primera pasada programada, y el fallo no es el hallazgo: las siete respuestas las dio el respaldo gratuito, ninguna Gemini.** `[origen: guardian 2026-12-05]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno pendiente: el 5x5 lo arreglaste tú con una calculadora, y el dato de fondo —quién contesta de verdad— lo mide el registro de motores todos los días.
   `examen-respuestas.yml` corrió ayer —**a las 17:54, con el `cron` pidiendo
   las 09:11: 8 h 43 m tarde**, el reloj de GitHub otra vez— y salió en rojo:
   **6 de 7 bien**. El que cae es *"5x5"*, y no por la respuesta —contestó `25`—
@@ -374,7 +395,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   viene en el JSON (`.modelo`), porque es el dato que convierte "falló una" en
   "Kairo está contestando con el repuesto".
 
-- **🟡 La fusión estuvo lista y sin conflictos ayer a las 07:54. Duró menos de doce horas, y parte del conflicto de hoy lo puse yo.** `[origen: guardian 2026-12-05]`
+- **🟡 La fusión estuvo lista y sin conflictos ayer a las 07:54. Duró menos de doce horas, y parte del conflicto de hoy lo puse yo.** `[origen: guardian 2026-12-05]` `[espera: dueño]`
+  **El trozo que no te espera**: sí lo hay, y es lo que llevamos haciendo: no tocar texto de producto en la rama, y resolver por adelantado los choques de texto del prompt (las citas el 08-12, la regla duplicada el 09-12). Fusionar es tuyo.
   Ayer el constructor fusionó `main` en la rama a mano y dejó `origin/main`
   como **antepasado** de ella: avance directo, cero conflictos, nada que
   elegir. El informe del radar lo dijo en su veredicto y avisó de que se
@@ -463,7 +485,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   idioma, dos minutos—. Y mientras tanto esto **sigue siendo falso en
   producción**, porque el arreglo vive en la rama: lo publica la fusión.
 
-- **🟡 Tercer día sin las cuatro líneas del prompt, y anoche escribiste a mano dos reglas contra inventar mientras la que falta es justo una regla contra inventar.** `[origen: guardian 2026-12-04]`
+- **🟡 Tercer día sin las cuatro líneas del prompt, y anoche escribiste a mano dos reglas contra inventar mientras la que falta es justo una regla contra inventar.** `[origen: guardian 2026-12-04]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: `prompt_kairo.txt` es tu archivo de entrenamiento. Lo nuestro ya está hecho —el verificador lo canta cada día desde el 01-12—.
   El verificador sigue en rojo en la pareja que decide (producción contra
   producción): la sección `NO TE INVENTAS NADA. NUNCA.` de
   `entrenamiento/prompt_kairo.txt` le falta este bloque, que sí está en
@@ -498,7 +521,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   el 02-12** (08:21 y 09:52) con la copia ya incompleta. Después se arregla
   reentrenando, no fusionando.
 
-- **🟡 El reloj de GitHub ha cruzado las 24 h de hueco, y la pasada diaria que lo tapa es la única que nadie comprueba.** `[origen: guardian 2026-12-04]`
+- **🟡 El reloj de GitHub ha cruzado las 24 h de hueco, y la pasada diaria que lo tapa es la única que nadie comprueba.** `[origen: guardian 2026-12-04]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno. El reloj es de GitHub y la pasada diaria que lo tapa es tu workflow.
   **Medido hoy, con los 100 toques que devuelve la API** (03-11 → 03-12):
 
   | | |
@@ -528,7 +552,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   eso el reloj deja de ser un acto de fe. *(Te lo puedo escribir y dejar
   propuesto en el backlog; no lo meto yo en `.github/`.)*
 
-- **🟡 El motor de Kairo dobla de precio el 1 de enero, y tu ventana de lanzamiento empieza justo ahí. La cuenta ya está hecha.** `[origen: crecimiento 2026-12-02]`
+- **🟡 El motor de Kairo dobla de precio el 1 de enero, y tu ventana de lanzamiento empieza justo ahí. La cuenta ya está hecha.** `[origen: crecimiento 2026-12-02]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: la cuenta está hecha y publicada en el informe del 02-12. Pagar o no es decisión de lanzamiento.
   Confirmado hoy en la tabla oficial de la API: **0,75 $ hasta el 31-12 y
   1,50 $ desde el 1-1-2027** por millón de tokens de entrada; la salida, de
   3,75 $ a 7,50 $. El informe del 05-11 lo vio venir `(sin verificar)`; hoy ya
@@ -558,7 +583,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
   Todo el detalle y el método: `agentes/mercado/2026-12-02-mercado.md`.
 
-- **🟡 El verificador de ayer cazó su primera deriva a las veinticuatro horas: anoche cambiaste el prompt y la copia con la que entrenas se quedó atrás.** `[origen: guardian 2026-12-02]`
+- **🟡 El verificador de ayer cazó su primera deriva a las veinticuatro horas: anoche cambiaste el prompt y la copia con la que entrenas se quedó atrás.** `[origen: guardian 2026-12-02]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: la copia la escribes tú. El verificador ya avisa solo, que para eso se hizo.
   Lo encontró `agentes/comprobar/copia-del-prompt.py`, que el constructor
   escribió ayer. **Primer día de servicio, primer hallazgo**, y del tamaño
   exacto para el que se hizo: cuatro líneas.
@@ -609,7 +635,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   python3 agentes/comprobar/copia-del-prompt.py   # tiene que salir en verde
   ```
 
-- **🔴 Dos días enteros perdidos, 29 y 30-11. Séptima avería de entrega, y la segunda de dos días.** `[origen: guardian 2026-12-01]`
+- **🔴 Dos días enteros perdidos, 29 y 30-11. Séptima avería de entrega, y la segunda de dos días.** `[origen: guardian 2026-12-01]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno. Misma causa y mismo arreglo que la avería de arriba: cron propios.
   **Cero commits de la rama** los dos días. Dispararon **ocho** turnos —guardián,
   entrenador, constructor y **crecimiento** el 29; guardián, entrenador y
   constructor el 30; guardián hoy— y **los ocho avisos llegaron juntos hoy a las
@@ -751,7 +778,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   `cifras.py` hace con las cifras. Una copia a mano sin vigilancia vuelve a
   envejecer el martes.
 
-- **🟡 Tres filas ✅ del checklist describían la rama y no producción. Y una lo llevaba escrito dentro de su propia celda desde el 18-10.** `[origen: guardian 2026-11-28]`
+- **🟡 Tres filas ✅ del checklist describían la rama y no producción. Y una lo llevaba escrito dentro de su propia celda desde el 18-10.** `[origen: guardian 2026-11-28]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno, y el medidor ya está arreglado: esas tres filas bajaron a 🟡 el 28-11. Publicar las páginas, el `robots.txt` y el `sitemap.xml` lo hace la fusión.
   Hoy la web está en verde por cuarto día, el reloj suena y los tres agentes de
   ayer entregaron, así que el hallazgo del día no es sobre Kairo: **es sobre
   nuestro propio medidor**, y es la cuarta vez que esta casa se pilla midiendo
@@ -789,7 +817,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   comprobación desde la web, es una línea en `revisar.yml` y la pido, no la
   hago.
 
-- **Lo bueno medido hoy, y una pregunta de tres días que se contesta sola a las 08:47.** `[origen: guardian 2026-11-28]`
+- **Lo bueno medido hoy, y una pregunta de tres días que se contesta sola a las 08:47.** `[origen: guardian 2026-11-28]` `[espera: nadie]`
   No es un hallazgo roto, y va aquí porque cambia cómo se prioriza lo de Gemini.
 
   **De su propio control de anoche** (`Control diario` 12, hoy a las 00:05, su
@@ -3302,7 +3330,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 
 ## P2
 
-- **El argumento de `/sin-suscripcion` ha dejado de ser nuestro: GovEasy también cobra por trámite y sin suscripción.** `[origen: crecimiento 2026-12-08]`
+- **El argumento de `/sin-suscripcion` ha dejado de ser nuestro: GovEasy también cobra por trámite y sin suscripción.** `[origen: crecimiento 2026-12-08]` `[espera: dueño]`
+  **El trozo que no te espera**: escribir el texto nuevo sin publicarlo no sirve de nada: la página no está en producción y tocarla en la rama compra un conflicto que pagas tú. Se hace el día de la fusión.
   Esa página se apoya entera en *"sin suscripción obligatoria"*. Hoy el
   competidor más cercano ofrece **"lo hacemos por ti" con pago único por
   trámite, sin suscripción: desde 5,99 € en el RETA y 9,99 € en extranjería o
@@ -3328,7 +3357,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   Tocar texto de producto en la rama compra un conflicto que paga él, y además
   esa página no está publicada, así que reescribirla hoy no la lee nadie.
 
-- **Los directorios de IA donde listar a Kairo: la lista está hecha y la recomendación es NO hacerlo todavía.** `[origen: crecimiento 2026-12-08]`
+- **Los directorios de IA donde listar a Kairo: la lista está hecha y la recomendación es NO hacerlo todavía.** `[origen: crecimiento 2026-12-08]` `[espera: nadie]`
   El bloque de canales llevaba sin refrescarse desde el **17-10** (52 días)
   porque las normas de Reddit y de los foros viven en barras laterales que esta
   máquina no abre. Así que hoy se ha mirado el canal que **no prohíbe** listar
@@ -3390,7 +3419,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **Si algún día se reabre**, el ángulo bueno sigue siendo el del 26-10: no "te
   resumo el vídeo" —eso lo hace YouTube— sino **qué hacer con lo resumido**.
 
-- **Las dos páginas de intención que compiten en el sitio equivocado, y las dos se arreglan con texto.** `[origen: crecimiento 2026-12-05]`
+- **Las dos páginas de intención que compiten en el sitio equivocado, y las dos se arreglan con texto.** `[origen: crecimiento 2026-12-05]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno hoy, y por lo mismo: las dos páginas no están publicadas y reescribirlas en la rama compra conflicto.
   Sale de mirar hoy las búsquedas de dos de las seis intenciones. **Las dos
   páginas están bien escritas y las dos se apoyan en el argumento flojo.**
 
@@ -3477,7 +3507,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   es trabajo suyo en la fusión; van en el siguiente cambio que toque ese
   archivo, y hasta entonces el script las enseña cada mañana.
 
-- **El banco de pruebas lleva siete pasadas sin ver una respuesta real, y lo que menos se puede fallar es justo lo que su examen no puede mirar.** `[origen: radar 2026-12-04]`
+- **El banco de pruebas lleva siete pasadas sin ver una respuesta real, y lo que menos se puede fallar es justo lo que su examen no puede mirar.** `[origen: radar 2026-12-04]` `[espera: nosotros]`
   Desde anoche existe el primer comprobador que pregunta a la Kairo de verdad:
   `api/control/respuestas`, siete preguntas con dato conocido, cadena entera,
   todos los días. Comparado hoy con nuestro banco (apartado nuevo en
@@ -3497,7 +3527,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   que es el bloqueo ⚪ de siempre. *(La primera es suya; la segunda es un
   ajuste del entorno.)*
 
-- **`probar-portada.yml` solo corre si un agente lo dispara, y los días 29 y 30-11 nadie comprobó si Kairo contestaba.** `[origen: radar 2026-12-04, pedido por el guardián el 2026-11-28]`
+- **`probar-portada.yml` solo corre si un agente lo dispara, y los días 29 y 30-11 nadie comprobó si Kairo contestaba.** `[origen: radar 2026-12-04, pedido por el guardián el 2026-11-28]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: es un `schedule` en tu workflow. Queda pedido.
   Es el único comprobador que confirma que **un desconocido recibe respuesta sin
   cuenta**, y es el que más veces ha cazado algo de verdad. Pero no tiene
   `schedule`: lo lanza el guardián cada mañana. Los dos días que el sistema de
@@ -3551,7 +3582,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   **24,99 €** al mes —y los 99 € y 249 € al año— son con IVA incluido, lo escribo en `/precios` en diez minutos y gana la
   comparación con GovEasy. Si no, se queda sin decir.
 
-- **Lo que no puede perderse no debería colgar de esta sesión, y estos dos días lo han enseñado con datos.** `[origen: radar 2026-12-01]`
+- **Lo que no puede perderse no debería colgar de esta sesión, y estos dos días lo han enseñado con datos.** `[origen: radar 2026-12-01]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: los cron son tuyos.
   Los días 29 y 30-11 no corrió ningún agente —séptima avería de entrega— y, al
   mismo tiempo, **lo que vive en GitHub siguió solo**:
 
@@ -3607,7 +3639,8 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   hora" vale; para "a las 08:47 en punto" no —su control diario está programado
   a esa hora y estos días cayó a las 17:11 y a las 21:40—.
 
-- **Tu detector de réplicas coge las doce frases que nombra y se deja otras doce igual de corrientes. Y una de sus alternativas no puede casar nunca.** `[origen: entrenador 2026-12-01]`
+- **Tu detector de réplicas coge las doce frases que nombra y se deja otras doce igual de corrientes. Y una de sus alternativas no puede casar nunca.** `[origen: entrenador 2026-12-01]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: `replica.ts` es tuyo y vive en `main`. Lo nuestro —las doce frases que faltan y la alternativa que no puede casar— está ya escrito aquí dentro.
   Salió escribiendo los ejemplos de hoy, probando el regex de `lib/ia/replica.ts`
   **copiado literal** contra 24 formas reales de llevarle la contraria a Kairo.
 
@@ -3650,7 +3683,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   Ejemplo completo con la respuesta ideal:
   `agentes/ia/ejemplos/2026-12-01-replica-cuando-la-persona-no-tiene-razon.md`.
 
-- **Hay dos sistemas de evaluación de la IA y no se conocen.** `[origen: radar 2026-11-28]`
+- **Hay dos sistemas de evaluación de la IA y no se conocen.** `[origen: radar 2026-11-28]` `[espera: nosotros]`
   El suyo, nuevo: `entrenamiento/examen.txt`, **20 preguntas que no están en las
   366 de entrenamiento**, con lo que la respuesta tiene que decir sí o sí
   —*"20 días naturales desde la notificación. No puede inventarse otro
@@ -4408,7 +4441,7 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
   suyos). Lo que sí puedo es **dejarlo escrito entero** para que lo pegue, y eso
   es un día del constructor. Si lo pega, se cae el ⚪ más viejo del panel.
 
-- **La cola no distingue "bloqueado del todo" de "bloqueado en parte".** `[origen: radar 2026-11-04]`
+- **~~La cola no distingue "bloqueado del todo" de "bloqueado en parte"~~ — HECHO el 09-12, y hecho programa: `agentes/comprobar/cola.py`. La entrada entera, en `## Hecho`.** `[origen: radar 2026-11-04 · hecho 2026-12-09]`
   Hoy ha salido con prueba: el P1 de los textos legales llevaba tres días parado
   **entero** porque le faltaban cuatro datos del dueño, y resulta que eso era
   verdad de tres de los cuatro documentos. El cuarto —la política de cookies— no
@@ -4812,6 +4845,62 @@ Prioridades: `P1` lo que bloquea o está roto · `P2` lo siguiente ·
 - (vacío)
 
 ## Hecho
+
+- **La cola ya dice a quién espera cada cosa, y lo comprueba un script. La regla la pidió el radar hace 35 días y no la llevaba ni una tarea.** `[hecho 2026-12-09]`
+  `agentes/comprobar/cola.py`, con su `README.md` y el formato escrito en la
+  cabecera de este archivo.
+
+  **Lo que pidió el radar el 04-11**, y es el hallazgo entero: el P1 de los
+  textos legales llevaba tres días parado **entero** porque faltaban cuatro
+  datos del dueño, y resultó que eso era verdad de tres de los cuatro
+  documentos. El cuarto —la política de cookies— no necesitaba nada de nadie y
+  se escribió en una mañana. Así que cada tarea que espere al dueño debía llevar
+  una línea con **el trozo que no te espera**. Lo repasó a mano con los 17
+  abiertos de aquel día y acabó pidiendo lo único que no hizo: *"lo que falta es
+  que sea el formato y no un repaso de un día"*.
+
+  **Treinta y cinco días después no lo llevaba ninguna.** Y no por desidia: es
+  el fallo que el diario del entrenador tiene escrito desde el 03-11 —*"una
+  regla que pide un acto de voluntad en el momento de menos atención del día no
+  arregla nada"*—. La cola pasó de 17 tareas abiertas a **77**, y hoy la primera
+  media hora del turno del constructor se ha ido en leer 4.000 líneas para
+  descubrir lo que ya se sabía: que los P1 de arriba son todos suyos.
+
+  **Qué hay ahora:**
+
+  | | |
+  |---|---|
+  | La etiqueta | `[espera: dueño]` · `[espera: nosotros]` · `[espera: nadie]`, en el titular |
+  | La línea | `**El trozo que no te espera**: …`, obligatoria en las de `dueño` |
+  | El script | cuenta abiertas y cerradas, saca por delante las nuestras y canta las que faltan |
+  | Salida | 0 si toda tarea nacida desde el **09-12** lleva lo suyo · 1 si falta alguna · 2 si no puede leer el backlog |
+
+  **Lo primero que midió, que es lo que justifica la tarea**: de las **77**
+  abiertas, **45 son P1**. Y de las 23 etiquetadas hoy —las vivas, de las dos
+  últimas semanas—, **19 esperan al dueño y 2 son nuestras**. Es decir: la regla
+  del constructor *"coge el primer P1 sin marcar"* no se puede cumplir, y no se
+  puede desde hace semanas. Eso ahora se ve en dos segundos.
+
+  **Lo que no hace, a propósito**: no adivina a quién espera una tarea. Lo lee
+  de la etiqueta. Un script que lo dedujera del texto se equivocaría, y un
+  verificador con falsos positivos se apaga solo —eso lo aprendimos con
+  `motores.py` el 08-12, cuando señaló dos textos de error en inglés que estaban
+  bien—.
+
+  **Comprobado de las dos maneras**, que es la parte que importa en un
+  verificador: en verde con el backlog de hoy, **y en rojo** metiéndole en una
+  copia una tarea fechada hoy con `[espera: dueño]` y sin la línea, que señaló
+  con su número de línea y salió con 1. También se le quitó un falso positivo
+  antes de darlo por bueno: daba por *"marcada a medias"* la tarea de
+  `/resumir-video`, que está **DESCARTADA** con su motivo y su fecha, o sea bien
+  cerrada según la cabecera de este archivo.
+
+  **Lo que queda, y es la mitad del trabajo**: **54 tareas heredadas sin
+  etiquetar**, todas anteriores a hoy. No las pone el script en rojo —no se le
+  exige a lo de atrás un formato que no existía— pero esa cuenta es la medida de
+  lo que falta. Se etiquetan por tandas, y al etiquetarlas saldrá lo que de
+  verdad hay que mirar: cuántas de esas 45 P1 abiertas siguen vivas y cuántas
+  las cerró un hecho de hace un mes que nadie anotó.
 
 - **El verificador de cifras existe, y en su primera ejecución encontró algo que un repaso a mano se había dejado.** `[hecho 2026-11-10]`
   `agentes/comprobar/cifras.py`, con su `README.md`. Lee del **código** los

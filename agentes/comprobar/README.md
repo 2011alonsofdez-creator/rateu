@@ -75,6 +75,60 @@ desde hoy (ver abajo), que es quien sabe de cifras.
 de una sección de la copia, la señala; con los comodines de `${…}`, "cuesta 2
 créditos" casa con "cuesta `${CREDITOS.fast}` créditos" y "cuesta 2 euros" no.
 
+## `cola.py` (09-12)
+
+```bash
+python3 agentes/comprobar/cola.py            # el resumen
+python3 agentes/comprobar/cola.py --todo     # una línea por tarea abierta
+```
+
+Mira `agentes/backlog.md` y contesta la pregunta con la que empieza cada turno
+del constructor: **qué sigue abierto y a quién espera cada cosa**.
+
+**Por qué existe.** El 04-11 el radar encontró que *"la cola no distingue
+«bloqueado del todo» de «bloqueado en parte»"*: el P1 de los textos legales
+llevaba tres días parado entero porque faltaban cuatro datos del dueño, y eso
+era verdad de tres de los cuatro documentos —el cuarto se escribió en una
+mañana—. Propuso el arreglo, lo repasó a mano con los 17 abiertos de aquel día
+y acabó pidiendo lo único que no hizo: *"lo que falta es que sea el formato y no
+un repaso de un día"*.
+
+**Treinta y cinco días después no lo llevaba ninguna tarea**, y la cola había
+pasado de 17 abiertas a 77. Es el mismo fallo que el diario del entrenador tiene
+escrito desde el 03-11: una regla que pide un acto de voluntad al final del
+turno no se cumple. Así que la regla se vuelve programa.
+
+**Qué pide de cada tarea nueva**, en el titular y al lado del origen:
+
+| Etiqueta | Qué significa |
+|---|---|
+| `[espera: dueño]` | no se mueve sin una decisión, un permiso o una clave suya |
+| `[espera: nosotros]` | la puede coger un agente hoy mismo |
+| `[espera: nadie]` | es una nota, no hay nada que hacer |
+
+Y las de `dueño` llevan dentro una línea `**El trozo que no te espera**: …` con
+lo que sí se puede hacer sin él, o diciendo que no hay nada. La escribe quien
+abre la tarea, que es quien sabe dónde está la costura.
+
+**Qué saca**: lo abierto y lo cerrado de cada prioridad, a quién esperan las
+abiertas, y por delante **lo que se puede coger hoy sin pedir permiso**. Salida
+**0** si toda tarea nacida desde el 09-12 lleva lo suyo, **1** si falta alguna
+—con su número de línea—, **2** si no puede leer el backlog.
+
+**Lo que no hace, a propósito**: no adivina a quién espera una tarea; lo lee de
+la etiqueta. Un script que lo dedujera del texto se equivocaría, y un
+verificador con falsos positivos se apaga solo (lección de `motores.py`, 08-12).
+
+**Lo heredado no lo pone en rojo.** A las tareas anteriores al 09-12 no se les
+exige un formato que no existía: se cuentan aparte —**54** el primer día— y esa
+cuenta solo puede bajar.
+
+**Comprobado de las dos maneras**: en verde con el backlog real, y en rojo
+metiéndole en una copia una tarea fechada hoy con `[espera: dueño]` y sin la
+línea. Y se le quitó un falso positivo antes de darlo por bueno: daba por
+"marcada a medias" la tarea de `/resumir-video`, que está DESCARTADA con fecha y
+motivo, o sea bien cerrada según la cabecera del backlog.
+
 ## `motores.py` (05-12)
 
 ```bash

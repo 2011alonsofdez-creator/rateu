@@ -100,6 +100,19 @@ git log --oneline origin/main..claude/kairo-agentes | wc -l
 Con el clon completo volvió a dar **117**, que era lo cierto. Un número con tres
 veces su valor real, publicado en un informe, es peor que no darlo.
 
+### Si abres una tarea en el backlog (09-12)
+
+Va con su etiqueta en el titular: `[espera: dueño]`, `[espera: nosotros]` o
+`[espera: nadie]`. Y si espera al dueño, lleva dentro una línea
+`**El trozo que no te espera**: …` con lo que se puede hacer sin él —o diciendo
+que no hay nada—. Lo comprueba `agentes/comprobar/cola.py`, que además contesta
+en dos segundos la pregunta de la que vive el constructor: **qué está abierto y
+qué se puede coger hoy sin pedir permiso**.
+
+El formato entero está en la cabecera de `agentes/backlog.md`. Y por qué existe:
+el 04-11 un P1 estuvo tres días parado "entero" cuando una cuarta parte de él no
+esperaba a nadie.
+
 ## 3. Dejar constancia
 
 ```bash
