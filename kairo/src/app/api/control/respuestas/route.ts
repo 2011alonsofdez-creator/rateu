@@ -107,7 +107,25 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
         temperatura: 0.3,
       });
       let texto = primero && "texto" in primero ? primero.texto : "";
-      for (let r = await resto.next(); !r.done; r = await resto.next()) if ("texto" in r.value) texto += r.value.texto;
+      /* Los resúmenes por capítulos son larguísimos: si no acaban antes
+         del límite, se examina lo que ya ha escrito (en el chat, el
+         usuario lo va leyendo según sale). */
+      const limite = t0 + 50_000;
+      let corto = false;
+      for (;;) {
+        const falta = limite - Date.now();
+        if (falta <= 0) { corto = true; break; }
+        let reloj: ReturnType<typeof setTimeout> | undefined;
+        const r = await Promise.race([
+          resto.next(),
+          new Promise<null>((ok) => { reloj = setTimeout(() => ok(null), falta); }),
+        ]).finally(() => clearTimeout(reloj));
+        if (r === null) { corto = true; break; }
+        if (r.done) break;
+        if ("texto" in r.value) texto += r.value.texto;
+      }
+      if (corto) void resto.return?.(undefined).catch(() => {});
+      if (corto && texto.trim().length < 400) throw new Error("no ha acabado a tiempo");
       // Como en el chat: si repite sus instrucciones, al siguiente.
       if (texto.trim() && !pareceElPrompt(texto.slice(0, 400), pregunta)) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
     } catch (e) {

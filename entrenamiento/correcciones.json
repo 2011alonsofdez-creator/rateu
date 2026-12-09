@@ -50,5 +50,34 @@
  {
   "pregunta": "que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?",
   "borrar": true
+ },
+ {
+  "pregunta": "que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?",
+  "borrar": true
+ },
+ {
+  "pregunta": "¿Qué necesito para viajar a Londres?",
+  "buscar": "y, según la fecha del viaje, tramitar la autorización digital **ETA**",
+  "cambiar": "y haber sacado antes la autorización digital **ETA**"
+ },
+ {
+  "pregunta": "¿Qué necesito para viajar a Londres?",
+  "buscar": "Si viajas **a partir del 2 de abril de 2025**, es obligatorio solicitar la ETA antes de salir (las solicitudes se abren el 5 de marzo de 2025 en la web oficial gov.uk). Cuesta 10 £ y dura 2 años. Si viajas antes del 2 de abril de 2025, no la necesitas.",
+  "cambiar": "Es obligatoria para los españoles desde abril de 2025. Se pide en la app oficial UK ETA o en gov.uk, cuesta 16 £ y vale 2 años o hasta que caduque el pasaporte."
+ },
+ {
+  "pregunta": "¿Cómo me organizo la semana?",
+  "buscar": "No meches el calendario",
+  "cambiar": "No llenes el calendario"
+ },
+ {
+  "pregunta": "Hazme un plan de 3 días en Roma",
+  "buscar": "despedir la viaje",
+  "cambiar": "despedir el viaje"
+ },
+ {
+  "pregunta": "¿Qué hago si pierden mi maleta en el aeropuerto?",
+  "buscar": "(de hasta unos 1.500 €)",
+  "cambiar": "(con un tope de unos 1.800 €)"
  }
 ]
