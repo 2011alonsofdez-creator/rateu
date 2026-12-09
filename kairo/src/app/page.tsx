@@ -94,9 +94,19 @@ export default function Landing() {
                 className="mt-6 flex max-w-[34rem] items-start gap-3 rounded-xl border border-line bg-panel px-4 py-3 transition hover:border-line-hi"
               >
                 <span className="mt-0.5 flex shrink-0 -space-x-1.5" aria-hidden>
-                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#d97757] text-[11px] font-bold text-white">C</span>
-                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#4285f4] text-[11px] font-bold text-white">G</span>
-                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#10a37f] text-[11px] font-bold text-white">AI</span>
+                  {/* El icono de cada una, por el mismo proxy de iconos que
+                      usan las fuentes del chat (cacheado, sin rastreo). */}
+                  {["claude.ai", "gemini.google.com", "chatgpt.com"].map((d) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={d}
+                      src={`/api/icono?d=${d}`}
+                      alt=""
+                      width={28}
+                      height={28}
+                      className="h-7 w-7 rounded-full border-2 border-panel bg-white object-contain p-1"
+                    />
+                  ))}
                 </span>
                 <span className="text-[14.5px] leading-snug">
                   <span className="block font-bold text-fg">{t("land.fuseT")}</span>
