@@ -87,6 +87,23 @@ export default function Landing() {
                 {t("land.sub")}
               </p>
 
+              {/* Lo de las tres IAs fusionadas, a la vista desde el primer
+                  momento: es lo que diferencia a Kairo de usar una sola. */}
+              <a
+                href="#modos"
+                className="mt-6 flex max-w-[34rem] items-start gap-3 rounded-xl border border-line bg-panel px-4 py-3 transition hover:border-line-hi"
+              >
+                <span className="mt-0.5 flex shrink-0 -space-x-1.5" aria-hidden>
+                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#d97757] text-[11px] font-bold text-white">C</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#4285f4] text-[11px] font-bold text-white">G</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-panel bg-[#10a37f] text-[11px] font-bold text-white">AI</span>
+                </span>
+                <span className="text-[14.5px] leading-snug">
+                  <span className="block font-bold text-fg">{t("land.fuseT")}</span>
+                  <span className="block text-muted">{t("land.fuseD")}</span>
+                </span>
+              </a>
+
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/chat"
@@ -144,7 +161,7 @@ export default function Landing() {
         </section>
 
         {/* ---------------- Modos y fusión ---------------- */}
-        <section className="border-t border-line px-4 py-20">
+        <section id="modos" className="scroll-mt-20 border-t border-line px-4 py-20">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
               <h2 className="text-[32px] font-bold tracking-tight sm:text-[42px]">
