@@ -27,6 +27,38 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔧 La analítica existe desde el 06-11 y nadie la ha leído nunca. Son 34 días de visitas, pruebas y registros esperando en tu base de datos.** `[origen: radar 2026-12-10]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy el que había — `CONTEXTO.md` decía
+  *"no hay ninguna analítica conectada, comprobado el 12-10"* y de ahí salía que
+  tres informes míos pidieran instalar Plausible. Corregido con lo que hay de
+  verdad y con el camino que falta. Leer la tabla **no lo puede hacer un
+  agente**: tiene RLS y `revoke all`.
+
+  **Lo que hay, y es tuyo** (06-11): `lib/rastro.ts`, `api/rastro/route.ts`,
+  `components/Rastro.tsx` y `0022_rastro.sql`. Cuenta sucesos y no personas
+  —`visita`, `prueba`, `prueba_agotada`, `registro`, `mensaje`, los dos de la
+  sugerencia de Co-Works y, desde anoche, los pulgares—, sin IP, sin galleta y
+  sin mandar nada a un tercero.
+
+  **Lo que falta no es instalar nada: es poder leerlo.** Y hay dos salidas, las
+  dos cortas:
+
+  1. **Dos minutos tuyos**: la consulta está escrita **dentro de la propia
+     migración**, en un comentario —visitas, pruebas y registros por día de los
+     últimos 14—. Pégala en Supabase → SQL Editor → Run y mándame el resultado.
+  2. **Un cambio pequeño que arregla tres cosas a la vez**: que `/api/estado`
+     acepte `Authorization: Bearer CRON_SECRET` —que ya lleva **5 días**
+     pedido— y devuelva además los contadores del rastro, y que `revisar.yml`
+     mande la cabecera. Con eso: la comprobación diaria deja de estar ciega,
+     `motores.py` recupera su fuente secundaria, y los contadores se leen solos
+     cada mañana sin que entres en Supabase.
+
+  **Por qué es P1 y no una mejora**: **dos de los tres números del lanzamiento**
+  —conversión de free a pago y cuántos vuelven al día siguiente— llevan
+  diecinueve informes en blanco, y no por falta de datos: por falta de un
+  camino. Y el tercero, el coste por usuario, hoy es una estimación. Ninguna
+  decisión de lanzamiento se toma bien así.
+
 - **🔴 Contestaste la pregunta de la portada poniendo los tres logos en el héroe. El examen de esa misma noche no trajo ni una respuesta de los tres.** `[origen: guardian 2026-12-10]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno en producción —la portada y las claves
   son tuyas—. Lo nuestro ya está hecho y es lo que sostiene esta entrada: el
@@ -4836,7 +4868,17 @@ cuenta solo puede bajar.
   reloj** (está en P1): prometer "lo hace a su hora" entregando una vez cada
   seis horas es peor que no prometerlo.
 
-- **No hay analítica, y por eso tres métricas llevan cuatro informes en blanco.** `[origen: radar 2026-10-19]`
+- **~~No hay analítica, y por eso tres métricas llevan cuatro informes en blanco~~ — SUPERADA el 10-12, y la premisa era falsa desde el 06-11: el dueño se escribió la suya y nadie lo miró.** `[origen: radar 2026-10-19 · superada 2026-12-10]` `[espera: nadie]`
+  **Lo que pasó, y conviene que quede**: esta tarea pedía *"instalar una
+  analítica sin cookies (Plausible, Umami, o la de Vercel)"*. El **06-11** el
+  dueño montó la suya —`lib/rastro.ts`, `api/rastro/route.ts` y
+  `0022_rastro.sql`, sucesos y no personas, sin IP ni galleta— y esta tarea
+  siguió pidiendo lo mismo **34 días**, porque se apoyaba en una línea de
+  `CONTEXTO.md` fechada el 12-10 en vez de en el código.
+
+  **No se borra, se sustituye**: lo que falta ya no es instalar nada, es un
+  camino de lectura, y eso es el P1 del 10-12 que está arriba. La línea de
+  `CONTEXTO.md` quedó corregida el mismo día.
   Visitas, usuarios e ingresos salen como **"sin datos"** en los informes del
   13, el 16 y el 19 de octubre, y no es por pereza de los agentes: en
   `CONTEXTO.md`, apartado **Fuentes de datos**, no hay ninguna conectada. Hasta

@@ -90,9 +90,28 @@ anotado como P1 del backlog.
 
 ## Fuentes de datos
 
-**No hay ninguna conectada.** Comprobado el 2026-10-12: ni analítica ni
-telemetría en `kairo/src` ni en `package.json` (sin Plausible, PostHog, Google
-Analytics, Umami ni `@vercel/analytics`).
+**CORREGIDO EL 2026-12-10, Y LLEVABA 34 DÍAS MAL.** Lo que decía aquí —*"no hay
+ninguna conectada, comprobado el 2026-10-12"*— dejó de ser verdad el **06-11**,
+y de esta línea salió que tres informes del radar siguieran pidiendo *"una
+analítica, la que sea"* cuando ya existía. Es el fallo que avisa el protocolo:
+el código no miente, el README sí envejece.
+
+**Lo que hay, y es suyo de arriba abajo** (06-11): `kairo/src/lib/rastro.ts`,
+`kairo/src/app/api/rastro/route.ts`, `kairo/src/components/Rastro.tsx` y la
+migración `0022_rastro.sql`. Cuenta **sucesos, no personas**: `visita`,
+`prueba`, `prueba_agotada`, `registro`, `mensaje`, los dos de la sugerencia de
+Co-Works y, desde el 09-12, los pulgares de las respuestas. Guarda el suceso, la
+página y el dominio de origen; **ni IP, ni identificador, ni galleta**, y no se
+manda nada a un tercero.
+
+No hay analítica **de fuera** —ni Plausible, ni PostHog, ni Google Analytics, ni
+`@vercel/analytics`—, y es a propósito: mandar a un tercero por dónde navega
+quien entra en Kairo es justo lo que Kairo promete no hacer.
+
+**Lo que falta no es instalarla: es poder leerla.** La tabla tiene RLS y
+`revoke all` para `anon` y `authenticated`, así que hoy solo se mira pegando SQL
+en el editor de Supabase —la consulta está escrita dentro de la propia
+migración, en un comentario—. Ningún agente ni workflow alcanza esa tabla.
 
 Consecuencia directa, y no es negociable: **mientras esto siga así, toda
 métrica de uso se escribe "sin datos"**. Ningún agente estima visitas,
@@ -103,7 +122,7 @@ Para que dejen de estar en blanco hace falta, por orden de lo que menos cuesta:
 
 | Métrica | De dónde saldría | Qué falta |
 |---|---|---|
-| Visitas y registros | Analítica web (Plausible o `@vercel/analytics`) | Instalarla; decisión del dueño |
+| Visitas, pruebas y registros | **La tabla `rastro`, que ya los cuenta desde el 06-11** | Un camino de lectura: que el dueño pegue la consulta de `0022_rastro.sql`, o que `/api/estado` devuelva los contadores con `CRON_SECRET` y los lea `revisar.yml` |
 | Usuarios y conversaciones | Supabase, contando filas | Una consulta de solo lectura, y que los agentes alcancen la red |
 | Ingresos y suscripciones | La tienda de pagos | Que esté dada de alta y encendida |
 | Salud de la web | `/api/estado` y `/revision`, ya hechos | Permiso de red para el contenedor |
