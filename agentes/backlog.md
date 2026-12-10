@@ -119,12 +119,27 @@ cuenta solo puede bajar.
   capa gratuita de OpenRouter da **50 respuestas al día para toda Kairo** hasta
   que se compran, y hoy una función se ha quedado sin respuesta por eso.
 
-- **🟡 Nuestro arreglo de texto del 04-12 ahora va CONTRA tu decisión de anoche, y el conflicto de la fusión ha pasado a tres archivos.** `[origen: guardian 2026-12-10]` `[espera: dueño]`
-  **El trozo que no te espera**: **este sí tiene trozo nuestro, y es la mitad de
-  la entrada**. Cuando fusiones, nuestro lado de `land.kicker` y de la
-  descripción de `layout.tsx` **hay que descartarlo**, no conservarlo. Queda
-  dicho aquí para que el constructor no lo defienda por ser nuestro, y para que
-  tú no tengas que acordarte.
+- **~~🟡 Nuestro arreglo de texto del 04-12 ahora va CONTRA tu decisión de anoche, y el conflicto de la fusión ha pasado a tres archivos~~ — HECHO el mismo día, y por la salida buena: el cambio se ha retirado, así que el conflicto ha bajado de TRES archivos a UNO.** `[origen: guardian 2026-12-10 · hecho 2026-12-10]` `[espera: nadie]`
+  **Hecho en el turno del constructor de esta mañana** (`37ad6e2`). Las nueve
+  cadenas —los tres metadatos de `layout.tsx` y `hero.badge`, `hero.sub` y
+  `land.kicker` en los dos idiomas— vuelven letra por letra al texto de la base
+  de la fusión. `layout.tsx` queda **idéntico** a esa base.
+
+  **Medido con `git merge-tree` antes y después**: de `layout.tsx` + `i18n.tsx` +
+  `prompt.ts` a **solo `prompt.ts`, con tres choques**. Los otros dos archivos
+  ahora se fusionan solos.
+
+  **Por qué retirarlo y no dejarlo anotado**: un apartado 5 que dice que el
+  producto es del dueño no se cumple avisando en un parte, se cumple no dejando
+  el cambio puesto donde una fusión distraída lo publique. Y resolver ese
+  conflicto quedándose con la rama —que es lo que se hace por reflejo, porque es
+  "lo nuestro"— le borraba el héroe nuevo.
+
+  **Lo que esto NO significa**: el reclamo sigue sin estar probado —123
+  respuestas medidas, cero de los tres— y ese P1 sigue abierto arriba. Retirar
+  el texto no lo vuelve verdad; lo volvería verdad una clave de pago. Lo que se
+  retira es **nuestra manera** de arreglarlo, porque cómo se cuenta el producto
+  lo decide él y lo ha decidido dos veces.
 
   El 04-12, con la portada prometiendo tres motores que nadie había visto
   contestar, la rama cambió seis textos a **"varios motores de IA"** y la
