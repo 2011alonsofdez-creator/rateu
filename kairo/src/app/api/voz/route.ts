@@ -26,9 +26,11 @@ function cabe(id: string): boolean {
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
   if (!supabase) return Response.json({ error: "demo" }, { status: 503 });
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return Response.json({ error: "sin_sesion" }, { status: 401 });
-  if (!cabe(data.user.id)) return Response.json({ error: "demasiadas" }, { status: 429 });
+  // getClaims y no getUser: comprueba la sesión sin ir y volver a Supabase.
+  const { data } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return Response.json({ error: "sin_sesion" }, { status: 401 });
+  if (!cabe(id)) return Response.json({ error: "demasiadas" }, { status: 429 });
 
   const cuerpo = await req.json().catch(() => null);
   const texto = typeof cuerpo?.texto === "string" ? cuerpo.texto.trim().slice(0, 1200) : "";

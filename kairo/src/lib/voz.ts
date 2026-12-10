@@ -218,7 +218,10 @@ let sonando: HTMLAudioElement | null = null;
    preguntar en un rato: así el siguiente "Leer" suena al instante con la
    voz del navegador en vez de quedarse unos segundos callado. */
 let sinVozHasta = 0;
-const ESPERA_VOZ = 8000;
+/* Lo que se espera a la voz de Gemini para EMPEZAR a leer. Antes eran 8 s
+   y, con Gemini sin cuota, pulsabas "Leer" y no sonaba nada en 10 s.
+   Si en 3,5 s no ha llegado, lee el navegador al momento (10-12). */
+const ESPERA_VOZ = 3500;
 
 /** Pide a Kairo el audio de un trozo con esa voz. null si no se puede. */
 export async function audioDe(
@@ -262,12 +265,18 @@ export function callar() {
 
 async function leerConKairo(trozos: string[], idioma: "es" | "en", alTerminar: () => void) {
   const esta = lectura;
+  /* El primero y el segundo se piden A LA VEZ: mientras suena la primera
+     frase ya se está preparando lo siguiente, sin silencios entre medias. */
   let siguiente = audioDe(trozos[0], idioma);
+  let despues: Promise<string | null> | null = trozos[1] ? audioDe(trozos[1], idioma, 25_000) : null;
   for (let i = 0; i < trozos.length; i++) {
     const url = await siguiente;
     if (esta !== lectura) return;
     if (!url) return leerConNavegador(trozos.slice(i).join(" "), idioma, alTerminar);
-    if (i + 1 < trozos.length) siguiente = audioDe(trozos[i + 1], idioma, 25_000);
+    if (i + 1 < trozos.length) {
+      siguiente = despues ?? audioDe(trozos[i + 1], idioma, 25_000);
+      despues = null;
+    }
     const audio = new Audio(url);
     sonando = audio;
     const ok = await new Promise<boolean>((fin) => {
@@ -288,7 +297,7 @@ export function leerEnVozAlta(texto: string, idioma: "es" | "en", alTerminar: ()
   callar();
   /* El primer trozo, corto: cuanto menos texto, antes lo tiene Gemini y
      antes empieza a sonar. Los demás, largos, se preparan mientras. */
-  const [primero, ...resto] = trocear(texto, 220);
+  const [primero, ...resto] = trocear(texto, 110);
   void leerConKairo([primero, ...trocear(resto.join(" "), 600)].filter(Boolean), idioma, alTerminar);
 }
 

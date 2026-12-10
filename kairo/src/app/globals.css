@@ -451,3 +451,28 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pulpo-pixel { animation: none; }
 }
+
+/* Pulgar arriba / abajo: al pulsarlo da un saltito y se ilumina con el
+   color de Kairo. Corto y una sola vez: que se note, no que distraiga. */
+@keyframes kairo-pulgar {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.35) rotate(-12deg); }
+  65% { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes kairo-pulgar-luz {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--acento) 55%, transparent); }
+  100% { box-shadow: 0 0 0 9px color-mix(in oklab, var(--acento) 0%, transparent); }
+}
+.kairo-pulgar[aria-pressed="true"] {
+  color: var(--acento);
+  animation: kairo-pulgar-luz 0.6s ease-out 1;
+}
+.kairo-pulgar[aria-pressed="true"] > svg {
+  animation: kairo-pulgar 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 1;
+  fill: color-mix(in oklab, var(--acento) 25%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kairo-pulgar[aria-pressed="true"],
+  .kairo-pulgar[aria-pressed="true"] > svg { animation: none; }
+}

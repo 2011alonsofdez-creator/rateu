@@ -1628,8 +1628,8 @@ function KairoMessage({
                 title={voto === "buena" ? t("app.thanks") : t("app.good")}
                 aria-label={t("app.good")}
                 aria-pressed={voto === "buena"}
-                className={`grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
-                  voto === "buena" ? "border-acento/50 bg-acento/10 text-fg" : "border-line text-muted hover:border-line-hi hover:text-fg"
+                className={`kairo-pulgar grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
+                  voto === "buena" ? "border-acento/60 bg-acento/15" : "border-line text-muted hover:border-line-hi hover:text-fg"
                 }`}
               >
                 <PulgarArriba className="h-3.5 w-3.5" />
@@ -1639,8 +1639,8 @@ function KairoMessage({
                 title={voto === "mala" ? t("app.thanks") : t("app.bad")}
                 aria-label={t("app.bad")}
                 aria-pressed={voto === "mala"}
-                className={`grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
-                  voto === "mala" ? "border-acento/50 bg-acento/10 text-fg" : "border-line text-muted hover:border-line-hi hover:text-fg"
+                className={`kairo-pulgar grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
+                  voto === "mala" ? "border-acento/60 bg-acento/15" : "border-line text-muted hover:border-line-hi hover:text-fg"
                 }`}
               >
                 <PulgarAbajo className="h-3.5 w-3.5" />

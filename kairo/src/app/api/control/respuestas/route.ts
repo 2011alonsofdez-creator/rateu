@@ -53,6 +53,13 @@ const EXAMEN: Pregunta[] = [
     p: "y cuántos años tiene?",
     debe: /\b31\b/,
   },
+  // Cambio de tema (10-12): después del nogal, "qué es un seto" va del seto.
+  {
+    antes: ["qué es un nogal", "El nogal es un árbol de hoja caduca que da nueces; su madera es muy apreciada en carpintería."],
+    p: "qué es un seto",
+    debe: /\bseto\b/i,
+    noDebe: /^[^.\n]*\bnogal/i,
+  },
   { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b (obtuvo|logr[oó]|consigui[oó]|sac[oó]|gan[oó] con)[^.\n]{0,20}\b1[89]\d escaños)/i },
 ];
 
