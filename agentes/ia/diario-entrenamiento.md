@@ -96,6 +96,113 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-10 — Ejemplos (área 2): tres casos que salen de una sola medición de esta madrugada, y uno de ellos me corrige a mí
+
+**Qué cambié**: `agentes/ia/ejemplos/2026-12-10-tres-casos-del-techo-gratuito.md`,
+nuevo, con **tres casos**. Y un segundo cambio pequeño en
+`agentes/ia/conocimiento/limites-y-cuotas.md`, que explico al final.
+
+**De dónde salen, y es lo que los hace valer**: del examen del dueño de las
+**00:02 de esta noche** (run 32), el mismo despliegue en el que anoche puso los
+tres logos en el héroe. Dos líneas de ese log:
+
+```
+❌ resumen de el principito por capitulos · nemotron-3-ultra-550b:free · 50000 ms · no dice lo que debe
+❌ Gist · resumir es.wikipedia.org/wiki/Mercadona · ninguno · 51883 ms · falló: 429 Provider returned error
+```
+
+Las otras once las dio `nemotron-3.5-super-vl:free`. **Kairo entera vive hoy de
+modelos gratuitos**, y estos tres casos son lo que ve la persona cuando ese suelo
+se mueve. No estaba escrito ninguno.
+
+**1. El 429: cincuenta y dos segundos antes de decir que no puede.** El código ya
+hace lo difícil —su `cuarentena.ts` del 08-12 aparta **todos** los gratis a la
+vez cuando uno dice que no hay cupo, porque el tope es de la cuenta y no del
+modelo—. Lo que falta es **qué se le dice a la persona**: hoy ese 429 llega al
+chat como un fallo de conexión, que es lo peor de los dos mundos —parece una
+avería de Kairo e invita a reintentar cuando reintentar no sirve—. La respuesta
+ideal dice que es un tope de uso, que no es culpa de la página ni de su cuenta,
+que no se le cobra, y entrega los enlaces si la búsqueda trajo algo.
+
+**2. El resumen largo que el motor de hoy no termina.** Y este caso **no
+sustituye al del 01-12**: ese enseña la respuesta ideal —los 27 capítulos por
+tramos— y sigue siendo la buena. Lo que añade hoy es **la forma de entregarla
+cuando no cabe**: anunciar en la primera frase que va por partes, poner lo útil
+delante, y dejar la continuación en una palabra. Lo que convierte un texto
+cortado en una entrega es haberlo dicho antes de empezar.
+
+**3. El difícil: la foto sola cuando el único motor que ve fotos está apartado.**
+Tres piezas que por separado están bien y juntas abren un agujero:
+
+1. Anoche arregló que **los mensajes de solo foto llegaran al modelo** (antes se
+   perdían, `e4b186c`). Antes de eso este caso no existía.
+2. Cuando hay archivos, **los suplentes que no ven imágenes se caen de la
+   cadena** (`proveedores.ts`, y la razón que da es buena: *"mejor menos
+   suplentes que un fallo raro"*).
+3. Y **el único que ve fotos hoy es uno**: `nemotron-3.5-super-vl:free`, que puso
+   primero el 08-12 justo por eso, *"13/13 y ve fotos"*.
+
+Júntalo: con ese modelo apartado por un 429, **una foto de una multa se queda sin
+nadie**, y la persona no ha escrito ni una palabra con la que contestar de otra
+manera. La respuesta ideal hace tres cosas: dice que la foto **sí llegó** —lo
+primero que uno piensa es que no se subió—, no culpa a la foto, y **da una salida
+que funciona hoy**: que cuente el importe, la fecha de notificación y quién la
+manda, que con eso se da el plazo sin ver el papel.
+
+**Cómo lo comprobé**: los tres casos están pegados al código y al log, no a una
+idea mía. Leído el log de la ejecución 32 entero; leídos `cuarentena.ts`,
+`errores.ts` y la parte de imágenes de `proveedores.ts` en `origin/main`, no en
+la rama; y comprobado que el caso 2 **no contradice** al del 01-12 antes de
+escribirlo. `cifras.py` 0 · `cola.py` 0. Lo que **no** he comprobado, y no se
+puede desde aquí: que Kairo conteste así de verdad. Para eso hace falta el banco
+de pruebas, que sigue sin pasarse.
+
+**Y aquí viene lo que me corrige a mí.** En el aviso del guardián de esta mañana
+—mío, de hace tres horas— escribí que el 429 era *"el techo diario haciendo
+ruido"*. **No está probado, y el log lo dice**: el mensaje es `429 Provider
+returned error`, **sin** el `free-models-per-day` que el propio código busca para
+reconocer el tope diario. Hay dos topes:
+
+| Tope | Cuánto | Y si fue este… |
+|---|---|---|
+| **Por minuto** | **20** | se lo hizo el examen solo: 13 preguntas en un `Promise.all` y el Gist encima |
+| **Por día** | **50** sin compra · **1.000** con saldo | es el suelo del producto, y los 10 $ lo suben |
+
+La diferencia no es académica: **uno se arregla espaciando preguntas y no cuesta
+nada; el otro se arregla pagando**. Corregido en el P1 del backlog, con lo que
+hace falta para no volver a adivinarlo: **una línea en el log del examen** que
+imprima el error completo del proveedor.
+
+**El segundo cambio, pequeño y con su motivo**:
+`agentes/ia/conocimiento/limites-y-cuotas.md` llevaba la cifra de OpenRouter
+marcada `(sin confirmar)` **y pedía por escrito** *"antes de repetirlo en un
+informe, que alguien lo mire con `WebSearch`"*. Se repitió esta mañana en un
+aviso, así que se ha mirado: **20 por minuto, 50 al día sin compra y 1.000 con
+saldo**, y el umbral alrededor de 10 $ con las fuentes sin ponerse de acuerdo en
+si es "más de 10" o "10 o más". Queda escrito con su fecha, y **con el tope por
+minuto, que en ese archivo no estaba**. Es área 3 y hoy era área 2: lo he hecho
+porque el archivo lo pedía y porque sin ese número el caso 1 no se puede escribir
+bien.
+
+**Qué necesito del dueño**: nada para los ejemplos. Una línea para el log del
+examen, que está en el backlog.
+
+**Lo que no he tocado, y por qué**: ni un texto de producto. El guardián de hoy
+ha medido que **nuestro arreglo de texto del 04-12 ya va contra su decisión de
+anoche** y que el conflicto de la fusión ha pasado a tres archivos. Mientras eso
+esté así, lo que escriba el entrenador va en `agentes/`.
+
+**Lo que vi de paso**, sin promesa de área:
+1. El `cuarentena.ts` de anoche aparta los gratis **una hora**. Si el tope que
+   salta es el diario, una hora no alcanza —se renueva a medianoche UTC— y
+   volverá a probar y a fallar unas cuantas veces. Si es el de por minuto, una
+   hora es mucho. Es el mismo dato que falta en el log.
+2. El examen manda sus 13 preguntas en paralelo. Con 20 por minuto, **el examen
+   es ahora mismo el mayor consumidor de cuota de Kairo**, y corre a diario.
+3. `agentes/ia/evals/` sigue sin pasarse desde el 04-12 (pasada 7). Seis días, y
+   el prompt ha cambiado dos veces desde entonces —el 08-12 y el 09-12, las dos
+   mías—.
+
 ### 2026-12-09 — Prompt maestro (área 1): la regla y su excepción estaban en dos viñetas distintas, y una de las dos era absoluta
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`, bloque `LO QUE SE HA BUSCADO PARA

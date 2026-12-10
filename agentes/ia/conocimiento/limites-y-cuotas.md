@@ -187,10 +187,28 @@ proveedor y que **la clave vale**. Un 401 o un 403 serían lo contrario; el cód
 los distingue (`veredictoDeClave`, en `api/estado/route.ts:78`).
 
 El cupo gratis de OpenRouter sube si la cuenta tiene saldo —el backlog del 15-11
-lo cifra en 10 $ para pasar de 50 a 1.000 peticiones al día—. **`(sin confirmar)`
-con fuente de hoy**: no se ha vuelto a comprobar en la web de OpenRouter el
-24-11, y los cupos de estos sitios cambian de mes a mes. Antes de repetirlo en
-un informe, que alguien lo mire con `WebSearch`.
+lo cifra en 10 $ para pasar de 50 a 1.000 peticiones al día—.
+
+**COMPROBADO EL 10-12, y este archivo lo pedía: *"antes de repetirlo en un
+informe, que alguien lo mire con `WebSearch`"*.** Se repitió en el aviso de esta
+mañana, así que se ha mirado. Dos cifras, las dos coincidentes en varias fuentes
+*(de resultados de búsqueda; desde la sede no se abre la web de OpenRouter)*:
+
+| Tope | Cuánto |
+|---|---|
+| **Por minuto** | **20 peticiones** a modelos `:free` |
+| **Por día** | **50** sin compra · **1.000** si la cuenta ha comprado saldo alguna vez |
+
+El umbral de la compra lo ponen las fuentes **alrededor de 10 $** y no coinciden
+en si es "más de 10 $" o "10 $ o más". Y la cuenta es **global**: la propia
+documentación dice que abrir más cuentas o más claves no sube nada.
+
+**Lo que esto añade, y es nuevo: el tope por minuto.** Hasta hoy este archivo
+solo hablaba del diario. Importa porque **el examen del dueño manda 13 preguntas
+en un solo `Promise.all`**, y eso solo ya roza los 20 por minuto. Cuando salga un
+`429`, antes de darlo por "techo diario" hay que mirar si el mensaje trae
+`free-models-per-day`: es lo que distingue el código (`lib/ia/cuarentena.ts`) y
+hoy el log del examen no lo imprime.
 
 ## 5. Lo que NO se puede saber desde la sede
 

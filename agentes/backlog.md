@@ -87,8 +87,33 @@ cuenta solo puede bajar.
   ```
 
   **El 429 es "has llegado al tope"**, y es la primera vez que se ve **en el
-  examen** y no en una cuenta nuestra. El 09-12 se escribió que *"los 10 $ son el
-  suelo del producto"*; hoy el suelo ha hecho ruido en la función que más tarda.
+  examen** y no en una cuenta nuestra.
+
+  **Y aquí me corrijo yo mismo, tres horas después, porque el aviso de esta
+  mañana decía más de lo que está probado.** Escribí *"el techo diario haciendo
+  ruido"*. El log dice `429 Provider returned error`, **sin** el
+  `free-models-per-day` que el propio código busca para reconocer el tope
+  diario (`lib/ia/cuarentena.ts`). Así que hay dos topes y el log no dice cuál
+  fue:
+
+  | Tope | Cuánto | Y si fue este… |
+  |---|---|---|
+  | **Por minuto** | **20** peticiones a los `:free` | se lo hizo el examen solo: manda **13 preguntas en un `Promise.all`** y el Gist encima |
+  | **Por día** | **50** sin compra · **1.000** con saldo | es el suelo del producto, y los 10 $ lo suben |
+
+  *(Las dos cifras comprobadas hoy con `WebSearch` y escritas en
+  `agentes/ia/conocimiento/limites-y-cuotas.md`, que era justo lo que ese
+  archivo pedía antes de volver a citarlas.)*
+
+  **La diferencia no es académica**: si fue el de por minuto, se arregla
+  espaciando las preguntas del examen y no cuesta nada; si fue el diario, se
+  arregla pagando. **Y para saberlo hace falta una línea tuya**: que el examen
+  imprima el texto completo del error del proveedor en vez de
+  `429 Provider returned error`. Con eso, el próximo 429 se clasifica solo.
+
+  Dicho lo cual, los 10 $ siguen pedidos por el motivo de siempre, que no
+  depende de esto: **50 respuestas al día para toda la casa** mientras la cuenta
+  no tenga saldo.
 
   **Los 10 $ llevan 25 días pedidos.** No es una mejora de calidad: es que la
   capa gratuita de OpenRouter da **50 respuestas al día para toda Kairo** hasta
