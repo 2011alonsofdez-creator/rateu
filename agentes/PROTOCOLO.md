@@ -100,6 +100,20 @@ git log --oneline origin/main..claude/kairo-agentes | wc -l
 Con el clon completo volvió a dar **117**, que era lo cierto. Un número con tres
 veces su valor real, publicado en un informe, es peor que no darlo.
 
+**Y hay una segunda trampa, más tonta y mucho más frecuente: la cuenta se mide
+antes de empujar y sale corta en uno.** Ha pasado **siete veces** entre el 01-12
+y el 10-12, siempre igual: se escribe el informe, se cuenta, y después se empuja
+el propio commit del informe, que ya no está en la cuenta. Cada vez se ha
+corregido en un commit siguiente, porque la historia publicada no se reescribe.
+
+Así que, si el turno va a publicar ese número, hay dos maneras de no fallar:
+
+1. **Medirlo después del `push`** —`git log --oneline origin/main..origin/claude/kairo-agentes | wc -l`,
+   con `origin/` en los dos lados— y corregirlo en un commit aparte si ya estaba
+   escrito.
+2. **No escribir el número** y dejar el comando. Un informe sin la cifra se lee
+   igual de bien; con la cifra mal, no.
+
 ### Si abres una tarea en el backlog (09-12)
 
 Va con su etiqueta en el titular: `[espera: dueño]`, `[espera: nosotros]` o

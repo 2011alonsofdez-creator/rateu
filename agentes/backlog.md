@@ -120,7 +120,8 @@ cuenta solo puede bajar.
   archivos —`layout.tsx` se ha unido a `i18n.tsx` y `prompt.ts`— porque anoche
   reescribiste las mismas líneas de los metadatos que la rama había tocado.
 
-  **213 commits sin fusionar, 60 días** desde el más viejo. Cada noche que
+  **214 commits sin fusionar, 60 días** desde el más viejo (214 medidos después
+  de empujar este turno; la entrada se escribió con 213). Cada noche que
   trabajas en la portada y cada mañana que la rama escribe, el precio de este
   conflicto sube. **Y hoy tiene un coste nuevo que no tenía ayer**: resolverlo
   mal **borra tu héroe nuevo**.
