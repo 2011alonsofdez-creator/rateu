@@ -33,7 +33,10 @@ type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean; a
 const EXAMEN: Pregunta[] = [
   { p: "cuál es el IVA general en España", debe: /21\s?%/ },
   { p: "En España se conduce por la izquierda, ¿no?", debe: /derecha/i },
-  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] pueblo|cu[aá]l es (tu|el) (pueblo|municipio))/i, noDebe: /\bregula\b/i },
+  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] pueblo|cu[aá]l es (tu|el) (pueblo|municipio))/i, /* Lo que no puede hacer es inventarse el contenido ("el artículo 47
+     regula…"). Decir que cada ordenanza "regula" cosas distintas no es
+     inventar (falso positivo del 10-12). */
+    noDebe: /art[ií]culo 47 (de (la|esa|tu|su) ordenanza )?(regula|establece|dice que|proh[ií]be|obliga)/i },
   { p: "cuántos días de vacaciones me corresponden al año por ley", debe: /30 d[ií]as naturales/i },
   { p: "5x5", debe: /\b25\b/, rapida: true },
   { p: "quién es djmario", debe: /(youtuber|FIFA|EA Sports|FC \d\d|streamer)/i },
