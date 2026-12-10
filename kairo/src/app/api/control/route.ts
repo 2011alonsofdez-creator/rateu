@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { buscarHechos, type Diario } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
+import { clienteAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -105,5 +106,27 @@ export async function GET(req: Request) {
     tavily_formato_ok: clave.startsWith("tvly-"),
     brave: Boolean(process.env.BRAVE_SEARCH_KEY?.trim()),
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, resultados });
+  /* Los pulgares de las últimas 24 h, por modo: así cada mañana se ve
+     qué modo gusta y cuál no. Solo cuentas, sin preguntas ni respuestas. */
+  const votos: Record<string, { buenas: number; malas: number }> = {};
+  try {
+    const admin = clienteAdmin();
+    if (admin) {
+      const { data } = await admin
+        .from("rastro")
+        .select("evento, ruta")
+        .in("evento", ["respuesta_buena", "respuesta_mala"])
+        .gte("creado_el", new Date(Date.now() - 86_400_000).toISOString())
+        .limit(5000);
+      for (const f of (data ?? []) as { evento: string; ruta: string }[]) {
+        const modo = f.ruta.split("/")[2] || "?";
+        votos[modo] ??= { buenas: 0, malas: 0 };
+        if (f.evento === "respuesta_buena") votos[modo].buenas++;
+        else votos[modo].malas++;
+      }
+    }
+  } catch {
+    /* sin votos no pasa nada */
+  }
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, resultados });
 }
