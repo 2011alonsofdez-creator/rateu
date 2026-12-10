@@ -79,5 +79,20 @@
   "pregunta": "¿Qué hago si pierden mi maleta en el aeropuerto?",
   "buscar": "(de hasta unos 1.500 €)",
   "cambiar": "(con un tope de unos 1.800 €)"
+ },
+ {
+  "pregunta": "Dame ideas para un trabajo de clase sobre el medio ambiente",
+  "buscar": "emisiones de C02",
+  "cambiar": "emisiones de CO₂"
+ },
+ {
+  "pregunta": "Dame un plan para aprender a tocar la guitarra solo",
+  "buscar": "de 3 u 4 acordes",
+  "cambiar": "de 3 o 4 acordes"
+ },
+ {
+  "pregunta": "Tengo 3 camisetas y 4 pantalones, ¿cuántas combinaciones puedo hacer?",
+  "buscar": "($3 \\times 4 = 12$)",
+  "cambiar": "(3 × 4 = 12)"
  }
 ]
