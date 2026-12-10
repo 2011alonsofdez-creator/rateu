@@ -64,6 +64,10 @@
 2026-12-08  examen run 31 (21:19)  fast    nvidia/nemotron-3.5-super-vl:free              extra  10
 2026-12-08  examen run 31 (21:19)  normal  nvidia/nemotron-3.5-super-vl:free              extra  1
 2026-12-08  examen run 31 (21:19)  gist    nvidia/nemotron-3.5-super-vl:free              extra  1
+2026-12-10  examen run 32 (00:02)  fast    nvidia/nemotron-3.5-super-vl:free              extra  10
+2026-12-10  examen run 32 (00:02)  normal  nvidia/nemotron-3.5-super-vl:free              extra  1
+2026-12-10  examen run 32 (00:02)  normal  nvidia/nemotron-3-ultra-550b-a55b:free         extra  1
+2026-12-10  examen run 32 (00:02)  fast    calculadora (no es un modelo)                  kairo  1
 
 # Con esto van **110 respuestas medidas en cuatro días** (04, 05, 06 y 08-12),
 # repartidas en **tres modelos distintos** -ERNIE, Nemotron 3.5 Super y
@@ -75,3 +79,51 @@
 # contesta cambia cada pocos días y no lo decide Kairo**. ERNIE contestó 63
 # respuestas y al día siguiente dejó de ser gratis. Depender de la lista de
 # gratuitos de un tercero no es un plan de capacidad: es una cola.
+
+
+# --- 10-12, quinto día de registro, y el día en que importa mas ---------
+#
+# Anoche, entre las 17:53 y las 21:09, el dueño puso en la portada una
+# tarjeta en el heroe con los **logos de Claude, Gemini y ChatGPT** y el
+# titulo *"Claude, Gemini y GPT, fusionados"*, y reescribio las dos
+# descripciones sociales para decir *"Claude, Gemini y GPT en un solo
+# asistente en español"*. O sea que la pregunta de veintiocho dias -clave
+# de pago o quitar los tres nombres- **esta contestada: los nombres se
+# quedan, y ahora con sus logos**.
+#
+# El examen de esa misma noche (run 32, 00:02) contesto asi:
+#
+#   11 de 13 respuestas  ->  nvidia/nemotron-3.5-super-vl:free
+#    1 de 13             ->  nvidia/nemotron-3-ultra-550b-a55b:free (50 s)
+#    1 de 13             ->  la calculadora (5x5, 28 ms)
+#   Claude, Gemini, GPT  ->  **ninguna**
+#
+# Y eso **no es el orden de la cadena**: en `fast`, las diez Gemini van
+# primero, luego `gpt:gpt-5-mini`, luego `claude:claude-haiku-5-5`, y los
+# gratuitos van **al final**. Si alguno de los tres tuviera clave y cuota,
+# habria contestado antes que el Nemotron. Contesto el Nemotron las once
+# veces.
+#
+# Van **123 respuestas medidas en cinco dias** (04, 05, 06, 08 y 10-12)
+# -122 de modelos y una de la calculadora-, repartidas asi:
+#
+#    56  baidu/ernie-5.5-flash-preview:free
+#    47  nvidia/nemotron-3.5-super-vl:free
+#    11  nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+#     7  nvidia/nemotron-3.5-lightning:free
+#     1  nvidia/nemotron-3-ultra-550b-a55b:free
+#
+# **Cinco modelos distintos, los cinco `:free` de OpenRouter.** De Claude,
+# GPT y Gemini, **cero en los cinco dias**.
+#
+# Y una correccion de la cuenta de este mismo archivo, que se queda escrita
+# porque el registro no se reescribe: el cierre del 08-12 decia *"tres
+# modelos distintos"*. Eran **cuatro** -se dejaba el Lightning del 04-12,
+# que esta en las lineas 38-39 de este archivo-. Contado hoy con un script
+# de a mano.
+#
+# Y hay un dato nuevo que no estaba en ningun registro anterior: el Gist de
+# hoy murio con **`429 Provider returned error`** a los 51,9 s. El 429 es el
+# tope del proveedor. Es la primera vez que el techo de la capa gratuita se
+# ve **en el examen** y no en un calculo: el 09-12 se escribio que *"los 10 $
+# son el suelo del producto"*; hoy el suelo ha hecho ruido.

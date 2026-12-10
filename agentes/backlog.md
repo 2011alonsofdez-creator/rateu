@@ -27,6 +27,104 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔴 Contestaste la pregunta de la portada poniendo los tres logos en el héroe. El examen de esa misma noche no trajo ni una respuesta de los tres.** `[origen: guardian 2026-12-10]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno en producción —la portada y las claves
+  son tuyas—. Lo nuestro ya está hecho y es lo que sostiene esta entrada: el
+  registro de motores está alimentado con lo de hoy y `motores.py` cantó la
+  frase nueva del héroe sin que nadie le dijera dónde mirar.
+
+  Anoche, entre las **20:57 y las 21:09**, tres commits:
+
+  | Commit | Qué puso |
+  |---|---|
+  | `676f3bf` 20:57 | una tarjeta en el héroe: *"Claude, Gemini y GPT, fusionados"*, enlazada a los modos |
+  | `32fb36c` 21:04 | los **logos de verdad** de Claude, Gemini y ChatGPT en esa tarjeta |
+  | `8bfc709` 21:09 | los logos servidos desde Kairo (lobehub, MIT) en vez de pedir favicons |
+
+  Y antes, a las **17:56** (`c1500c1`), las dos descripciones sociales pasaron de
+  *"Tres modelos, una sola IA"* a **"Claude, Gemini y GPT en un solo asistente en
+  español"**. La de Google sigue diciendo *"Kairo usa Claude, Gemini y GPT a la
+  vez"*, intacta desde hace 50 días.
+
+  **Así que la pregunta de veintiocho días está contestada**: los tres nombres se
+  quedan, y ahora con sus logos. Esto no es un reproche —es tu producto y es una
+  decisión legítima—. Es que la decisión **tiene una consecuencia medible**, y
+  hoy se ha medido:
+
+  **Tu examen de las 00:02 de esta noche** (run **32**, el mismo despliegue):
+
+  | Quién contestó | Cuántas |
+  |---|---|
+  | `nvidia/nemotron-3.5-super-vl:free` | **11** de 13 |
+  | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1 (el resumen por capítulos, 50 s) |
+  | la calculadora | 1 (`5x5`, 28 ms) |
+  | **Claude, Gemini o GPT** | **ninguna** |
+
+  **Y no es el orden de la cadena**, que es la objeción obvia: en `fast` van
+  **diez Gemini primero**, después `gpt:gpt-5-mini` y `claude:claude-haiku-5-5`,
+  y **los gratuitos van al final** (`cadenaDe()` = `CADENAS[nivel]` y luego
+  `modelosExtra()`). Si alguno de los tres tuviera clave y cuota, habría
+  contestado **antes** que el Nemotron. Contestó el Nemotron **once veces**.
+
+  Con esto el registro va por **123 respuestas medidas en cinco días** (04, 05,
+  06, 08 y 10-12), en **cinco modelos distintos, todos `:free` de OpenRouter**, y
+  **cero** de Claude, Gemini y GPT.
+
+  **Lo que hace falta para que la portada sea verdad**: una clave de pago de
+  Anthropic o de OpenAI. Nada más. No hay que quitar nada ni reescribir nada: con
+  la clave puesta, la tarjeta del héroe es cierta el mismo día.
+
+- **🟡 Y el segundo dato de esa noche, que es el techo haciendo ruido: el Gist murió con un 429 del proveedor.** `[origen: guardian 2026-12-10]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno. El 429 lo pone el proveedor y lo quita
+  una cuenta con saldo. Lo nuestro —medirlo y dejarlo escrito— está hecho en
+  `agentes/comprobar/motores-vistos.txt`.
+
+  En el mismo run 32:
+
+  ```
+  ❌ Gist · resumir es.wikipedia.org/wiki/Mercadona · ninguno · 51883 ms
+     · falló: 429 Provider returned error
+  ```
+
+  **El 429 es "has llegado al tope"**, y es la primera vez que se ve **en el
+  examen** y no en una cuenta nuestra. El 09-12 se escribió que *"los 10 $ son el
+  suelo del producto"*; hoy el suelo ha hecho ruido en la función que más tarda.
+
+  **Los 10 $ llevan 25 días pedidos.** No es una mejora de calidad: es que la
+  capa gratuita de OpenRouter da **50 respuestas al día para toda Kairo** hasta
+  que se compran, y hoy una función se ha quedado sin respuesta por eso.
+
+- **🟡 Nuestro arreglo de texto del 04-12 ahora va CONTRA tu decisión de anoche, y el conflicto de la fusión ha pasado a tres archivos.** `[origen: guardian 2026-12-10]` `[espera: dueño]`
+  **El trozo que no te espera**: **este sí tiene trozo nuestro, y es la mitad de
+  la entrada**. Cuando fusiones, nuestro lado de `land.kicker` y de la
+  descripción de `layout.tsx` **hay que descartarlo**, no conservarlo. Queda
+  dicho aquí para que el constructor no lo defienda por ser nuestro, y para que
+  tú no tengas que acordarte.
+
+  El 04-12, con la portada prometiendo tres motores que nadie había visto
+  contestar, la rama cambió seis textos a **"varios motores de IA"** y la
+  descripción de Google a *"Kairo usa varios motores de IA"*. Era lo honrado con
+  el dato de entonces.
+
+  **Anoche tú decidiste lo contrario, y con más fuerza que antes.** Así que hoy
+  nuestro cambio no es una mejora pendiente de publicar: es una **corrección en
+  dirección contraria a la tuya**, esperando dentro de un conflicto.
+
+  | Clave | La rama | `main`, desde anoche |
+  |---|---|---|
+  | `land.kicker` | *"Varios motores de IA — un solo asistente"* | **"Hecho en España"** |
+  | `layout.tsx` `description` | *"Kairo usa varios motores de IA…"* | *"Kairo usa Claude, Gemini y GPT a la vez…"* |
+  | `land.fuseT` | (no existe) | **"Claude, Gemini y GPT, fusionados"** |
+
+  **Y el conflicto ha crecido**: medido hoy con `git merge-tree`, son **tres**
+  archivos —`layout.tsx` se ha unido a `i18n.tsx` y `prompt.ts`— porque anoche
+  reescribiste las mismas líneas de los metadatos que la rama había tocado.
+
+  **213 commits sin fusionar, 60 días** desde el más viejo. Cada noche que
+  trabajas en la portada y cada mañana que la rama escribe, el precio de este
+  conflicto sube. **Y hoy tiene un coste nuevo que no tenía ayer**: resolverlo
+  mal **borra tu héroe nuevo**.
+
 - **🟡 Tu examen sigue en rojo, y el fallo ya no es del examen: hoy un resumen por capítulos se queda sin respuesta después de 48 segundos.** `[origen: guardian 2026-12-09]` `[espera: dueño]`
   **El trozo que no te espera**: la pregunta del resumen por capítulos entra en el banco de pruebas, para que este fallo tenga una prueba nuestra y no dependa de que tu examen esté verde. La ruta y el tope son tuyos.
   Anoche arreglaste el minuto —Gist en su propia llamada, *"examen dentro del
