@@ -96,6 +96,85 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-11 — Conocimiento (área 3): el fallo de cuatro días tiene dos números y están en el código
+
+**Qué cambié**: dos archivos de `agentes/ia/conocimiento/`.
+
+1. **`limites-y-cuotas.md`**: dos apartados nuevos, el **7** —el presupuesto de
+   tiempo de una respuesta— y el **8** —la voz tiene su propia cuota y nadie la
+   mira—.
+2. **`creditos-y-planes.md`**, en `## Qué sabe hacer Kairo`: **tres funciones que
+   no estaban** —los avisos de plazos, la lectura en voz alta y los pulgares—,
+   cada una con su archivo.
+
+**Por qué el apartado 7, que es el del día.** El resumen por capítulos lleva
+**cuatro exámenes seguidos sin salir**, y en los informes se ha llamado "el
+modelo", "el tope" y "el presupuesto de tiempo" sin que nadie fuera a buscar el
+número. Está, y son dos:
+
+| Qué | Cuánto | Dónde |
+|---|---|---|
+| Lo que tiene cada modelo para **empezar** | **25 s** | `proveedores.ts:638`, `pet.plazoInicio ?? 25_000` |
+| Lo mismo **en el examen** | **20 s** | `api/control/respuestas/route.ts:109`, `Math.min(20_000, quedan)` |
+| Lo largo que puede escribir un resumen por capítulos | **16.000 tokens** | `especialistas.ts:62`, con su comentario: *"un resumen por capítulos no cabe en 4.000"* |
+| La llamada entera del chat | **60 s** | `api/chat/route.ts:67` |
+
+**Y con eso la cuenta sale**: si un modelo no empieza se le espera 20 s en el
+examen y se pasa al siguiente, así que **dos que no empiezan se comen el
+minuto**. Lo medido: `ninguno` **44.318 ms** hoy, `ninguno` 48.001 el 08-12 y el
+Ultra con respuesta incompleta a los 50.000 el 10-12. **44.318 son casi
+exactamente dos esperas de 20 s más lo que tarda en rendirse.**
+
+Lo que esto cierra, y es lo que me importa: **con tres configuraciones distintas
+del especialista el tiempo no se ha movido** —44, 48 y 50 segundos—. No es el
+modelo. Es que **pedir 16.000 tokens a un modelo gratuito no cabe en un minuto**,
+y eso no lo arregla cambiar de suplente. Lo arregla no intentar que quepa, que es
+exactamente el caso 2 del ejemplo de ayer.
+
+**Lo que dejé marcado como `(sin confirmar)`**, porque no se puede medir desde
+aquí: si en el chat pasa lo mismo que en el examen. El chat usa el valor por
+defecto, **25 s**, no 20, y encima gasta tiempo buscando antes, así que **el
+margen es menor, no mayor**. Nadie lo ha medido desde dentro del chat.
+
+**El apartado 8 sale de tirar del hilo de la voz**, y es un punto ciego nuevo: la
+lectura en voz alta usa un **modelo de voz de Gemini** (`gemini-3.8-flash-tts`,
+cambiable con `KAIRO_MODELO_VOZ`), que es **otra cuota** distinta de la del chat.
+Dos cosas: que los Gemini del chat estén agotados no deja muda a Kairo por sí
+solo —son contadores distintos—, pero **la voz depende de Gemini, y Gemini no ha
+contestado ni una vez en las 123 respuestas medidas**. Si esa clave está agotada,
+**la voz no suena y no lo comprueba nada**: ni el examen, ni `probar-portada`, ni
+`revisar.yml`. Queda `(sin confirmar)`: no se ha visto fallar, tampoco funcionar.
+
+**Y las tres funciones que faltaban en `## Qué sabe hacer Kairo`.** La peor
+ausencia son **los avisos de plazos**: el archivo decía que Paperwork lee el
+papel y se quedaba ahí, cuando lo que de verdad distingue a Kairo es que
+**después avisa**, por cajones de 7, 3, 1 y 0 días, cada uno una sola vez
+(`lib/papeles/plazos.ts`, `0014_plazos.sql`). Es la función que sostiene
+`/avisos-de-plazos` y la única que el informe de crecimiento del 08-12 dejó
+marcada como **intacta** frente a la competencia. Llevaba sin estar escrita en la
+base de conocimiento.
+
+**Cómo lo comprobé**: todo sale de leer `origin/main`, no la rama —`proveedores.ts`,
+`especialistas.ts`, `api/control/respuestas/route.ts`, `api/chat/route.ts`,
+`api/voz/route.ts`, `voz-gemini.ts`, `plazos.ts` y `0022_rastro.sql`— y cada
+número de los apartados nuevos lleva su archivo y su línea. Los tiempos del
+examen, del log de las ejecuciones 31, 32 y 33. `cifras.py` 0 · `cola.py` 0.
+
+**Qué necesito del dueño**: nada para esto. Pero el apartado 7 le da la cifra que
+le faltaba a la petición de siempre: **si quiere el resumen por capítulos, el
+camino no es otro suplente, es entregar por tramos** —o un presupuesto de tiempo
+que no cabe en una petición HTTP—.
+
+**Lo que vi de paso**, sin promesa de área:
+1. El examen no dice **cuántos** modelos lo intentaron antes de rendirse: el log
+   pone `ninguno`. Con ese dato se sabría si son dos esperas de 20 s o algo
+   distinto, y es la misma línea de log que ya está pedida para el error del 429.
+2. `KAIRO_ESPECIALISTAS` se configura en Vercel y el código trae una lista
+   predeterminada. **Desde aquí no se puede saber qué especialistas hay puestos
+   de verdad**, así que el apartado 7 habla del código, no de lo que corre.
+3. El banco de pruebas lleva **siete días** sin pasarse (última pasada, la 7, el
+   04-12), y el prompt ha cambiado dos veces dentro desde entonces.
+
 ### 2026-12-10 — Ejemplos (área 2): tres casos que salen de una sola medición de esta madrugada, y uno de ellos me corrige a mí
 
 **Qué cambié**: `agentes/ia/ejemplos/2026-12-10-tres-casos-del-techo-gratuito.md`,

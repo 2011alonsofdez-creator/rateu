@@ -1,6 +1,8 @@
 # Límites y cuotas de los motores de Kairo
 
-**Última revisión: 2026-12-02** (apartado 0, nuevo, que cambia la conclusión
+**Última revisión: 2026-12-11** (apartados 7 y 8, nuevos: el presupuesto de
+tiempo de una respuesta y la cuota de la voz; y el 10-12, los topes de OpenRouter
+comprobados). Antes, el **2026-12-02** (apartado 0, que cambia la conclusión
 práctica de todo lo demás). **Escrito el 2026-11-24.** Lo escribió `kairo-entrenador` (área 3) el
 2026-11-24, después de que el guardián encontrara a Kairo muda cuatro días
 seguidos y de descubrir que **la pregunta que llevábamos 39 días dándonos por
@@ -241,3 +243,77 @@ Y la regla de fondo, que vale para el prompt: **del cupo se habla sin
 inventarse la hora.** Kairo no sabe cuándo se le renueva la cuota —depende de la
 configuración de quien la lleva— así que no promete "vuelve en una hora". Dice
 que se ha agotado, que se renueva sola y que no es culpa de la pregunta.
+
+## 7. El presupuesto de tiempo de una respuesta (11-12)
+
+**Por qué existe esta sección.** Hay una función del producto que lleva **cuatro
+exámenes seguidos sin salir** —el resumen por capítulos— y hasta hoy se decía
+"es el modelo" o "es el tope". Está en el código, con dos números, y conviene
+que los sepa quien escriba el prompt o un ejemplo.
+
+### Los números, con su línea
+
+| Qué | Cuánto | Dónde |
+|---|---|---|
+| Lo que tiene **cada modelo para EMPEZAR** a contestar | **25 s** | `lib/ia/proveedores.ts:638` — `pet.plazoInicio ?? 25_000` |
+| Lo mismo, **en el examen diario** | **20 s** | `api/control/respuestas/route.ts:109` — `Math.min(20_000, quedan)` |
+| Lo que dura entera una llamada del **chat** | **60 s** | `api/chat/route.ts:67` — `maxDuration = 60` |
+| Lo que dura entera una llamada de **voz** | **30 s** | `api/voz/route.ts` |
+| Lo largo que puede escribir un **resumen por capítulos** | **16.000** tokens de salida | `lib/ia/especialistas.ts:62` — `salidaMinima("libros")`, con el comentario *"un resumen por capítulos no cabe en 4.000"* |
+
+### La cuenta que explica el fallo
+
+Si un modelo no empieza, se le espera **25 s** (20 en el examen) y se pasa al
+siguiente. **Dos modelos que no empiezan se comen el minuto entero**, y lo
+medido encaja con eso:
+
+| Examen | Resultado | Tiempo |
+|---|---|---|
+| 31 (08-12) | `ninguno` | 48.001 ms |
+| 32 (10-12) | `nemotron-3-ultra-550b:free`, respuesta incompleta | 50.000 ms |
+| 33 (11-12) | `ninguno` | 44.318 ms |
+
+**44.318 ms son casi exactamente dos esperas de 20 s más lo que tarda en
+rendirse.** Y entre el 32 y el 33 el dueño cambió el suplente del especialista
+—Gemma 4 31B en vez del Ultra—, o sea que **con tres configuraciones distintas
+el tiempo no se mueve**: 44, 48 y 50 segundos. No es el modelo: es que pedir
+**16.000 tokens** a un modelo gratuito no cabe en un minuto.
+
+### Lo que esto significa para lo que Kairo dice
+
+Una respuesta que no cabe en el tiempo que hay **no se arregla eligiendo otro
+modelo**: se arregla **no intentando que quepa**. Está escrito con su respuesta
+ideal en `agentes/ia/ejemplos/2026-12-10-tres-casos-del-techo-gratuito.md`, caso
+2: anunciar en la primera frase que va por tramos, dar los primeros capítulos y
+dejar la continuación en una palabra. Lo que convierte un texto cortado en una
+entrega es haberlo dicho antes de empezar.
+
+### Lo que NO está comprobado
+
+- **Si en el chat pasa lo mismo que en el examen.** El examen da 20 s por modelo;
+  el chat usa el valor por defecto, **25 s**, y encima gasta tiempo en buscar
+  antes. Así que en el chat el margen es **menor**, no mayor. Nadie lo ha medido
+  desde dentro del chat. `(sin confirmar)`
+- **Cuántos modelos llega a probar** antes de rendirse. El log del examen dice
+  `ninguno`, no cuántos lo intentaron. Con esa línea se sabría si son dos esperas
+  de 20 s o algo distinto.
+
+## 8. La voz tiene su propia cuota, y nadie la mira (11-12)
+
+La lectura en voz alta (`api/voz/route.ts` + `lib/ia/voz-gemini.ts`) usa un
+modelo **de voz de Gemini** —`gemini-3.8-flash-tts` por defecto, cambiable con
+`KAIRO_MODELO_VOZ`—, no los modelos del chat. Dos consecuencias:
+
+1. **Es otra cuota.** Que los Gemini del chat estén agotados no deja muda a
+   Kairo por sí solo, y que la voz funcione no dice nada del chat. Son contadores
+   distintos.
+2. **Pero depende de Gemini**, y Gemini no ha contestado **ni una vez** en las
+   123 respuestas medidas del registro de motores. Si esa clave está agotada o no
+   está, **la voz no suena**, y eso **no lo comprueba nada**: ni el examen, ni
+   `probar-portada`, ni `revisar.yml`. `(sin confirmar)`: no se ha visto fallar,
+   tampoco funcionar.
+
+Y un tope que sí está medido y es del propio código: **60 trozos cada 10 minutos
+por persona**, unos 30.000 caracteres, con el motivo escrito al lado —la cuota de
+voz es una para todos, así que sin tope una sola cuenta podía dejar sin voz a
+todo el mundo—.

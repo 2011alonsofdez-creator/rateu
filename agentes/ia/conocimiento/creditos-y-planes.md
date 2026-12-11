@@ -1,6 +1,6 @@
 # Créditos y planes de Kairo
 
-**Última revisión**: 2026-11-06 · Revisar cuando cambien `kairo/src/lib/ia/config.ts`
+**Última revisión**: 2026-12-11 · Revisar cuando cambien `kairo/src/lib/ia/config.ts`
 o `kairo/src/lib/planes.ts`, y antes de encender la tienda de pagos.
 
 **El 05-11 el dueño dobló la escala entera y este archivo tardó un día en
@@ -129,7 +129,22 @@ Confirmado por las rutas que existen en `kairo/src/app`:
 - **Chat** con cuatro niveles de esfuerzo: Rápido, Normal, Forja y MEGA.
 - **Co-Works**: encargos que se ejecutan solos a una hora fija.
 - **Paperwork**: lee un papel oficial y dice qué quieren, cuánto y para cuándo.
+- **Avisos de plazos** (añadido aquí el 11-12, y llevaba sin estar): después de
+  leer el papel, Kairo **avisa antes de que venza**. Los avisos van por cajones
+  —**7, 3, 1 y 0 días**— y cada uno se manda **una sola vez**
+  (`lib/papeles/plazos.ts`, `0014_plazos.sql`). El texto es *"Quedan N días"*,
+  *"Vence mañana"* o *"Vence HOY"*. Llegan por **Telegram** si está puesto, y si
+  no, como aviso dentro de Kairo. Es la única función del producto que ningún
+  competidor hace igual, y es la que sostiene `/avisos-de-plazos`.
 - **Gist**: resume un vídeo o una página.
+- **Lectura en voz alta** (añadido el 11-12): lee la respuesta con una voz de
+  Gemini (`api/voz/route.ts`). **Solo con sesión**, y con tope de 60 trozos cada
+  10 minutos por persona. Usa una cuota distinta de la del chat: ver el apartado
+  8 de `limites-y-cuotas.md`.
+- **Pulgares** en cada respuesta (añadido el 11-12, suyo del 09-12): se cuentan
+  **anónimos** —solo el voto y el modo, nunca la pregunta ni la respuesta— y el
+  navegador recuerda cuál pulsaste (`api/rastro/route.ts`, eventos
+  `respuesta_buena` y `respuesta_mala`).
 - **Mentes**: asistentes personalizados con instrucciones propias.
 - **Memoria**: recuerda cosas de una conversación a otra.
 - **Conectores** y **Team**: existen como sección de la aplicación.
