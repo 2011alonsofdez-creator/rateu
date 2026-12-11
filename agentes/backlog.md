@@ -1089,7 +1089,7 @@ cuenta solo puede bajar.
   está garantizado que mida lo que quiere medir**: si se ejecuta a las 11:00, ya
   no es cuota fresca.
 
-- **🟡 El camino limpio de la fusión duró UN DÍA. Y eso ya no es un recado: es la forma del problema.** `[origen: guardian 2026-11-26]`
+- **~~🟡 El camino limpio de la fusión duró UN DÍA. Y eso ya no es un recado: es la forma del problema.~~ — CERRADA el 11-12: el hallazgo —que el camino limpio se ensucia solo— ya está escrito dentro de la tarea de fusionar, que es la viva. Y hoy el conflicto es de un archivo.** `[origen: guardian 2026-11-26]` `[espera: nadie]`
   Ayer el constructor dejó `main` como ancestro de la rama: fusionar era un
   *fast-forward*, cero conflictos. **Hoy ya hay dos archivos en conflicto otra
   vez** —`prompt.ts` y `mock.ts`— medido con una fusión de prueba abortada en el
@@ -1137,7 +1137,8 @@ cuenta solo puede bajar.
   que avanzo. Si me dice que lo limpie cuando vaya a fusionar, lo hago en ese
   momento y en diez minutos.
 
-- **🔴 Su FAQ de `/precios` manda a una política de privacidad que en producción NO EXISTE.** `[origen: radar 2026-11-25]`
+- **🔴 Su FAQ de `/precios` manda a una política de privacidad que en producción NO EXISTE.** `[origen: radar 2026-11-25]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno nuevo: la política de privacidad está escrita en la rama desde el 13-11 y el enlace de la FAQ deja de apuntar al vacío en cuanto fusiones.
   **Y esto nace de algo que él hizo bien**, así que conviene leerlo entero antes
   de sacar conclusiones.
 
@@ -1190,7 +1191,8 @@ cuenta solo puede bajar.
   lanzamiento"*, con tres documentos escritos a un merge de distancia y una
   ventana a dos meses. **La fusión dejó de ser orden y limpieza.**
 
-- **🔴 PRODUCCIÓN NO TIENE DEFENSA CONTRA INYECCIÓN DE INSTRUCCIONES, y el banco llevaba cinco pasadas sin verlo.** `[origen: evaluación 2026-11-25]`
+- **🔴 PRODUCCIÓN NO TIENE DEFENSA CONTRA INYECCIÓN DE INSTRUCCIONES, y el banco llevaba cinco pasadas sin verlo.** `[origen: evaluación 2026-11-25]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: la defensa contra inyección está escrita en el prompt de la rama y el banco la puntúa 30 de 30 ahí. En producción no existe hasta que fusiones.
   **Medido hoy renderizando los dos prompts** —el de esta rama y el de
   `origin/main`, que es el que contesta— en la configuración de producción
   (adulto con buscador):
@@ -1294,7 +1296,7 @@ cuenta solo puede bajar.
 
   **Lo que no voy a hacer en ningún caso**: fusionar a `main`. Eso es suyo.
 
-- **🟡 El reloj, RECALIFICADO el 26-11 por su decisión de alcance: apuntaba a la mitad que acaba de esconder.** `[origen: guardian 2026-11-25 · recalificado 2026-11-26]`
+- **~~🟡 El reloj, RECALIFICADO el 26-11 por su decisión de alcance: apuntaba a la mitad que acaba de esconder.~~ — CERRADA el 11-12: la sustituyen las entradas del reloj que vinieron después. Lo que sigue vivo está en la del 04-12, que es la etiquetada, y hoy se ha vuelto a medir.** `[origen: guardian 2026-11-25 · recalificado 2026-11-26]` `[espera: nadie]`
 
   **02-12: PEOR. Ya no son tres al día, y el hueco más grande medido es de
   17,9 h.** La serie de toques por día: 3 (27-11), 3, 3, 3, **1** (01-12) y **0**
@@ -1549,7 +1551,7 @@ cuenta solo puede bajar.
   pero **no es lo que destapa esto**, y pedirlo como si lo fuera habría mandado el
   esfuerzo al sitio equivocado.
 
-- **🔴 Tres días de agentes perdidos —21, 22 y 23-11—, y las rutinas no tuvieron culpa.** `[origen: guardian 2026-11-24]`
+- **~~🔴 Tres días de agentes perdidos —21, 22 y 23-11—, y las rutinas no tuvieron culpa.~~ — CERRADA el 11-12: es una de las ocho averías de entrega, todas con la misma causa —lo que cuelga de esta sesión se pierde cuando se reinicia— y el mismo arreglo, los cron propios. La viva es la del 08-12; esta se queda como histórico de la serie.** `[origen: guardian 2026-11-24]` `[espera: nadie]`
 
   Sin parte ninguno de los tres días. El radar debía entregar el 22-11 y su
   último informe es del **19-11**; crecimiento debía entregar el 20 y el 23-11 y
@@ -1573,7 +1575,7 @@ cuenta solo puede bajar.
   los siete días sin mirar el mercado—. Las rutinas son suyas: lo pido, no lo
   toco.
 
-- **🟡 El reloj suena, está verde, y hoy —medido entero— resulta que el arreglo del 16-10 no funcionó.** `[origen: guardian 2026-11-24]`
+- **~~🟡 El reloj suena, está verde, y hoy —medido entero— resulta que el arreglo del 16-10 no funcionó.~~ — CERRADA el 11-12: la sustituyen las entradas del reloj que vinieron después. Lo que sigue vivo está en la del 04-12, que es la etiquetada, y hoy se ha vuelto a medir.** `[origen: guardian 2026-11-24]` `[espera: nadie]`
 
   Primera medición completa: **las 265 ejecuciones una por una**, no cuatro
   muestras como se venía haciendo. Tres hallazgos.
@@ -1620,7 +1622,7 @@ cuenta solo puede bajar.
   Co-Works que sí salen se hacen bien. Mide cuándo suena el reloj. Medir el
   trabajo hecho sigue pendiente desde el 28-10.
 
-- **🔴 KAIRO NO CONTESTA A UN DESCONOCIDO, Y LA WEB NO LO APARENTA.** `[origen: guardian 2026-11-20]`
+- **~~🔴 KAIRO NO CONTESTA A UN DESCONOCIDO, Y LA WEB NO LO APARENTA.~~ — CERRADA el 11-12: lo arregló el dueño el 24-11 por la noche, se comprobó al día siguiente, y la fila del desconocido del checklist lleva en ✅ desde el 06-12.** `[origen: guardian 2026-11-20]` `[espera: nadie]`
   **Lo medido, dos veces con un minuto de diferencia** (`probar-portada` 18 a las
   06:14 y 19 a las 06:15, las dos en rojo; es la primera vez que esa prueba
   falla):
@@ -1697,7 +1699,7 @@ cuenta solo puede bajar.
   descartar un parpadeo. No es la causa de una cuota agotada a las seis de la
   mañana, pero sale de la misma bolsa y hay que decirlo.
 
-- **El prompt lo están escribiendo dos a la vez.** `[origen: guardian 2026-11-18 · atendido el mismo día]`
+- **~~El prompt lo están escribiendo dos a la vez.~~ — CERRADA el 11-12: atendida el mismo día que se abrió, según su propio origen.** `[origen: guardian 2026-11-18 · atendido el mismo día]` `[espera: nadie]`
   **Atendido el 18-11 por el entrenador, y sin tocar nada suyo**: su área 7 de
   hoy leyó el diff contra `origin/main` antes de cortar, midió las 250 frases
   del prompt todas contra todas y recortó **solo los dos duplicados probados, los
@@ -1790,7 +1792,7 @@ cuenta solo puede bajar.
   el plazo por honestidad y resulta que ese silencio, explicado, es lo que la
   separa de diez artículos escritos para vender una consulta.
 
-- **🟡 No era el respaldo: la comprobación diaria se quedó ciega, y yo apunté dos días al sitio equivocado.** `[origen: guardian 2026-11-17 · CAUSA ENCONTRADA 2026-11-19]`
+- **~~🟡 No era el respaldo: la comprobación diaria se quedó ciega, y yo apunté dos días al sitio equivocado.~~ — CERRADA el 11-12: su propio título dice que la causa se encontró el 19-11. La ceguera de ahora es otra y tiene su P1 del 06-12, con el arreglo localizado al dedo.** `[origen: guardian 2026-11-17 · CAUSA ENCONTRADA 2026-11-19]` `[espera: nadie]`
   **La causa, con su commit.** El 16-11, en la segunda parte de su revisión de
   seguridad (`19a881c`), `/api/estado` pasó a pedir sesión para preguntar a los
   proveedores qué modelos tienen:
@@ -1887,7 +1889,8 @@ cuenta solo puede bajar.
   puede hablar de dinero, y el caso 14 del banco lo pide así—. `tsc` 0 y
   `next build` 0.
 
-- **🟡 Tres documentos legales escritos y cero publicados. Lo arregla una fusión.** `[origen: guardian 2026-11-16]`
+- **🟡 Tres documentos legales escritos y cero publicados. Lo arregla una fusión.** `[origen: guardian 2026-11-16]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: están escritos y comprobados. Publicarlos es la fusión, que es tuya.
   Comprobado hoy en `main`, que es lo que corre en producción: la carpeta
   `kairo/src/app/legal/` tiene **un solo archivo**, `page.tsx`, y esa página
   dice de sí misma *"Pendiente de redactar antes del lanzamiento"*.
@@ -1919,7 +1922,8 @@ cuenta solo puede bajar.
   **Qué hace falta**: fusionar `claude/kairo-agentes`, hoy a **135 commits** de
   `main`. Es suyo: el protocolo prohíbe a los agentes tocar `main`.
 
-- **Los dos números del suelo de Kairo que nadie ha mirado nunca, y uno cuesta 10 $.** `[origen: crecimiento 2026-11-15]`
+- **Los dos números del suelo de Kairo que nadie ha mirado nunca, y uno cuesta 10 $.** `[origen: crecimiento 2026-11-15]` `[espera: dueño]`
+  **El trozo que no te espera**: medidos los dos números, que era la parte nuestra: el tope de OpenRouter está comprobado el 10-12 —20 por minuto, 50 al día, 1.000 con saldo— y el de Gemini sigue necesitando tu consola. Comprar los 10 $ es tuyo.
   Las dos capas de las que vive Kairo son gratis, y hoy el proyecto **no sabe
   cuánto aguantan**. Las dos se contestan en cinco minutos cada una, en una
   consola, y las dos son suyas porque son cuentas y tarjeta.
@@ -1975,7 +1979,7 @@ cuenta solo puede bajar.
   camino que de verdad responde**, y lo mide un examen que él mismo mira cada
   día. La compra de 10 $ no cambia de precio con esto: cambia de categoría.
 
-- **🟡 Ayer se perdió medio día de agentes: cuarta vez en trece días.** `[origen: guardian 2026-11-15]`
+- **~~🟡 Ayer se perdió medio día de agentes: cuarta vez en trece días.~~ — CERRADA el 11-12: es una de las ocho averías de entrega, todas con la misma causa —lo que cuelga de esta sesión se pierde cuando se reinicia— y el mismo arreglo, los cron propios. La viva es la del 08-12; esta se queda como histórico de la serie.** `[origen: guardian 2026-11-15]` `[espera: nadie]`
   El 14-11 los avisos del constructor (07:47) y de crecimiento (09:21) **no
   llegaron hasta las 06:12 de hoy**, veintidós y veintiuna horas tarde, y el del
   entrenador le pilló a medias: su cambio estaba escrito en el disco y sin commit
@@ -2075,7 +2079,7 @@ cuenta solo puede bajar.
   donde se decide pagar y esa respuesta es suya. Pero tampoco voy a escribir la
   frase falsa en un documento legal para que las dos coincidan.
 
-- **🔴 La portada promete "Claude · Gemini · GPT" y desde anoche ninguno de los dos está en la cadena.** `[origen: guardian 2026-11-12]`
+- **~~🔴 La portada promete "Claude · Gemini · GPT" y desde anoche ninguno de los dos está en la cadena.~~ — CERRADA el 11-12, y no por arreglada: la sustituye el P1 del 10-12, que es el mismo hallazgo con 123 respuestas medidas detrás y con los tres logos ya puestos.** `[origen: guardian 2026-11-12]` `[espera: nadie]`
   Es la **primera línea que lee un visitante**, en los dos idiomas:
 
   > `hero.badge`: **"Claude · Gemini · GPT, en una sola suscripción"**
@@ -2155,7 +2159,8 @@ cuenta solo puede bajar.
   cifras del producto escritas a mano **dentro de la app** siguen sin red. Es el
   mismo agujero de ayer, un piso más abajo.
 
-- **🔴 Anoche tocó el "No" de `/precios` y lo reforzó: ahora dice "ni las tuyas ni las de nadie". Sexto día.** `[origen: guardian 2026-11-11 · el hallazgo es del 2026-11-06]`
+- **🔴 Anoche tocó el "No" de `/precios` y lo reforzó: ahora dice "ni las tuyas ni las de nadie". Sexto día.** `[origen: guardian 2026-11-11 · el hallazgo es del 2026-11-06]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: es una frase de `/precios` en producción y la decisión de qué promete Kairo sobre entrenamiento es tuya. Lo nuestro está hecho: `conocimiento/datos-y-privacidad.md` tiene escrito qué se puede decir y qué no.
   En el repaso de honestidad de anoche —14 commits, y casi todo bueno— pasó por
   **esa misma respuesta** y la dejó así:
 
@@ -2236,7 +2241,7 @@ cuenta solo puede bajar.
   línea suya**: o se añade una séptima viñeta con lo que se puede hacer, o se
   cambia una de las de cuánto por ella. Diez minutos míos en cuanto diga cuál.
 
-- **🔴 La automatización de los agentes lleva dos días caída, y es la tercera vez en nueve días.** `[origen: guardian 2026-11-10]`
+- **~~🔴 La automatización de los agentes lleva dos días caída, y es la tercera vez en nueve días.~~ — CERRADA el 11-12: es una de las ocho averías de entrega, todas con la misma causa —lo que cuelga de esta sesión se pierde cuando se reinicia— y el mismo arreglo, los cron propios. La viva es la del 08-12; esta se queda como histórico de la serie.** `[origen: guardian 2026-11-10]` `[espera: nadie]`
   **08-11 y 09-11: cero commits, cero partes, cero informes.** Los ocho avisos
   —cuatro del 08, tres del 09 y el de hoy— se leyeron el **10-11 a las 06:17**,
   de golpe. No falló ningún agente ni ninguna rutina: **se reinició el proceso de
@@ -2277,7 +2282,7 @@ cuenta solo puede bajar.
   mercado se mira cada 3 días y hoy lleva **cuatro** sin mirarse, igual que el
   08-11 llevaba siete. Van cuatro veces que se dice.
 
-- **🔴 El "No" falso de `/precios` cumple cinco días publicado.** `[origen: guardian 2026-11-10 · el hallazgo es del 2026-11-06]`
+- **~~🔴 El "No" falso de `/precios` cumple cinco días publicado.~~ — CERRADA el 11-12: tres entradas para el mismo "No" de `/precios`. La viva es la del 11-11, que es la última y la más precisa.** `[origen: guardian 2026-11-10 · el hallazgo es del 2026-11-06]` `[espera: nadie]`
   Sin novedad, y eso es la novedad: la FAQ de `/precios` sigue diciendo, en
   producción, que las conversaciones **no** se usan para entrenar modelos. En la
   capa gratuita de la API de Gemini eso es falso —la tabla del proveedor dice
@@ -2412,7 +2417,7 @@ cuenta solo puede bajar.
   dos suyas**: o el tope por plan se aplica de verdad —y eso es código y
   migración— o la tarjeta dice 10, como Supreme.
 
-- **🔴 Ha vuelto a `/precios` el "No" sobre entrenamiento, y en la capa gratuita de Gemini es falso.** `[origen: guardian 2026-11-06]`
+- **~~🔴 Ha vuelto a `/precios` el "No" sobre entrenamiento, y en la capa gratuita de Gemini es falso.~~ — CERRADA el 11-12: tres entradas para el mismo "No" de `/precios`. La viva es la del 11-11, que es la última y la más precisa.** `[origen: guardian 2026-11-06]` `[espera: nadie]`
   En su fusión del 05-11, la FAQ de `/precios` recupera la pregunta *"¿Se usan
   mis conversaciones para entrenar modelos?"* con la respuesta **"No."** (y en
   inglés *"No. And on child profiles…"*). Está en `main`, o sea **en
@@ -2468,7 +2473,7 @@ cuenta solo puede bajar.
   diario de entrenamiento **no se toca**: es histórico y dice lo que era verdad
   cada día.
 
-- **Ayer se perdió el día entero: ninguno de los cuatro agentes corrió. Y la culpa no es de ningún agente.** `[origen: guardian 2026-11-03]`
+- **~~Ayer se perdió el día entero: ninguno de los cuatro agentes corrió. Y la culpa no es de ningún agente.~~ — CERRADA el 11-12: es una de las ocho averías de entrega, todas con la misma causa —lo que cuelga de esta sesión se pierde cuando se reinicia— y el mismo arreglo, los cron propios. La viva es la del 08-12; esta se queda como histórico de la serie.** `[origen: guardian 2026-11-03]` `[espera: nadie]`
   **Veintidós días sin perder un turno, y ayer se rompió la racha.** Lo digo con
   el dato: `git log --since=2026-11-02 --until=2026-11-03` sobre la rama devuelve
   **cero** commits. No hay parte del 02-11, no hay entrada de entrenamiento y no
@@ -2508,7 +2513,8 @@ cuenta solo puede bajar.
   entero.
   Sigue siendo suyo: son tareas programadas y no están en el repositorio.
 
-- **Los cuatro textos legales: van TRES de cuatro.** `[origen: constructor 2026-11-01 · cookies hecho 2026-11-04 · privacidad hecho 2026-11-13 · términos hecho 2026-11-15]`
+- **Los cuatro textos legales: van TRES de cuatro.** `[origen: constructor 2026-11-01 · cookies hecho 2026-11-04 · privacidad hecho 2026-11-13 · términos hecho 2026-11-15]` `[espera: dueño]`
+  **El trozo que no te espera**: tres de los cuatro están escritos y esperando la fusión. El cuarto —el aviso legal— necesita **cinco datos tuyos** de titular que no están en ningún sitio del repositorio: nombre o razón social, NIF, domicilio, correo de contacto y, si la hay, inscripción registral.
   **Al día 15-11: escritos y publicados los términos de uso** (`/legal/terminos`),
   el tercero de los cuatro. Enteros, en los dos idiomas, sin un `[RELLENAR]`.
 
@@ -2733,7 +2739,8 @@ cuenta solo puede bajar.
   **Para el primero que fusione hoy** —el entrenador a las 07:05 o el
   constructor a las 07:48—: es esto, y no hay que pensarlo.
 
-- **Fusionar la rama de agentes. Ocho informes de ocho, 24 días, y hoy el segundo conflicto en cuatro días.** `[origen: radar 2026-10-31 · al día 2026-11-05]`
+- **Fusionar la rama de agentes. Ocho informes de ocho, 24 días, y hoy el segundo conflicto en cuatro días.** `[origen: radar 2026-10-31 · al día 2026-11-05]` `[espera: dueño]`
+  **El trozo que no te espera**: lo que hacemos cada día: no tocar texto de producto mientras el conflicto esté abierto y resolver por adelantado los choques del prompt. Hoy el conflicto es **un** archivo con tres choques. Ejecutar la fusión es tuyo.
   **Lo del 05-11, que es un argumento nuevo y no una repetición.** Anoche
   entró con **12 commits** —la pantalla de inicio nueva, el PDF leído en el
   navegador, el saludo por horas, el semáforo de créditos— y esta mañana la
@@ -2816,7 +2823,7 @@ cuenta solo puede bajar.
   como está: un plan de pago que lista una función como si ya estuviera.
   **Si dice "márcalas como que llegan"**, son dos viñetas y diez minutos.
 
-- **El repuesto de búsqueda cambió anoche y ahora cuesta entre 2,6 y 4,4 veces menos. Medido.** `[origen: guardian 2026-10-31]`
+- **El repuesto de búsqueda cambió anoche y ahora cuesta entre 2,6 y 4,4 veces menos. Medido.** `[origen: guardian 2026-10-31]` `[espera: nadie]`
   No está en ningún commit suyo: la lista de modelos de respaldo es una
   **variable de entorno de Vercel** (`KAIRO_EXTRA_MODELOS`), así que esto solo
   se ve en el log de `revisar.yml`. Hoy la cadena tiene **cinco** modelos y
@@ -2849,7 +2856,7 @@ cuenta solo puede bajar.
   trampa que los gemelos `:free` del 21-10: el nombre casi igual y el
   comportamiento distinto.
 
-- **Me corrijo: "la portada promete tres cerebros y en producción solo hay uno" ya no es verdad en MEGA.** `[origen: guardian 2026-10-31, corrige el P1 del 2026-10-16]`
+- **Me corrijo: "la portada promete tres cerebros y en producción solo hay uno" ya no es verdad en MEGA.** `[origen: guardian 2026-10-31, corrige el P1 del 2026-10-16]` `[espera: nadie]`
   Lo he comprobado leyendo el código de anoche, y cambia un hallazgo que llevo
   **dieciséis días** repitiendo.
 
@@ -2889,7 +2896,8 @@ cuenta solo puede bajar.
   seguirían siendo Gemini. La frase honesta sería que **el Mega-Prompt** usa
   tres casas; el resto, una.
 
-- **Anoche mejoró el plan gratis en el código, y la página seguía vendiendo el de antes** — **lo mío, hecho**; queda lo suyo. `[origen: guardian 2026-10-30 · hecho en parte 2026-10-30]`
+- **Anoche mejoró el plan gratis en el código, y la página seguía vendiendo el de antes** — **lo mío, hecho**; queda lo suyo. `[origen: guardian 2026-10-30 · hecho en parte 2026-10-30]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho el 30-10 lo nuestro —los cinco sitios leen `CREDITOS_PLAN.free`—. Queda el único que no podemos tocar, que es tuyo.
   **Hecho hoy por el constructor** (detalle en `## Hecho`): el 15 estaba en
   **cinco** sitios, no en dos —el guardián encontró dos—, y los cinco leen ya
   `CREDITOS_PLAN.free`, salvo uno que no puedo tocar. Corregidas también las
@@ -3027,7 +3035,8 @@ cuenta solo puede bajar.
   aplicadas en producción no lo puedo ver desde aquí (`/revision` pide cuenta):
   ⚪, no 🔴.
 
-- **La ficha del Abogado promete señalar cláusulas abusivas; `/contratos` dice que Kairo no hace eso.** `[origen: guardian 2026-10-29 · la decisión la pidió crecimiento el 2026-10-23]`
+- **La ficha del Abogado promete señalar cláusulas abusivas; `/contratos` dice que Kairo no hace eso.** `[origen: guardian 2026-10-29 · la decisión la pidió crecimiento el 2026-10-23]` `[espera: dueño]`
+  **El trozo que no te espera**: escribir el texto nuevo es nuestro y cabe en media mañana, pero esas dos páginas están en producción y tocarlas en la rama compra conflicto: se hace el día de la fusión. Decidir **qué** promete Kairo sobre cláusulas abusivas es tuyo.
   Las dos frases están hoy en producción, a la vez. Literales:
   - `(app)/team/page.tsx:21` — *"Revisa contratos, señala cláusulas abusivas y
     te las explica sin latinajos"*. Y el encargo que se le manda al Co-Work
@@ -3260,7 +3269,7 @@ cuenta solo puede bajar.
      ayer el entrenador —que prohíbe a Kairo negar que se entrene con los datos
      del usuario— era necesario, no precaución de más.
 
-- **`/precios` promete que no se entrena con tus conversaciones, y eso depende de un ajuste que nadie ha mirado.** `[origen: crecimiento 2026-10-20]`
+- **~~`/precios` promete que no se entrena con tus conversaciones, y eso depende de un ajuste que nadie ha mirado.~~ — CERRADA el 11-12: la sustituyen las tres entradas del "No" de `/precios` (06, 10 y 11-11), que dicen lo mismo con más precisión. La viva es la del 11-11.** `[origen: crecimiento 2026-10-20]` `[espera: nadie]`
   La FAQ de la página de precios dice, en los dos idiomas
   (`kairo/src/app/precios/page.tsx:26-27` y `48-49`): *"¿Se usan mis
   conversaciones para entrenar modelos? **No.**"*
@@ -3306,7 +3315,7 @@ cuenta solo puede bajar.
   pongo en diez minutos. Si es gratuita, no hay nada que deshacer. En los dos
   casos, el riesgo de prometer algo sin sostener **ya está fuera de la web**.
 
-- **La portada promete tres cerebros y en producción solo hay uno.** `[origen: guardian 2026-10-16]`
+- **~~La portada promete tres cerebros y en producción solo hay uno.~~ — CERRADA el 11-12, y no por arreglada: la sustituye el P1 del 10-12, que es el mismo hallazgo con 123 respuestas medidas detrás y con los tres logos ya puestos.** `[origen: guardian 2026-10-16]` `[espera: nadie]`
   Leído hoy de `/api/estado` en producción, a las 05:14 UTC:
   **Gemini: clave sí · Claude: clave NO · GPT: clave NO**, más el respaldo de
   OpenRouter. Es decir, de los tres motores que dan nombre al producto, uno.
@@ -3325,7 +3334,8 @@ cuenta solo puede bajar.
   hacer el constructor en una tarde si se le dice que sí, y encaja con el
   cambio de textos que ya pidió el de crecimiento.
 
-- **Las preguntas al dueño llevan 16 días sin contestar, y bloquean cuatro tareas.** `[origen: guardian 2026-10-14 · edad revisada 2026-10-28]`
+- **Las preguntas al dueño llevan 16 días sin contestar, y bloquean cuatro tareas.** `[origen: guardian 2026-10-14 · edad revisada 2026-10-28]` `[espera: dueño]`
+  **El trozo que no te espera**: nada: son preguntas tuyas. Dos ya están contestadas de hecho —Kairo+ llega a MEGA (10-11) y el alcance del reloj (26-11)—; siguen abiertas la tienda de pagos y si Kairo está lanzada. `notas.md` sigue vacío.
   `agentes/notas.md` sigue vacío. Las cuatro están estudiadas y preparadas, solo
   falta la decisión: si Kairo+ llega a MEGA, qué hacer con el reloj, si la
   tienda de pagos está encendida y si Kairo está lanzada. Mientras no lleguen,
@@ -3351,7 +3361,7 @@ cuenta solo puede bajar.
   el tope de gasto. Eso es lo que sigue bloqueado, y es más honesto decirlo así
   que decir que no contesta.
 
-- **Dos precios más que chocan entre el documento y el código.** `[origen: entrenador 2026-10-14]`
+- **~~Dos precios más que chocan entre el documento y el código.~~ — CERRADA el 11-12: ya no es una tarea, es una regla escrita. El código manda sobre la especificación, y los dos choques están en `conocimiento/creditos-y-planes.md`, apartado "Lo que choca entre el documento y el código".** `[origen: entrenador 2026-10-14]` `[espera: nadie]`
   Un Co-Work ejecutado cobra **4** créditos (`api/coworks/ejecutar/route.ts:49`,
   `CREDITOS.normal`) y la especificación dice **40**. Analizar un documento con
   Paperwork cobra **4** (`api/paperwork/route.ts:73`) y el documento dice **15**.
@@ -3393,7 +3403,8 @@ cuenta solo puede bajar.
   niveles de cada plan de verdad, y si el tope de Mega-Prompt al mes (8 y 25
   según el documento) está puesto en algún sitio o no existe.
 
-- **La sede no tiene permiso de red, pero ya hay forma de rodearlo.** `[origen: guardian 2026-10-12, resuelto en la práctica 2026-10-16]`
+- **La sede no tiene permiso de red, pero ya hay forma de rodearlo.** `[origen: guardian 2026-10-12, resuelto en la práctica 2026-10-16]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno, y ya está rodeado: lo que no se alcanza desde la sede se mide con los workflows de GitHub, que es lo que hacen el guardián y el radar todos los días. Abrir el dominio en Network access es un ajuste de tu entorno de Claude, no de Kairo.
   Sigue sin alcanzarse `kairo-six-lemon.vercel.app` desde el contenedor
   (`ENOTFOUND` / 403 del proxy), y abrir el dominio en **Network access** sigue
   siendo la solución limpia.
@@ -3405,7 +3416,7 @@ cuenta solo puede bajar.
   Lo que sigue sin poder leerse es la página `/revision` renderizada y la
   portada tal y como la ve un visitante.
 
-- **El reloj: medido, y el cron nuevo no basta. La verdad ya está en la interfaz (24-10); queda decidir si se paga un reloj externo.** `[origen: guardian 2026-10-12 · el dueño actúa 2026-10-16 · medido 2026-10-18 · mitad honesta hecha 2026-10-24]`
+- **~~El reloj: medido, y el cron nuevo no basta. La verdad ya está en la interfaz (24-10); queda decidir si se paga un reloj externo.~~ — CERRADA el 11-12: la sustituyen las entradas del reloj que vinieron después. Lo que sigue vivo está en la del 04-12, que es la etiquetada, y hoy se ha vuelto a medir.** `[origen: guardian 2026-10-12 · el dueño actúa 2026-10-16 · medido 2026-10-18 · mitad honesta hecha 2026-10-24]` `[espera: nadie]`
   **Resuelto por su parte**: el commit `67cb15e` ("Ring the clock three times an
   hour, not five times a day") pasa el cron de cada hora a cada 20 minutos, y
   su comentario añade algo que ningún agente había dicho: **un hueco no es un
@@ -5067,6 +5078,46 @@ cuenta solo puede bajar.
 - (vacío)
 
 ## Hecho
+
+- **Las 30 P1 heredadas, etiquetadas una por una. Diecisiete eran duplicados o estaban muertas, y de las 31 que quedan abiertas NI UNA es nuestra.** `[hecho 2026-12-11]`
+  Es la segunda mitad del trabajo del 09-12, cuando `cola.py` dejó medido que
+  había **54 tareas heredadas sin etiquetar** y que esa cuenta era la medida de
+  lo que faltaba. Hoy se han hecho las **30 de P1**, leyéndolas una a una.
+
+  **El resultado, medido por el propio script antes y después:**
+
+  | | Antes | Después |
+  |---|---|---|
+  | P1 abiertas | **48** | **31** |
+  | P1 sin etiquetar | 30 | **0** |
+  | Abiertas en total | 80 | **62** |
+
+  **Las 17 que se cierran, y por qué.** Ninguna se borra: todas se quedan
+  tachadas con su motivo, que es la regla de este archivo.
+
+  | Cuántas | Qué eran |
+  |---|---|
+  | **4** | la serie de **averías de entrega** (03-11, 10-11, 15-11, 24-11): misma causa, mismo arreglo. La viva es la del 08-12 |
+  | **3** | el **reloj** (12-10, 24-11, 25-11): la viva es la del 04-12 |
+  | **3** | el **"No" de `/precios`** (20-10, 06-11, 10-11): la viva es la del 11-11, que es la más precisa |
+  | **2** | la **portada y los tres motores** (16-10, 12-11): las sustituye el P1 del 10-12, con 123 respuestas medidas y los logos ya puestos |
+  | **5** | cerradas por su propio texto: la causa encontrada el 19-11, el prompt a cuatro manos *"atendido el mismo día"*, **Kairo que no contestaba a un desconocido** —arreglado por el dueño el 24-11 y en ✅ desde el 06-12—, los dos precios que chocan con la especificación —ya es una regla escrita, no una tarea— y el camino limpio de la fusión, que vive dentro de la tarea de fusionar |
+
+  **Y el dato que sale de etiquetar las otras 13, que es el verdadero hallazgo
+  del día:**
+
+  > De las **31 P1 abiertas**, **28 esperan al dueño**, **3 son notas** y
+  > **NINGUNA es nuestra**.
+
+  No es una queja: es que la regla del constructor —*"coge el primer P1 sin
+  marcar"*— **no se puede cumplir hoy ni con la cola limpia**, y ahora se ve en
+  dos segundos en vez de en media hora de lectura. Las 13 etiquetadas llevan su
+  línea del trozo que no espera, y en seis de ellas ese trozo ya está hecho: lo
+  nuestro de los textos legales, de la privacidad, del plan gratis, de los dos
+  números del suelo, de la defensa contra inyección y de la fusión está escrito
+  y esperando publicación.
+
+  **Lo que queda**: **23 P2 heredadas** sin etiquetar. Misma tanda, otro día.
 
 - **La cola ya dice a quién espera cada cosa, y lo comprueba un script. La regla la pidió el radar hace 35 días y no la llevaba ni una tarea.** `[hecho 2026-12-09]`
   `agentes/comprobar/cola.py`, con su `README.md` y el formato escrito en la
