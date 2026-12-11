@@ -235,14 +235,23 @@ export default function AjustesPage() {
                 </button>
               ))}
             </div>
-            <button
-              onClick={toggleTheme}
-              className="rounded-xl border border-line px-3.5 py-2 text-[13px] font-medium text-muted transition hover:border-line-hi hover:text-fg"
-            >
-              {theme === "dark"
-                ? es ? "Cambiar a tema claro" : "Switch to light theme"
-                : es ? "Cambiar a tema oscuro" : "Switch to dark theme"}
-            </button>
+            {/* Dos opciones a la vista, como el idioma: con un solo botón
+                que ponía "Cambiar a tema claro" no se sabía si era el
+                tema actual o lo que iba a pasar al pulsarlo (11-12). */}
+            <div className="inline-flex rounded-xl border border-line p-1">
+              {(["dark", "light"] as const).map((tm) => (
+                <button
+                  key={tm}
+                  onClick={() => theme !== tm && toggleTheme()}
+                  aria-pressed={theme === tm}
+                  className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition ${
+                    theme === tm ? "bg-panel-hi text-fg" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {tm === "dark" ? (es ? "Oscuro" : "Dark") : es ? "Claro" : "Light"}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* El pitido del micro: útil para saber si te está oyendo sin

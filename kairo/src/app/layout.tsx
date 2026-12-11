@@ -56,7 +56,7 @@ export const viewport: Viewport = {
 const themeScript = `
 (function(){
   try {
-    var t = localStorage.getItem('kairo.tema.v3');
+    var t = localStorage.getItem('kairo.tema.v4');
     document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     var l = localStorage.getItem('kairo.lang');
     if (l) document.documentElement.lang = l;

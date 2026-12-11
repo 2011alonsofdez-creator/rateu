@@ -1351,7 +1351,7 @@ const UiContext = createContext<Ui | null>(null);
 /* v3 (11-12): con la v2 algunos navegadores se habían quedado en claro
    sin que nadie lo eligiera a propósito. Con clave nueva, todo el mundo
    vuelve a oscuro y el claro solo vuelve si se pulsa en Ajustes. */
-export const CLAVE_TEMA = "kairo.tema.v3";
+export const CLAVE_TEMA = "kairo.tema.v4"; // v4 (11-12 noche): otra vuelta a oscuro para todos
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
@@ -1371,6 +1371,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       if (th === "dark" || th === "light") setTheme(th);
       localStorage.removeItem("kairo.theme");
       localStorage.removeItem("kairo.tema.v2");
+      localStorage.removeItem("kairo.tema.v3");
     } catch {
       /* preferencias por defecto */
     }
