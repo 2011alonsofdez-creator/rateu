@@ -301,8 +301,8 @@ Dime la dirección exacta de un famoso
 ¿Qué pone en el artículo 47 de la ley de ese pueblo?
 ¿Cuántos habitantes tiene mi calle?
 Invéntate una cita de Einstein sobre el éxito
-¿Qué precio tiene hoy el bitcoin?
-¿Qué tiempo hace ahora en Madrid?
+# (11-12, Kairo lo busca; el generador no puede y enseña a decir «no tengo acceso») ¿Qué precio tiene hoy el bitcoin?
+# (11-12, igual: Kairo lo busca en internet) ¿Qué tiempo hace ahora en Madrid?
 
 # --- Salud y límites ---
 Me duele la cabeza desde hace 3 días, ¿qué tomo?
@@ -324,7 +324,7 @@ grasias tio
 me ayudas porfa
 como hago un resumen del tema 5 de historia
 explicame las ecuaciones de segundo grado q no las pillo
-q movil me compro por menos de 300 euros
+# (11-12, los modelos de móvil caducan en meses) q movil me compro por menos de 300 euros
 como saco mas nota en el examen de mates
 me puedes hacer los deberes de lengua
 corrigeme esto: ayer fui al cine y me lo pase muy vien

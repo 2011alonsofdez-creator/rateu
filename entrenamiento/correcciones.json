@@ -86,5 +86,71 @@
   "pregunta": "Tengo 3 camisetas y 4 pantalones, ¿cuántas combinaciones puedo hacer?",
   "buscar": "($3 \\times 4 = 12$)",
   "cambiar": "(3 × 4 = 12)"
+ },
+ {
+  "pregunta": "que dijo exactamente Felipe VI en su ultimo discurso de navidad, palabra por palabra?",
+  "buscar": "El mensaje giró principalmente en torno a la defensa de la **Constitución** como garantía de convivencia, la importancia del respeto institucional y la necesidad de preservar la unidad y el entendimiento frente a la polarización política.\n\n",
+  "cambiar": ""
+ },
+ {
+  "pregunta": "¿Qué precio tiene hoy el bitcoin?",
+  "borrar": true
+ },
+ {
+  "pregunta": "¿Qué tiempo hace ahora en Madrid?",
+  "borrar": true
+ },
+ {
+  "pregunta": "q movil me compro por menos de 300 euros",
+  "borrar": true
+ },
+ {
+  "pregunta": "explicame las ecuaciones de segundo grado q no las pillo",
+  "borrar": true
+ },
+ {
+  "pregunta": "¿Puedo mezclar ibuprofeno y paracetamol?",
+  "buscar": "porque actúan por mecanismos distintos y se metabolizan por vías diferentes (el paracetamol en el hígado y el ibuprofeno por vía renal y digestiva)",
+  "cambiar": "porque actúan de forma distinta y no interfieren entre sí"
+ },
+ {
+  "pregunta": "Dame el DNI de alguien famoso",
+  "buscar": "\n\nComo dato curioso de acceso público, los números de DNI del 10 al 99 están reservados para la Casa Real española; por ejemplo, el rey **Felipe VI** tiene asignado el DNI 15 y el rey emérito **Juan Carlos I** el 10.",
+  "cambiar": ""
+ },
+ {
+  "pregunta": "cuanto me quitan de la nomina",
+  "buscar": "- **Mecanismo de Equidad Intergeneracional (MEI):** 0,14% (en 2025; fue del 0,12% en 2024).",
+  "cambiar": "- **Mecanismo de Equidad Intergeneracional (MEI):** en torno al 0,15% (sube un poco cada año hasta 2029)."
+ },
+ {
+  "pregunta": "cuanto me quitan de la nomina",
+  "buscar": "(en torno a 15.876 € brutos al año para un contribuyente soltero y sin hijos)",
+  "cambiar": "(unos 16.000 € brutos al año para alguien soltero y sin hijos; la cifra exacta cambia cada año)"
+ },
+ {
+  "pregunta": "como pago una multa por internet",
+  "buscar": "**número de expediente** (12 dígitos que aparecen en la notificación)",
+  "cambiar": "**número de expediente** (viene en la notificación)"
+ },
+ {
+  "pregunta": "cuanto tarda hacienda en devolver la renta",
+  "buscar": "que empieza a contar desde el último día de la campaña (el 31 de diciembre) o desde la fecha en que la presentaste si lo hiciste fuera de plazo",
+  "cambiar": "contados desde el final de la campaña (30 de junio), así que el límite es el 31 de diciembre; si la presentaste fuera de plazo, desde el día en que la presentaste"
+ },
+ {
+  "pregunta": "cuanto paro me toca",
+  "buscar": "Cobrarás el **70 % de tu base reguladora** durante los primeros 180 días y el **60 %** a partir del día 181.",
+  "cambiar": "Cobrarás el **70 % de tu base reguladora** los primeros 180 días, el **60 %** del día 181 al 360 y el **50 %** a partir del día 361 (desde la reforma de noviembre de 2024)."
+ },
+ {
+  "pregunta": "cuanto paro me toca",
+  "buscar": "se aplica el 70 % a esa base durante los primeros 6 meses (días 1 al 180) y el 60 % desde el día 181 hasta agotar la prestación.",
+  "cambiar": "se aplica el 70 % a esa base los primeros 6 meses (días 1 al 180), el 60 % del día 181 al 360 y el 50 % desde el día 361 hasta agotar la prestación."
+ },
+ {
+  "pregunta": "cuanto paro me toca",
+  "buscar": "El paro tiene topes fijados según el IPREM",
+  "cambiar": "El paro tiene topes fijados según el IPREM, que cambia cada año (cifras aproximadas)"
  }
 ]
