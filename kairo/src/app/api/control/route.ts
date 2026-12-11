@@ -24,6 +24,8 @@ type Control = { pregunta: string; busca: boolean; debe?: RegExp };
 
 const CONTROLES: Control[] = [
   { pregunta: "quién es djmario", busca: true, debe: /djmar+i+o/i },
+  // 11-12: "situación actual de…" no buscaba sin el clasificador de Gemini.
+  { pregunta: "cual es la situacion actual de anas andaloussi", busca: true, debe: /andaloussi/i },
   { pregunta: "q sabes de ibai", busca: true, debe: /ibai/i },
   { pregunta: "cuántos subs tiene auronplay", busca: true, debe: /auron/i },
   { pregunta: "reseñas gta 6", busca: true, debe: /gta|grand theft/i },
