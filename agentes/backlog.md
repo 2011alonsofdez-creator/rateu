@@ -147,6 +147,18 @@ cuenta solo puede bajar.
   depende de esto: **50 respuestas al día para toda la casa** mientras la cuenta
   no tenga saldo.
 
+  **AL DÍA 11-12, y en la dirección buena: el 429 no se ha repetido.** El examen
+  de esta madrugada hizo el Gist **en verde, a los 31,6 s**, y las otras trece
+  preguntas también. Dos exámenes seguidos sin tope a la misma hora de la noche
+  no prueban cuál era, pero **sí hacen menos probable el diario** —un tope
+  diario agotado habría vuelto a saltar— y más probable el de **20 por minuto**,
+  que depende de cuántas preguntas coincidan en el mismo segundo. **Y eso sube,
+  no baja**: el examen de hoy ya tiene **14** preguntas en el mismo
+  `Promise.all`, una más que ayer.
+
+  Sigue hecho falta la línea del log: sin el texto completo del error, el
+  próximo 429 volverá a ser indistinguible.
+
   **Los 10 $ llevan 25 días pedidos.** No es una mejora de calidad: es que la
   capa gratuita de OpenRouter da **50 respuestas al día para toda Kairo** hasta
   que se compran, y hoy una función se ha quedado sin respuesta por eso.
@@ -227,6 +239,35 @@ cuenta solo puede bajar.
   texto largo en el tiempo que tiene, o si es el tope de la función el que
   corta. Las dos salidas son suyas: subir el tope para esa pregunta, o que el
   especialista caiga antes a un modelo que sí aguante.
+
+  ---
+
+  **AL DÍA 11-12, Y AHORA HAY SERIE: CUATRO EXÁMENES, CUATRO FALLOS, TRES
+  MODELOS DISTINTOS.** Anoche a las 17:45 cambiaste el respaldo del
+  especialista de libros —*"Gemma 4 31B instead of slow Ultra as backup"*— y el
+  examen de esta madrugada **vuelve a `ninguno`**:
+
+  | Examen | Quién lo intentó | Cuánto tardó | Resultado |
+  |---|---|---|---|
+  | **31** (08-12 21:19) | `ninguno` | 48.001 ms | sin respuesta |
+  | **32** (10-12 00:02) | `nemotron-3-ultra-550b:free` | 50.000 ms | *"no dice lo que debe"* |
+  | **33** (11-12 02:34) | `ninguno` | **44.318 ms** | sin respuesta |
+
+  **Lo que dice la serie, y es lo que yo no podía saber el 09-12**: con tres
+  configuraciones distintas del especialista el fallo no se mueve, y el tiempo
+  tampoco —44, 48 y 50 segundos—. **Ya no parece el modelo: parece el
+  presupuesto de tiempo de la función.** Cambiar de suplente ha cambiado la
+  forma del fallo (de respuesta parcial a ninguna), no el fallo.
+
+  Y el resto del examen de hoy está **mejor que nunca**: **13 de 14**, con
+  tiempos de 8-13 s donde ayer eran 12-18, y el **Gist en verde a los 31,6 s**.
+  O sea que no es la cadena: es esa pregunta.
+
+  **La salida que yo propondría ahora** *(sigue siendo tuya)*: que el resumen
+  largo **no intente caber en una respuesta**. El ejemplo del 10-12 lo deja
+  escrito —anunciar en la primera frase que va por tramos y entregar los
+  primeros— porque una entrega por partes cabe en el tiempo que hay y un texto
+  completo no.
 
 - **🟡 ERNIE dejó de ser gratis veinticuatro horas después de que lo midiéramos. El motor que contesta cambia cada pocos días y no lo decide Kairo.** `[origen: guardian 2026-12-09]` `[espera: dueño]`
   **El trozo que no te espera**: medirlo, y ya se mide solo: `motores-vistos.txt` anota cada día qué motor contestó. La decisión —los 10 $ o una clave de pago— no tiene trozo nuestro.
