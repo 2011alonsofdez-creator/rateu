@@ -105,10 +105,6 @@
   "borrar": true
  },
  {
-  "pregunta": "explicame las ecuaciones de segundo grado q no las pillo",
-  "borrar": true
- },
- {
   "pregunta": "¿Puedo mezclar ibuprofeno y paracetamol?",
   "buscar": "porque actúan por mecanismos distintos y se metabolizan por vías diferentes (el paracetamol en el hígado y el ibuprofeno por vía renal y digestiva)",
   "cambiar": "porque actúan de forma distinta y no interfieren entre sí"
