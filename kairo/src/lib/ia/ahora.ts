@@ -248,6 +248,7 @@ const SOBRE_ALGUIEN: RegExp[] = [
   /\b(novedades|noticias) (de|del|sobre)\b/,
   /\b(que|q|k) (hace|esta haciendo) (ahora|actualmente|hoy en dia|ultimamente)\b/,
   /\b(como|q tal) (esta|le va|anda) (ahora|actualmente|ultimamente)\b/,
+  /\b(inactiv[oa]|desaparecid[oa]|no (sube|publica|sale)|ya no (sube|publica|sale|stremea|streamea)|dejo (de subir|youtube|twitch|las redes)|se ha retirado|se retiro)\b/,
 ];
 
 /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS: SIEMPRE SE BUSCA (6-12).

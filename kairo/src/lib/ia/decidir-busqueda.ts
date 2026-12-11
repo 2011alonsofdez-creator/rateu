@@ -1,7 +1,7 @@
 import { arrancar, partir } from "./proveedores";
 import { cadenaDe } from "./config";
 import { apartar, disponible } from "./cuarentena";
-import { nombraAlgoConcreto, veredicto } from "./ahora";
+import { veredicto } from "./ahora";
 
 /* ¿BUSCAR EN FUENTES O PENSARLO?
  *
@@ -83,8 +83,15 @@ export async function decidirBusqueda(pregunta: string, contexto = ""): Promise<
 
   /* Si los modelos rápidos están apartados (sin cuota), ni se espera:
      la regla de reserva decide al momento en vez de 1,5 s después. */
+  /* EN LA DUDA, SE BUSCA (11-12). Antes, sin clasificador, solo se
+     buscaba si la pregunta tenía un nombre en mayúscula o era muy corta,
+     y "porque anas andaloussi esta tan inactivo en redes" contestaba "no
+     puedo consultar internet". Lo que de verdad no necesita buscar
+     (charla, cuentas, redactar, explicar) ya lo dice `veredicto` con un
+     "no" claro; lo que llega aquí es dudoso, y buscar de más solo cuesta
+     un segundo, mientras que no buscar cuesta una respuesta inventada. */
   if (!cadenaDe("fast", "adulto").some((id) => partir(id).proveedor === "gemini" && disponible(id))) {
-    return nombraAlgoConcreto(pregunta);
+    return true;
   }
 
   const modelo = await Promise.race([
@@ -92,5 +99,5 @@ export async function decidirBusqueda(pregunta: string, contexto = ""): Promise<
     new Promise<null>((ok) => setTimeout(() => ok(null), PLAZO)),
   ]);
   if (modelo !== null) return modelo;
-  return nombraAlgoConcreto(pregunta);
+  return true;
 }
