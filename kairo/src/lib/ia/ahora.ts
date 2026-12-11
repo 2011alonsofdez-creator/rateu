@@ -238,6 +238,16 @@ const SOBRE_ALGUIEN: RegExp[] = [
   /\b(donde|de donde) (vive|es|nacio|juega|trabaja)\b/,
   /\b(nombre real|patrimonio|cuanto (gana|cobra|dinero tiene)|novia|novio|pareja de|esposa de|marido de)\b/,
   /\b(a que se dedica|por que es (famoso|famosa|conocido|conocida)|de que (va|trata) (su|el) canal)\b/,
+  /* "situación actual de anas andaloussi" no buscaba (11-12): con Gemini
+     sin cuota no hay clasificador y la duda se quedaba en "no". Cómo está
+     ahora alguien o algo es justo lo que hay que mirar. */
+  /\b(situacion|estado|actualidad) (actual )?(de|del)\b/,
+  /\b(que|q|k) (ha pasado|paso|pasa|le ha pasado|le paso) (con|a)\b/,
+  /\b(que|q|k) (es|fue) de (el|la|los|las)?\s*[a-z]/,
+  /\b(ultimas?|ultima hora) (noticias?|novedades) (de|del|sobre)\b/,
+  /\b(novedades|noticias) (de|del|sobre)\b/,
+  /\b(que|q|k) (hace|esta haciendo) (ahora|actualmente|hoy en dia|ultimamente)\b/,
+  /\b(como|q tal) (esta|le va|anda) (ahora|actualmente|ultimamente)\b/,
 ];
 
 /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS: SIEMPRE SE BUSCA (6-12).
