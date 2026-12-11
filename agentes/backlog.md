@@ -3553,6 +3553,33 @@ cuenta solo puede bajar.
 
 ## P2
 
+- **Dos textos que se escriben el día de la fusión, y hoy ya están decididos: la frase propia de Kairo+ y el orden de valor de las seis páginas.** `[origen: crecimiento 2026-12-11]` `[espera: dueño]`
+  **El trozo que no te espera**: la decisión, que es la parte difícil, está
+  tomada y razonada en el informe de hoy. Lo que queda es escribir, y escribir
+  texto de producto en la rama compra un conflicto que pagas tú. Así que esto se
+  hace **el día que fusiones**, en una hora, con las dos conclusiones ya hechas.
+
+  **a) Kairo+ no tiene frase propia, y es el único precio del cuadro que nadie
+  ocupa.** Medido hoy: ningún generalista baja de **21,78 €** y GovEasy cobra
+  **5,99-9,99 € por un trámite suelto**. O sea que a **9,99 €/mes** Kairo+ no
+  compite contra nadie de frente, y la página de precios no lo dice en ninguna
+  parte: su bloque destacado habla de *"no hace falta suscribirse"* —que es
+  verdad y es bueno— y deja al plan de en medio sin argumento.
+
+  **b) El orden de valor de las seis páginas de intención ya no es el orden en
+  que se escribieron.** Medido hoy en las dos que faltaban por mirar:
+
+  | Página | Enfrente tiene | Dónde va |
+  |---|---|---|
+  | `/avisos-de-plazos` | **nadie que lea tu papel y te avise** | **primera** |
+  | `/cartas-de-hacienda` | un racimo de cinco competidores pagados, ninguno lee tu carta | **segunda** |
+  | `/multas` | **la DGT gratis** y una IA gratis (`recurretumulta.online`) | tercera: solo gana con *"leo TU multa y te aviso"* |
+  | `/contratos` | **seis herramientas españolas gratis**, una con cobertura de prensa (Vivara) | **última** |
+
+  **Ganancia**: el día que la fusión publique las seis, el `sitemap` y los
+  enlaces del pie empujan primero lo que se puede ganar, y no lo que está más
+  competido. Cero código: es el orden de una lista y dos párrafos.
+
 - **El argumento de `/sin-suscripcion` ha dejado de ser nuestro: GovEasy también cobra por trámite y sin suscripción.** `[origen: crecimiento 2026-12-08]` `[espera: dueño]`
   **El trozo que no te espera**: escribir el texto nuevo sin publicarlo no sirve de nada: la página no está en producción y tocarla en la rama compra un conflicto que pagas tú. Se hace el día de la fusión.
   Esa página se apoya entera en *"sin suscripción obligatoria"*. Hoy el
@@ -4387,7 +4414,36 @@ cuenta solo puede bajar.
   hoy; son respuestas que salen peor de lo que podrían. El del niño sí era P1 y
   por eso se hizo el mismo día.
 
-- **Kairo Supreme cuesta más que ChatGPT Plus, y no hay una línea que lo explique.** `[origen: crecimiento 2026-11-15]`
+- **Kairo Supreme cuesta más que ChatGPT Plus, y no hay una línea que lo explique.** `[origen: crecimiento 2026-11-15 · al día 2026-12-11]` `[espera: dueño]`
+  **El trozo que no te espera**: los datos, que era lo que faltaba, están los dos
+  medidos (abajo). Escribir la frase es nuestro y son veinte minutos, pero va en
+  la página de precios, o sea después de fusionar. **Decidir el precio es tuyo.**
+
+  **11-12: el cuadro está completo por los dos lados, y ya no hacen falta más
+  datos para decidir.** Supreme es **el más caro de los cuatro planes que un
+  español compararía**:
+
+  | | Al mes |
+  |---|---|
+  | Claude Pro | 18 € + IVA ≈ **21,78 €** (15 € anual) |
+  | Google AI Pro | **21,99 €** |
+  | ChatGPT Plus | **23 €** |
+  | **Kairo Supreme** | **24,99 €** |
+
+  *(De resultados de búsqueda:*
+  [gptzone](https://gptzone.net/guia-y-tutoriales-ia/claude-pro/),
+  [ranquia](https://ranquia.com/precios/google-ai-pro-precio-espana/),
+  [cuantocuestahoy](https://www.cuantocuestahoy.es/cuanto-cuesta/chatgpt-plus)*.)*
+
+  Con la referencia de arriba del 08-12 —**GovEasy Pro, 34,99 €**— quedan las
+  tres salidas, y ahora se pueden escribir enteras:
+
+  1. **Bajar de 23 €** y ser el más barato de los cuatro.
+  2. **Dejarlo y explicar qué da**, que es lo que lleva 26 días pendiente.
+  3. **La tercera, que no estaba escrita**: dejar el precio y **mover el
+     argumento de Supreme de la potencia a los Co-Works**. Es lo único que los
+     tres de 23 € no tienen, y hoy la potencia es la fila que Kairo pierde —123
+     respuestas medidas, ninguna de los tres grandes—.
   **08-12: ya hay referencia de mercado, y juega a favor.** El competidor más
   cercano, GovEasy, tiene su plan **Pro a 34,99 €/mes** —con 10 trámites
   simultáneos, alertas, modelos y archivo seguro— contra los **24,99 €** de
