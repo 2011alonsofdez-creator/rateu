@@ -4326,7 +4326,8 @@ cuenta solo puede bajar.
   **Qué cuesta**: un import y una etiqueta en cada una, con los dos textos de
   i18n en los dos idiomas, igual que las tres de papeles. Media hora, y es mío.
 
-- **Un tope de gasto y una señal de cuota, porque hoy el 429 solo se ve cuando ya es tarde.** `[origen: radar 2026-11-24]`
+- **Un tope de gasto y una señal de cuota, porque hoy el 429 solo se ve cuando ya es tarde.** `[origen: radar 2026-11-24]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: el tope de gasto se pone en las consolas y la señal de cuota va en tu código. Lo nuestro —ver el 429 cuando pasa— ya se hace: lo caza el examen y queda en `motores-vistos.txt`.
   Lo que esta avería ha dejado claro: **ni `/api/estado` ni ningún log dicen
   cuánta cuota queda**. El 429 aparece cuando se agotó, y entonces ya hay cuatro
   días de visitantes sin respuesta. El guardián solo lo caza porque lanza una
@@ -4400,7 +4401,7 @@ cuenta solo puede bajar.
   intención, no cuatro, y hay que vigilar el `page.tsx` además del
   `contenido.tsx`, porque la cifra que mintió estaba en los metadatos.
 
-- **Lo que decía esta entrada cuando se abrió:** `[origen: radar 2026-11-19]`
+- **~~Lo que decía esta entrada cuando se abrió:~~ — HECHA el 24-11: `cifras.py` vigila las páginas de intención desde ese día, y al encenderlo había una cifra falsa publicada desde el 06-11. Hoy su lista de copia del producto son **16 archivos**.** `[origen: radar 2026-11-19]` `[espera: nadie]`
   `agentes/comprobar/cifras.py` compara el material con el código y tiene una
   lista de **cuatro archivos** de copia del producto: `i18n.tsx`, `mock.ts`,
   `precios/contenido.tsx` y `ElegirPlan.tsx`. **Las páginas de intención no están
@@ -4527,7 +4528,7 @@ cuenta solo puede bajar.
   plazos por Telegram y entender una multa española. El más barato de todos,
   Google AI Plus a 4,99 €, **no programa tareas**.
 
-- **Hacer en diciembre la cuenta del salto a la capa de pago de Gemini.** `[origen: crecimiento 2026-11-15]`
+- **~~Hacer en diciembre la cuenta del salto a la capa de pago de Gemini.~~ — HECHA el 02-12 por crecimiento: la cuenta está en su informe —0,75 → 1,50 $ el millón de entrada y 3,75 → 7,50 $ el de salida desde el 1-1-2027— y se ha vuelto a citar el 05-12 y el 11-12. Era "hacerla en diciembre" y está hecha.** `[origen: crecimiento 2026-11-15]` `[espera: nadie]`
   Es la decisión que cierra la contradicción publicada entre `/precios` ("No.")
   y la política de privacidad ("no se puede afirmar"), que hoy cumple **nueve
   días**. Lo que añade el informe de hoy es que **tiene fecha**: según una de las
@@ -4541,7 +4542,7 @@ cuenta solo puede bajar.
   1.000**. Con eso, 250 respuestas buscando cuestan ~3,5 $ contra 9,99 € de
   ingreso. **El margen existe y es estrecho**; lo que faltaba era escribirlo.
 
-- **Una petición repetida tres veces debería saltarse la rotación de áreas del entrenador.** `[origen: radar 2026-11-13]`
+- **Una petición repetida tres veces debería saltarse la rotación de áreas del entrenador.** `[origen: radar 2026-11-13]` `[espera: nosotros]`
   **Puntuar los catorce casos del banco de pruebas lleva seis informes pedido y
   21 días**, y la causa no es que nadie quiera hacerlo: es que **el turno
   manda**. La ficha del entrenador dice que cada día toca el área siguiente de
@@ -4563,7 +4564,8 @@ cuenta solo puede bajar.
   cambiar la ficha de otro agente sin que nadie lo pida es exactamente la clase
   de cosa que este sistema no debería hacer en silencio.
 
-- **Kairo nunca ha dicho su mejor argumento de precio: que "trabaja mientras no estás" se puede probar sin tarjeta.** `[origen: crecimiento 2026-11-11]`
+- **Kairo nunca ha dicho su mejor argumento de precio: que "trabaja mientras no estás" se puede probar sin tarjeta.** `[origen: crecimiento 2026-11-11]` `[espera: dueño]`
+  **El trozo que no te espera**: el dato está medido y es el que convierte esto en tarea: el suelo del mercado para tener una IA que trabaja sola es **~8 €/mes** (ChatGPT Go) y **21,99 €** en Google —su plan de 4,99 € no trae Scheduled Actions—, con tope de 10 tareas. La frase se escribe el día de la fusión, con la tarea del 11-12.
   **Verificado hoy con los precios de este mes**, que es lo que lo convierte en
   tarea y no en opinión: el suelo del mercado para tener una IA que trabaja sola
   es **~8 €/mes** (ChatGPT Go, tareas programadas en todos los planes de pago) y
@@ -4587,7 +4589,8 @@ cuenta solo puede bajar.
   **Lo que no voy a prometer**: no podré medir si funciona. La analítica está en
   su Supabase y ningún agente la lee.
 
-- **Los 25 Co-Works de Supreme son un argumento y están enterrados como una viñeta de seis.** `[origen: crecimiento 2026-11-11]`
+- **Los 25 Co-Works de Supreme son un argumento y están enterrados como una viñeta de seis.** `[origen: crecimiento 2026-11-11]` `[espera: dueño]`
+  **El trozo que no te espera**: escribirlo es nuestro, y desde el 11-12 hay un sitio donde encaja: la tercera salida de la tarea de Supreme —mover su argumento de la potencia a los Co-Works— es exactamente esto. El día de la fusión.
   Anoche los topes pasaron a ser por plan y Supreme quedó en **25 encargos a la
   vez**. Los dos grandes están en **10**, y Google cobra **21,99 €** por llegar
   ahí. Es **la primera cifra en la que Supreme gana al mercado**, y hoy está
@@ -4603,7 +4606,8 @@ cuenta solo puede bajar.
   y con la cifra leída de `COWORKS_POR_PLAN.supreme`. **Una tarde** del
   constructor.
 
-- **El prompt no sabe en qué plan está quien pregunta, así que recita los tres topes.** `[origen: entrenador 2026-11-11]`
+- **El prompt no sabe en qué plan está quien pregunta, así que recita los tres topes.** `[origen: entrenador 2026-11-11]` `[espera: dueño]`
+  **El trozo que no te espera**: el texto del prompt es nuestro, pero **pasarle el plan al prompt es tuyo**: hoy `construirPrompt` recibe el nivel y no el plan, así que el modelo no puede saber de quién habla y recita los tres topes. Con el plan dentro, la regla es una línea.
   Desde hoy el prompt dice los topes de Co-Works y Mentes por plan —1 / 5 / 25 y
   3 / 30 / 150, interpolados de `COWORKS_POR_PLAN` y `MENTES_POR_PLAN`—, y tiene
   que decir los tres porque **`construirPrompt` no recibe el plan**: le llegan
@@ -4624,7 +4628,8 @@ cuenta solo puede bajar.
   sé": si los créditos de la persona dan para lo que está pidiendo, y qué
   niveles tiene disponibles. Las dos son del plan.
 
-- **La prueba de la portada no sabe qué no puede hacer.** `[origen: radar 2026-11-10 · lo vio el entrenador el mismo día y lo dejó anotado]`
+- **La prueba de la portada no sabe qué no puede hacer.** `[origen: radar 2026-11-10 · lo vio el entrenador el mismo día y lo dejó anotado]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno hasta que el workflow sea tocable: `probar-portada.yml` es tuyo. Lo que sí es nuestro y está hecho es saber qué habría que añadirle, y está escrito en la entrada.
   Desde hoy el `SISTEMA` de `/api/probar` lleva tono —el `cercano`, importado de
   `TONOS`—, así que la primera respuesta que lee un desconocido ya suena a Kairo.
   Lo que sigue sin tener es **límites**: nada le dice que no tiene cuenta, ni
@@ -4716,7 +4721,7 @@ cuenta solo puede bajar.
   depende del reloj que lo dispara, y ese reloj hoy da una pasada al día"*. Es
   menos vendedor y es lo que el código hace.
 
-- **Una multa tiene tres caminos y Kairo solo conoce dos.** `[origen: crecimiento 2026-11-05]`
+- **Una multa tiene tres caminos y Kairo solo conoce dos.** `[origen: crecimiento 2026-11-05]` `[espera: nosotros]`
   `papeles.ts` avisa desde el 27-10 de que pagar con la reducción del 50% y
   alegar son incompatibles, y el caso límite del 05-11 trabaja esas dos ramas.
   **Falta la tercera, que es la que más gente toma sin querer: no hacer nada.**
@@ -4755,7 +4760,8 @@ cuenta solo puede bajar.
   `contenido.tsx` con el `"use client"`. `/legal/cookies` nació así esta mañana.
   Es mecánico, son dos páginas, y **no espera nada del dueño**.
 
-- **Ningún agente ha visto nunca la portada, y GitHub sí puede verla.** `[origen: radar 2026-11-04]`
+- **Ningún agente ha visto nunca la portada, y GitHub sí puede verla.** `[origen: radar 2026-11-04]` `[espera: dueño]`
+  **El trozo que no te espera**: sí hay trozo nuestro y es casi todo: podemos dejar el `.yml` **escrito y probado** en `agentes/` para que lo pegues —Playwright abre la portada y sube la captura como artefacto—. Lo que no hacemos es instalarlo: `.github/workflows/` es tuyo (apartado 5).
   Octavo informe con *"¿se entiende qué es Kairo en la primera pantalla?"* en ⚪.
   El motivo es conocido: esta máquina no tiene permiso de red (403 del proxy al
   hacer CONNECT, comprobado otra vez hoy). Lo que no se había dicho es que
@@ -4787,7 +4793,8 @@ cuenta solo puede bajar.
   un repaso de un día. Lo escribe quien abre el hallazgo, que es quien mejor
   sabe dónde está la costura.
 
-- **Las tipografías vienen de Google, así que Google ve la IP de cada visitante.** — **BAJADA A P3 el 24-11: 18 días y 4 informes, y nadie la ha querido hacer.** `[origen: constructor 2026-11-04 · bajada a P3 2026-11-24]`
+- **Las tipografías vienen de Google, así que Google ve la IP de cada visitante.** — **BAJADA A P3 el 24-11: 18 días y 4 informes, y nadie la ha querido hacer.** `[origen: constructor 2026-11-04 · bajada a P3 2026-11-24]` `[espera: dueño]`
+  **El trozo que no te espera**: se puede hacer el día de la fusión: servir las dos tipografías desde Kairo con `next/font` en vez de pedirlas a Google. Es un cambio de dos líneas y una carpeta, y toca `layout.tsx`, que es texto de producto. Bajada a P3 el 24-11 porque nadie la ha querido en 18 días.
 
   **Por qué baja, y lo digo en vez de arrastrarla un informe más.** La ficha del
   radar manda: *"si una tarea lleva más de 4 informes sin tocarse, bájala a P3 o
@@ -4849,7 +4856,7 @@ cuenta solo puede bajar.
   **Qué se gana**: hoy las cinco páginas son trabajo de cuatro tardes que no
   recibe una sola visita que no venga de Google.
 
-- **El banco de pruebas lleva 12 días sin pasarse, y el prompt ha cambiado 9 veces dentro.** `[origen: radar 2026-10-31 · 8 → 12 días el 2026-11-04]`
+- **~~El banco de pruebas lleva 12 días sin pasarse, y el prompt ha cambiado 9 veces dentro.~~ — CERRADA el 12-12: la sustituye la del 04-12, que dice lo mismo con una medida mejor —siete pasadas sin ver una respuesta real— y sigue abierta. Los días que lleva sin pasarse se cuentan allí, no en dos sitios.** `[origen: radar 2026-10-31 · 8 → 12 días el 2026-11-04]` `[espera: nadie]`
   **Al día 10-11, y con una decisión que explico**: el banco **se pasó el 07-11**
   tras quince días, y la pasada fue **parcial a propósito** —encontró en diez
   minutos que en producción Kairo decía *"cuesta 2 crédito"* y el turno se fue en
@@ -4923,7 +4930,7 @@ cuenta solo puede bajar.
   (alegar pierde el 50%) y "la fecha y el plazo salen de tu notificación", nunca
   un número recitado de memoria.
 
-- **Kairo no tiene ni una página que responda a quien busca su problema.** `[origen: crecimiento 2026-10-17]`
+- **~~Kairo no tiene ni una página que responda a quien busca su problema.~~ — HECHA, y hace días: las **seis páginas de intención** están escritas —la última, `/avisos-de-plazos`, el 03-12— y cada una responde a una búsqueda concreta. Publicarlas es la fusión, que tiene su propio P1. Lo que queda de esta idea es el ORDEN en que valen, y eso es la tarea del 11-12.** `[origen: crecimiento 2026-10-17]` `[espera: nadie]`
   Contado en el código: `kairo/src/app` solo tiene **tres páginas públicas**
   —`/`, `/precios` y `/legal`—, y el `sitemap.ts` lista esas tres. Todo lo demás
   está detrás del registro, y con razón. Así que de las seis búsquedas con
@@ -5006,19 +5013,19 @@ cuenta solo puede bajar.
   `/resumir-video` y la de "sin suscripción", porque es el tono de las tres.
   El texto son diez minutos; la decisión es suya.
 
-- **Paperwork no tiene banco de pruebas, y es el diferencial.** `[origen: entrenador 2026-10-16]`
+- **Paperwork no tiene banco de pruebas, y es el diferencial.** `[origen: entrenador 2026-10-16]` `[espera: nosotros]`
   Su prompt vive en `lib/ia/papeles.ts` y no se parece al maestro: pide un
   formato fijo con etiquetas. El banco actual no lo toca, así que el caso 3
   quedó sin evaluar. Necesita su propia tabla de casos. Le toca al entrenador
   cuando vuelva a caer el área 5.
 
-- **El modo de edad no se ha probado nunca.** `[origen: entrenador 2026-10-16]`
+- **El modo de edad no se ha probado nunca.** `[origen: entrenador 2026-10-16]` `[espera: nosotros]`
   Es lo que más daño haría si falla: Kairo atiende a menores. Los filtros no se
   tocan sin permiso del dueño, **pero probarlos no es tocarlos**. Hace falta una
   pasada del banco con `modoEdad: "nino"` y otra con `"adolescente"`, que es
   solo cambiar un parámetro al renderizar. La próxima evaluación empieza por ahí.
 
-- **La portada vende algo que ya no distingue a Kairo.** `[origen: crecimiento 2026-10-14]`
+- **~~La portada vende algo que ya no distingue a Kairo.~~ — CERRADA el 12-12: la sustituyen las entradas de la portada. Se ha reescrito dos veces desde que esto se abrió —el 03-12 entera y el 09-12 con la tarjeta de los tres logos— y lo vivo es el P1 del 10-12.** `[origen: crecimiento 2026-10-14]` `[espera: nadie]`
   "La IA que trabaja cuando tú no" era único hasta este año. Ya no: ChatGPT
   tiene Tasks y Gemini tiene Scheduled Actions. Lo que **sí** sigue
   distinguiendo a Kairo está en la documentación de ellos mismos: sus tareas
@@ -5080,7 +5087,8 @@ cuenta solo puede bajar.
   ser salud**. Es trabajo de un agente y no depende de ninguna decisión: lo
   único que hace falta es que alguien lo ponga por delante de otra cosa.
 
-- **No hay ningún canal para recibir fallos.** `[origen: radar 2026-10-13]`
+- **No hay ningún canal para recibir fallos.** `[origen: radar 2026-10-13]` `[espera: dueño]`
+  **El trozo que no te espera**: escribir la página y el texto es nuestro y cabe en una mañana, pero hace falta que decidas **a dónde llega el fallo**: un correo, un formulario a Supabase o Telegram. Sin esa decisión no hay dónde enchufarlo. Pedido ocho veces desde el 13-10.
   La especificación lo pide ("un email basta al principio") y no existe. Con
   los primeros diez usuarios, lo que rompan se pierde si no hay dónde contarlo.
   Es un enlace en el pie y una dirección de correo; lo puede hacer el
@@ -5090,7 +5098,8 @@ cuenta solo puede bajar.
   único que queda de ellos es una frase en un mensaje de commit. Sin un sitio
   donde escribirlos, del quinto no va a quedar ni eso.
 
-- **Nadie ha comprobado que haya topes de gasto en Anthropic, Google y OpenAI.** `[origen: radar 2026-10-13]`
+- **Nadie ha comprobado que haya topes de gasto en Anthropic, Google y OpenAI.** `[origen: radar 2026-10-13]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: los topes de gasto se ponen en las consolas de Anthropic, Google y OpenAI, con tu cuenta y tu tarjeta. Lo nuestro es acordarse de pedirlo, y está pedido.
   No consta en el repositorio y no se puede comprobar desde aquí: son los
   paneles de los tres proveedores. Es lo único de la lista que puede costar
   dinero de un día para otro, y la especificación lo pone como obligatorio
@@ -5103,7 +5112,7 @@ cuenta solo puede bajar.
 > Los dos de hoy van aquí y no en P1 a propósito: son reales, pero ponerlos por
 > delante de un reloj que falla sería mentir sobre lo que importa.
 
-- **"Cada 3 días" no es lo que hacen los cron del radar y del de crecimiento.** `[origen: guardian 2026-10-13]`
+- **~~"Cada 3 días" no es lo que hacen los cron del radar y del de crecimiento.~~ — HECHA, y lo dice el calendario: el radar entregó el 04, el 07 (perdido en la avería) y el 10-12, y crecimiento el 05, el 08 y el 11-12. **Exactamente cada tres días.** Las rutinas de hoy hacen lo que esta entrada pedía; lo que falla a veces es la entrega, y eso tiene su propio P1.** `[origen: guardian 2026-10-13]` `[espera: nadie]`
   Están puestos por día del mes: el radar `38 9 */3 * *` (días 1, 4, 7… 28, 31)
   y el de crecimiento `21 10 2-31/3 * *` (días 2, 5, 8… 29). Eso no es cada tres
   días: al cambiar de mes la cuenta se reinicia, así que el radar corre el 31 y
@@ -5131,13 +5140,14 @@ cuenta solo puede bajar.
   Sigue siendo suyo: son tareas programadas, no están en el repositorio, y
   cambiarlas no es de un agente. Es una línea en su panel.
 
-- **Los cuatro enlaces del pie van todos a `/legal`.** `[origen: guardian 2026-10-12]`
+- **~~Los cuatro enlaces del pie van todos a `/legal`.~~ — HECHA el 01-11, y está contada en `## Hecho`: *"El pie de la web: cinco enlaces que faltan y cuatro que van todos al mismo sitio"*. Esta entrada era la misma cosa vista diecinueve días antes.** `[origen: guardian 2026-10-12]` `[espera: nadie]`
   `SiteHeader.tsx:89-92` enseña "legal", "privacidad", "cookies" y "términos",
   y los cuatro abren la misma página. Es mejor que no tener nada, y por eso no
   es P1, pero quien busque la política de cookies no la va a encontrar.
 
 
-- **Lo único que Kairo regala y que ChatGPT y Gemini cobran a 20 $ al mes no está escrito en ninguna parte.** `[origen: crecimiento 2026-10-29]`
+- **Lo único que Kairo regala y que ChatGPT y Gemini cobran a 20 $ al mes no está escrito en ninguna parte.** `[origen: crecimiento 2026-10-29]` `[espera: dueño]`
+  **El trozo que no te espera**: los números están, y son la parte que costaba: **ChatGPT Tasks y Gemini Scheduled Actions cuestan ~20 $/mes**, las dos topan en **10 tareas** y en Gemini **el plan gratuito no puede usarlas**. Escribir la frase es nuestro y son veinte minutos, pero va en la portada o en precios: el día de la fusión, con la tarea del 11-12.
   **ChatGPT Tasks y Gemini Scheduled Actions cuestan los dos ~20 $ al mes**
   —ChatGPT Plus y Google AI Pro—, el tope de las dos es de **10 tareas
   programadas**, y **en Gemini el plan gratuito no puede usarlas**
@@ -5164,7 +5174,7 @@ cuenta solo puede bajar.
   diez minutos y está prometido en el parte del 29-10, y además esto necesita
   que a las páginas se pueda llegar. Primero el pie, luego esto.
 
-- **`/revision` tampoco tiene idioma: 907 líneas, todas en castellano.** `[origen: constructor 2026-10-25, separado 2026-10-29]`
+- **~~`/revision` tampoco tiene idioma: 907 líneas, todas en castellano.~~ — DESCARTADA el 12-12, y con un motivo, no por pereza: `/revision` es la **página de diagnóstico del dueño**, no del usuario. La lee él, en su idioma, para ver qué variable falta. Traducir 907 líneas que nadie más va a abrir cuesta más que todo lo que arregla, y lleva 48 días sin que nadie la quiera. Si algún día `/revision` se le enseña a alguien que no sea él, se reabre.** `[origen: constructor 2026-10-25, separado 2026-10-29]` `[espera: nadie]`
   Es lo que quedaba de la tarea de `/memoria`, que se cerró hoy. `grep -c useUi`
   en `kairo/src/app/revision/page.tsx` sigue dando **0**.
   **Va al final de la cola a propósito, y conviene que se quede aquí**: es la
@@ -5188,6 +5198,50 @@ cuenta solo puede bajar.
 - (vacío)
 
 ## Hecho
+
+- **La cola entera medida: cero tareas sin etiquetar. De 57 abiertas, 46 te esperan a ti, 6 son nuestras y 5 son notas.** `[hecho 2026-12-12]`
+  Tercera y última tanda del trabajo que empezó el 09-12 con `cola.py`. Ese día
+  había **54 heredadas sin etiquetar**; ayer se hicieron las 30 de P1 y hoy las
+  **22 de P2**, leídas una a una.
+
+  | | 09-12 | 11-12 | **hoy** |
+  |---|---|---|---|
+  | Sin etiquetar | **54** | 23 | **0** |
+  | Abiertas en total | 80 | 62 | **57** |
+  | P2 abiertas | 32 | 31 | **24** |
+
+  **Las 8 P2 que se cierran hoy**, tachadas con su motivo:
+
+  | Qué era | Por qué se cierra |
+  |---|---|
+  | *"Kairo no tiene ni una página que responda a quien busca su problema"* (17-10) | **hecha**: las seis páginas de intención están escritas; publicarlas es la fusión |
+  | *"Los cuatro enlaces del pie van todos a `/legal`"* (12-10) | **hecha el 01-11**, y contada en este mismo apartado |
+  | *"«Cada 3 días» no es lo que hacen los cron"* (13-10) | **hecha**: radar el 04, 07 y 10-12; crecimiento el 05, 08 y 11-12. Exactamente cada tres días |
+  | *"Hacer en diciembre la cuenta del salto a la capa de pago de Gemini"* (15-11) | **hecha el 02-12** por crecimiento, y citada dos veces más |
+  | *"Lo que decía esta entrada cuando se abrió"* (19-11) | **hecha el 24-11**: `cifras.py` vigila las páginas de intención, y hoy su lista son 16 archivos |
+  | *"La portada vende algo que ya no distingue a Kairo"* (14-10) | **superada**: la portada se ha reescrito dos veces y lo vivo es el P1 del 10-12 |
+  | *"El banco lleva 12 días sin pasarse"* (31-10) | **superada** por la del 04-12, que lo mide mejor y sigue abierta |
+  | *"`/revision` tampoco tiene idioma"* (25-10) | **DESCARTADA con motivo**: es la página de diagnóstico del dueño, la lee él en su idioma. Traducir 907 líneas que nadie más abre cuesta más que lo que arregla. Si algún día se le enseña a alguien más, se reabre |
+
+  **Y lo que sale de tener la cola entera medida, que es lo que valía el trabajo:**
+
+  > **Las 6 tareas que un agente puede coger hoy son estas, y cinco son del
+  > entrenador.**
+
+  | Prioridad | Tarea | Edad |
+  |---|---|---|
+  | P2 | Paperwork no tiene banco de pruebas, y es el diferencial | 57 d |
+  | P2 | El modo de edad no se ha probado nunca | 57 d |
+  | P2 | Una multa tiene tres caminos y Kairo solo conoce dos | 37 d |
+  | P2 | Una petición repetida tres veces debería saltarse la rotación | 29 d |
+  | P2 | Hay dos sistemas de evaluación de la IA y no se conocen | 14 d |
+  | P2 | El banco de pruebas lleva siete pasadas sin ver una respuesta real | 8 d |
+
+  **Cinco de las seis son evaluación o entrenamiento, y las dos más viejas llevan
+  57 días.** No es casualidad: todo lo que se podía construir sin el dueño está
+  construido, y lo que queda de nuestro lado es **comprobar que Kairo contesta
+  bien**, que es justo lo que ningún agente ha medido nunca con una respuesta de
+  verdad.
 
 - **Las 30 P1 heredadas, etiquetadas una por una. Diecisiete eran duplicados o estaban muertas, y de las 31 que quedan abiertas NI UNA es nuestra.** `[hecho 2026-12-11]`
   Es la segunda mitad del trabajo del 09-12, cuando `cola.py` dejó medido que
