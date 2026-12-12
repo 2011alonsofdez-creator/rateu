@@ -37,7 +37,7 @@ export type Ubicacion = { lat: number; lon: number };
 /** Frases que necesitan saber dónde estás. El navegador mira esto para
  *  decidir si pide la ubicación: si no hace falta, no se pide. */
 export const NECESITA_UBICACION =
-  /(^|[^\p{L}])(cerca de m[ií]|cerca de aqu[ií]|aqu[ií] cerca|por aqu[ií]|cerca de donde estoy|mi ubicaci[oó]n|d[oó]nde estoy|desde aqu[ií]|desde donde estoy|m[aá]s cercan[oa]s?)(?![\p{L}])/iu;
+  /(^|[^\p{L}])(cerca de m[ií]|cerca de aqu[ií]|aqu[ií] cerca|por aqu[ií]|cerca de donde estoy|mi ubicaci[oó]n|d[oó]nde estoy|desde aqu[ií]|desde donde estoy|m[aá]s cercan[oa]s?(?!\s+(?:a|al|a la|de|del)\s+(?!m[ií](?![\p{L}]))))(?![\p{L}])/iu;
 
 const limpio = (t: string) =>
   t
@@ -384,7 +384,7 @@ export async function datosDeMapa(
   /* Pide algo "cerca de mí" pero el navegador no ha dado la ubicación
      (la has denegado o no hay): se dice, y el enlace de Google Maps la
      usa por su cuenta al abrirlo en el móvil. */
-  if (!ubicacion && NECESITA_UBICACION.test(pregunta)) {
+  if (!ubicacion && NECESITA_UBICACION.test(pregunta) && pideMapa(pregunta)?.tipo !== "cercaDe") {
     const q = limpio(pregunta).replace(/^(d[oó]nde (hay|est[aá])|busca(me)?|dime)\s+/i, "");
     const enlace = enlaceSitio(q);
     return {
