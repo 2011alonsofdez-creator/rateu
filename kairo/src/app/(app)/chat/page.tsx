@@ -4,7 +4,7 @@ import { seccionDeRuta, seccionVisible } from "@/lib/version";
 import Link from "next/link";
 import { apuntar } from "@/lib/rastro";
 import { detectarEncargo } from "@/lib/coworks/detectar";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, memo, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUi, type Lang, type TKey } from "@/lib/i18n";
 import { LEVELS, pick, type Level, type Message, type Nivel } from "@/lib/mock";
@@ -1463,7 +1463,11 @@ function UserMessage({
   );
 }
 
-function KairoMessage({
+/* memo (12-12): mientras Kairo escribe, cada trozo nuevo vuelve a pintar
+   la lista entera, y cada respuesta vieja volvía a montar todo su
+   Markdown. En conversaciones largas eso se notaba como tirones. Con memo,
+   solo se vuelve a pintar la respuesta que está cambiando. */
+const KairoMessage = memo(function KairoMessage({
   m,
   viva = false,
   onRegenerar,
@@ -1683,7 +1687,7 @@ function KairoMessage({
       </div>
     </div>
   );
-}
+});
 
 function NoCreditsModal({ onClose }: { onClose: () => void }) {
   const { t } = useUi();
