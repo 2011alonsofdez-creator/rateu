@@ -698,11 +698,14 @@ export async function POST(req: Request) {
             : null;
         const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
         // "Mirando el mapa…" mientras se sitúa, como hace Gemini.
-        if (mapa && (pideMapa(ultima, Boolean(ubicacion)) || NECESITA_UBICACION.test(ultima))) {
-          enviar({ t: "paso", v: "mapa" });
-        }
+        const esDeMapa = Boolean(mapa && (pideMapa(ultima, Boolean(ubicacion)) || NECESITA_UBICACION.test(ultima)));
+        if (esDeMapa) enviar({ t: "paso", v: "mapa" });
 
-        if (hayQueBuscar(modoBusqueda, pinta, conArchivos)) {
+        /* Si es de mapa, la respuesta sale del mapa, no de internet (13-12):
+           buscando "gimnasios cerca de mí" en la web salían directorios
+           de relleno (cercademi24h.com…) y precios genéricos. Solo se busca
+           en la web si lo has pedido con "buscar: siempre". */
+        if (hayQueBuscar(modoBusqueda, esDeMapa && modoBusqueda !== "siempre" ? false : pinta, conArchivos)) {
           enviar({ t: "buscando" });
 
           /* El diario no es para depurar: es para poder DECIR por qué no
