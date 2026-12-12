@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -1385,9 +1384,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   /* El tema claro solo vale DENTRO de la app (donde está Ajustes). La
      portada, precios, entrar y registro van siempre en oscuro (12-12):
      es lo primero que ve la gente y tiene que verse como Kairo. */
-  const ruta = usePathname() ?? "/";
-  const enLaApp = RUTAS_APP.test(ruta);
-  const temaVisible: Theme = enLaApp ? theme : "dark";
+  /* Siempre oscuro (12-12): el claro se ha quitado. `theme` se queda
+     solo para no romper a quien lo lea. */
+  const temaVisible: Theme = "dark";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", temaVisible);

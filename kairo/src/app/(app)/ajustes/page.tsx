@@ -51,7 +51,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default function AjustesPage() {
-  const { t, lang, theme, toggleTheme, setLang } = useUi();
+  const { t, lang, setLang } = useUi();
   const perfil = usePerfil();
   const { credits, total } = useCredits();
 
@@ -220,7 +220,7 @@ export default function AjustesPage() {
         </Card>
 
         {/* Idioma y tema */}
-        <Card title={es ? "Idioma y apariencia" : "Language and appearance"}>
+        <Card title={es ? "Idioma" : "Language"}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex rounded-xl border border-line p-1">
               {(["es", "en"] as const).map((l) => (
@@ -235,23 +235,7 @@ export default function AjustesPage() {
                 </button>
               ))}
             </div>
-            {/* Dos opciones a la vista, como el idioma: con un solo botón
-                que ponía "Cambiar a tema claro" no se sabía si era el
-                tema actual o lo que iba a pasar al pulsarlo (11-12). */}
-            <div className="inline-flex rounded-xl border border-line p-1">
-              {(["dark", "light"] as const).map((tm) => (
-                <button
-                  key={tm}
-                  onClick={() => theme !== tm && toggleTheme()}
-                  aria-pressed={theme === tm}
-                  className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition ${
-                    theme === tm ? "bg-panel-hi text-fg" : "text-muted hover:text-fg"
-                  }`}
-                >
-                  {tm === "dark" ? (es ? "Oscuro" : "Dark") : es ? "Claro" : "Light"}
-                </button>
-              ))}
-            </div>
+
           </div>
 
           {/* El pitido del micro: útil para saber si te está oyendo sin
