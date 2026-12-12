@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apuntar } from "@/lib/rastro";
 import { detectarEncargo } from "@/lib/coworks/detectar";
 import { Suspense, memo, useEffect, useRef, useState } from "react";
+import { NECESITA_UBICACION } from "@/lib/ia/mapas";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUi, type Lang, type TKey } from "@/lib/i18n";
 import { LEVELS, pick, type Level, type Message, type Nivel } from "@/lib/mock";
@@ -93,6 +94,26 @@ export default function ChatPage() {
 }
 
 /** La zona horaria de este navegador, o nada si no se puede saber. */
+/** Tu ubicación del navegador, o null si no la da en 6 s o la deniegas. */
+function miUbicacion(): Promise<{ lat: number; lon: number } | null> {
+  return new Promise((ok) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return ok(null);
+    const reloj = setTimeout(() => ok(null), 6500);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        clearTimeout(reloj);
+        // Redondeada a unos 100 m antes de salir del navegador.
+        ok({ lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000 });
+      },
+      () => {
+        clearTimeout(reloj);
+        ok(null);
+      },
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 10 * 60_000 },
+    );
+  });
+}
+
 function zonaDelNavegador(): string | undefined {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
@@ -589,11 +610,18 @@ function Chat() {
     // Si la respuesta ni empieza, no hay cola que cerrar.
     let cerrarFlujo = () => setEscribiendo(undefined);
 
+    /* UBICACIÓN (12-12): solo si la pregunta la necesita ("cerca de mí",
+       "cómo llego desde aquí"). El navegador te pide permiso la primera
+       vez y luego lo recuerda. No se guarda: va con esta pregunta y ya. */
+    const ultimaPregunta = pick([...lista].reverse().find((x) => x.role === "user")?.content ?? { es: "", en: "" }, lang);
+    const ubicacion = NECESITA_UBICACION.test(ultimaPregunta) ? await miUbicacion() : null;
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          ubicacion,
           nivel: level,
           reintento: esReintento,
           /* Lo decide Kairo mirando la pregunta. El interruptor de tres

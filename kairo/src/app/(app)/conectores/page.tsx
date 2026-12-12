@@ -14,6 +14,12 @@ const ACTIVOS = [
     es: "Dónde está un sitio, rutas, distancias y tiempos, y el enlace para abrirlo en Google Maps. Pregunta por ejemplo «cuánto se tarda de Madrid a Toledo» o «farmacias en Valencia».",
     en: "Where a place is, routes, distances and travel times, plus a link to open it in Google Maps. Try “how long from Madrid to Toledo” or “pharmacies in Valencia”.",
   },
+  {
+    e: "📍",
+    n: "Ubicación",
+    es: "Para «farmacias cerca de mí», «cómo llego al Retiro desde aquí» o «dónde estoy». Solo se usa cuando la pregunta la necesita; el navegador te pide permiso la primera vez. Va redondeada a unos 100 metros y no se guarda.",
+    en: "For “pharmacies near me”, “how do I get to the Retiro from here” or “where am I”. Only used when the question needs it; your browser asks for permission the first time. Rounded to about 100 metres and never stored.",
+  },
 ];
 
 const SERVICES = [

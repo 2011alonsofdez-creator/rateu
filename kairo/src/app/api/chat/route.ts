@@ -687,7 +687,16 @@ export async function POST(req: Request) {
         /* EL CONECTOR DE MAPAS (12-12): si la pregunta es de un sitio o de
            una ruta, se miran el mapa y la distancia a la vez que se busca
            en internet, y se le da el enlace de Google Maps. */
-        const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima).catch(() => null);
+        /* La ubicación solo llega si la pregunta la necesitaba y diste
+           permiso en el navegador. Se usa para esta respuesta y ya: no se
+           guarda en ningún sitio ni va al registro. */
+        const u = cuerpo?.ubicacion;
+        const ubicacion =
+          u && typeof u.lat === "number" && typeof u.lon === "number" &&
+          Math.abs(u.lat) <= 90 && Math.abs(u.lon) <= 180
+            ? { lat: u.lat, lon: u.lon }
+            : null;
+        const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
 
         if (hayQueBuscar(modoBusqueda, pinta, conArchivos)) {
           enviar({ t: "buscando" });

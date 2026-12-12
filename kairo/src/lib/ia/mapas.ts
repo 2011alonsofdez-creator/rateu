@@ -21,7 +21,19 @@ const AGENTE = "Kairo/1.0 (asistente en espanol; contacto via web)";
 
 export type PeticionMapa =
   | { tipo: "ruta"; origen: string; destino: string; modo: "coche" | "andando" }
-  | { tipo: "sitio"; consulta: string };
+  | { tipo: "sitio"; consulta: string }
+  /* Con tu ubicación (12-12): solo si el navegador la manda, y solo para
+     esta pregunta. No se guarda en ningún sitio. */
+  | { tipo: "cerca"; que: string }
+  | { tipo: "hasta"; destino: string; modo: "coche" | "andando" | null }
+  | { tipo: "donde_estoy" };
+
+export type Ubicacion = { lat: number; lon: number };
+
+/** Frases que necesitan saber dónde estás. El navegador mira esto para
+ *  decidir si pide la ubicación: si no hace falta, no se pide. */
+export const NECESITA_UBICACION =
+  /(^|[^\p{L}])(cerca de m[ií]|cerca de aqu[ií]|aqu[ií] cerca|por aqu[ií]|cerca de donde estoy|mi ubicaci[oó]n|d[oó]nde estoy|desde aqu[ií]|desde donde estoy|m[aá]s cercan[oa]s?)(?![\p{L}])/iu;
 
 const limpio = (t: string) =>
   t
@@ -36,11 +48,30 @@ const sinFinal = (t: string) =>
     .trim();
 
 /** ¿La pregunta pide un mapa? Si no, null. */
-export function pideMapa(pregunta: string): PeticionMapa | null {
+export function pideMapa(pregunta: string, conUbicacion = false): PeticionMapa | null {
   const t = limpio(pregunta);
   if (t.length < 6 || t.length > 200) return null;
   const andando = /\b(andando|a pie|caminando|caminar)\b/i.test(t);
   const modo = andando ? "andando" : "coche";
+
+  if (conUbicacion) {
+    if (/\b(d[oó]nde estoy|mi ubicaci[oó]n)\b/i.test(t) && !/\b(llego|voy|ir)\b/i.test(t)) return { tipo: "donde_estoy" };
+    // "cómo llego al Retiro desde aquí", "cuánto tardo hasta la estación"
+    const hasta =
+      /\b(?:c[oó]mo (?:llego|voy|se llega)|cu[aá]nto (?:tardo|se tarda|hay)|ll[eé]vame|ruta)\s+(?:a|al|hasta|para ir a)\s+(.+?)(?:\s+desde (?:aqu[ií]|donde estoy|mi casa))?$/i.exec(
+        t,
+      );
+    if (hasta && NECESITA_UBICACION.test(t)) {
+      const destino = sinFinal(hasta[1]);
+      if (destino.length >= 2) return { tipo: "hasta", destino, modo: andando ? "andando" : null };
+    }
+    // "farmacias cerca de mí", "la gasolinera más cercana", "un bar por aquí"
+    const cerca =
+      /\b(farmacias?|restaurantes?|bares?|cafeter[ií]as?|hoteles?|hospital(?:es)?|urgencias|gasolineras?|supermercados?|cajeros?|parkings?|aparcamientos?|museos?|playas?|parques?|gimnasios?|cines?|bibliotecas?|estaci[oó]n(?:es)?(?: de (?:metro|tren|autob[uú]s))?|paradas? de (?:metro|autob[uú]s|bus)|centros? de salud|comisar[ií]as?|tiendas?|panader[ií]as?|ferreter[ií]as?|peluquer[ií]as?|mercadona|lidl|carrefour|dia|zara|mcdonald'?s|burger king)\b/i.exec(
+        t,
+      );
+    if (cerca && /(cerca|aqu[ií]|por aqu[ií])/i.test(t)) return { tipo: "cerca", que: cerca[1] };
+  }
 
   // "cómo llego de Madrid a Toledo", "cuánto se tarda de A a B", "distancia entre A y B"
   const ruta =
@@ -119,6 +150,41 @@ async function calcularRuta(a: Lugar, b: Lugar, modo: "coche" | "andando", plazo
 
 const corto = (nombre: string) => nombre.split(",").slice(0, 3).join(",").trim();
 
+/** Distancia en línea recta, en km. */
+function kmEntre(a: Ubicacion, b: Ubicacion): number {
+  const r = (g: number) => (g * Math.PI) / 180;
+  const dLat = r(b.lat - a.lat);
+  const dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+async function cercaDe(que: string, u: Ubicacion, plazo: number): Promise<Lugar[]> {
+  // Una caja de unos 3 km alrededor, y solo dentro de ella.
+  const d = 0.03;
+  const url =
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&bounded=1" +
+    `&viewbox=${u.lon - d},${u.lat + d},${u.lon + d},${u.lat - d}` +
+    `&q=${encodeURIComponent(que)}`;
+  const datos = await json<{ display_name?: string; lat?: string; lon?: string }[]>(url, plazo);
+  return (datos ?? [])
+    .map((x) => ({ nombre: String(x.display_name ?? ""), lat: Number(x.lat), lon: Number(x.lon) }))
+    .filter((l) => l.nombre && Number.isFinite(l.lat) && Number.isFinite(l.lon))
+    .sort((a, b) => kmEntre(u, a) - kmEntre(u, b))
+    .slice(0, 5);
+}
+
+async function dondeEs(u: Ubicacion, plazo: number): Promise<string | null> {
+  const datos = await json<{ display_name?: string }>(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${u.lat}&lon=${u.lon}`,
+    plazo,
+  );
+  return datos?.display_name ? corto(datos.display_name) : null;
+}
+
+const distancia = (km: number) =>
+  km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
+
 function duracion(min: number): string {
   const m = Math.round(min);
   if (m < 60) return `${m} min`;
@@ -135,11 +201,85 @@ const enlaceRuta = (o: string, d: string, modo: "coche" | "andando") =>
 export type DatosMapa = { hechos: string; fuentes: Fuente[] };
 
 /** Los datos de mapa para la pregunta, o null si no pide mapa o no se encuentra. */
-export async function datosDeMapa(pregunta: string, plazo = 6000): Promise<DatosMapa | null> {
-  const p = pideMapa(pregunta);
+export async function datosDeMapa(
+  pregunta: string,
+  plazo = 6000,
+  ubicacion?: Ubicacion | null,
+): Promise<DatosMapa | null> {
+  /* Pide algo "cerca de mí" pero el navegador no ha dado la ubicación
+     (la has denegado o no hay): se dice, y el enlace de Google Maps la
+     usa por su cuenta al abrirlo en el móvil. */
+  if (!ubicacion && NECESITA_UBICACION.test(pregunta)) {
+    const q = limpio(pregunta).replace(/^(d[oó]nde (hay|est[aá])|busca(me)?|dime)\s+/i, "");
+    const enlace = enlaceSitio(q);
+    return {
+      hechos:
+        `DATOS DE MAPA [[maps.google.com]]\n- No tengo tu ubicación: el navegador no la ha dado (se activa con el permiso de ubicación).\n` +
+        `- Abrirlo en Google Maps, que usa tu ubicación: ${enlace}`,
+      fuentes: [{ titulo: `${q} en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
+    };
+  }
+  const p = pideMapa(pregunta, Boolean(ubicacion));
   if (!p) return null;
   const fin = Date.now() + plazo;
   const queda = () => Math.max(500, fin - Date.now());
+  // Redondeada a ~100 m: de sobra para un mapa, y no da tu portal exacto.
+  const aqui = ubicacion ? `${ubicacion.lat.toFixed(3)},${ubicacion.lon.toFixed(3)}` : "";
+
+  if (p.tipo === "donde_estoy" && ubicacion) {
+    const sitio = await dondeEs(ubicacion, queda());
+    const enlace = enlaceSitio(aqui);
+    return {
+      hechos:
+        `DATOS DE MAPA (tu ubicación, del navegador) [[maps.google.com]]\n` +
+        `- Estás por: ${sitio ?? "no he podido poner nombre al sitio"}\n- Verlo en Google Maps: ${enlace}`,
+      fuentes: [{ titulo: "Tu ubicación en Google Maps", url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
+    };
+  }
+
+  if (p.tipo === "cerca" && ubicacion) {
+    const lugares = await cercaDe(p.que, ubicacion, queda());
+    const enlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.que} cerca de ${aqui}`)}`;
+    const fuentes: Fuente[] = [
+      { titulo: `${p.que} cerca de ti en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" },
+    ];
+    if (!lugares.length) {
+      return {
+        hechos: `DATOS DE MAPA (cerca de tu ubicación) [[maps.google.com]]\n- No he encontrado "${p.que}" a menos de unos 3 km en OpenStreetMap.\n- Buscarlo en Google Maps: ${enlace}`,
+        fuentes,
+      };
+    }
+    return {
+      hechos: [
+        `DATOS DE MAPA (cerca de tu ubicación, en línea recta; OpenStreetMap) [[maps.google.com]]`,
+        ...lugares.map(
+          (l) =>
+            `- ${corto(l.nombre)} · a ${distancia(kmEntre(ubicacion, l))} → ${enlaceRuta(aqui, `${l.lat},${l.lon}`, kmEntre(ubicacion, l) < 1.5 ? "andando" : "coche")}`,
+        ),
+        `- Ver todos en Google Maps: ${enlace}`,
+      ].join("\n"),
+      fuentes,
+    };
+  }
+
+  if (p.tipo === "hasta" && ubicacion) {
+    const [b] = await buscarLugares(p.destino, 1, queda());
+    const destino = b ? `${b.lat},${b.lon}` : p.destino;
+    const recta = b ? kmEntre(ubicacion, b) : null;
+    const modo = p.modo ?? (recta !== null && recta < 1.5 ? "andando" : "coche");
+    const enlace = enlaceRuta(aqui, destino, modo);
+    const fuente: Fuente = { titulo: `Cómo llegar a ${p.destino} en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" };
+    const r = b ? await calcularRuta({ nombre: "aquí", ...ubicacion }, b, modo, queda()) : null;
+    return {
+      hechos: [
+        `DATOS DE MAPA (desde tu ubicación; tiempos sin tráfico) [[maps.google.com]]`,
+        `- Destino: ${b ? corto(b.nombre) : `${p.destino} (no lo he situado en el mapa)`}`,
+        r ? `- ${modo === "andando" ? "Andando" : "En coche"}: unos ${distancia(r.km)} y ${duracion(r.minutos)}` : "- No he podido calcular la ruta ahora mismo.",
+        `- Ver la ruta en Google Maps: ${enlace}`,
+      ].join("\n"),
+      fuentes: [fuente],
+    };
+  }
 
   if (p.tipo === "ruta") {
     const [a, b] = await Promise.all([
@@ -174,6 +314,7 @@ export async function datosDeMapa(pregunta: string, plazo = 6000): Promise<Datos
     return { hechos: lineas.join("\n"), fuentes: [fuente] };
   }
 
+  if (p.tipo !== "sitio") return null;
   const varios = /\s+en\s+/.test(p.consulta) && /^(farmacia|restaurante|bar|hotel|hospital|gasolinera|supermercado|cajero|parking|aparcamiento|museo|playa|parque|gimnasio|cine|biblioteca|estaci|centro|comisar)/i.test(p.consulta);
   const lugares = await buscarLugares(p.consulta, varios ? 5 : 1, queda());
   const enlace = enlaceSitio(p.consulta);
