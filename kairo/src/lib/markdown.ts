@@ -158,6 +158,7 @@ const NOMBRES: Record<string, string> = {
 
 /** «elpais.com» → «El País». Si no lo conoce, el dominio sin «www.». */
 export function nombreDeFuente(dominio: string): string {
+  if (/^(https?:\/\/)?(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)/i.test(dominio.trim())) return "Google Maps";
   const d = dominio.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
   if (NOMBRES[d]) return NOMBRES[d];
   const base = Object.keys(NOMBRES).find((k) => d.endsWith(`.${k}`));

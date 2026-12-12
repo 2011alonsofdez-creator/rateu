@@ -25,6 +25,7 @@ import { marcaDeArchivos, revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { esReplica } from "@/lib/ia/replica";
 import { esSeguimiento } from "@/lib/ia/buscar";
+import { datosDeMapa } from "@/lib/ia/mapas";
 import { veredicto } from "@/lib/ia/ahora";
 import { hayQueBuscar, modoValido } from "@/lib/buscar-modo";
 import { detectarRecuerdo, RECUERDOS_EN_PROMPT, mismoRecuerdo } from "@/lib/memoria";
@@ -683,6 +684,11 @@ export async function POST(req: Request) {
                 veredicto(anteriorPregunta) === "si") ||
               (await decidirBusqueda(ultima, contexto));
 
+        /* EL CONECTOR DE MAPAS (12-12): si la pregunta es de un sitio o de
+           una ruta, se miran el mapa y la distancia a la vez que se busca
+           en internet, y se le da el enlace de Google Maps. */
+        const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima).catch(() => null);
+
         if (hayQueBuscar(modoBusqueda, pinta, conArchivos)) {
           enviar({ t: "buscando" });
 
@@ -739,6 +745,13 @@ export async function POST(req: Request) {
             const porCuota = diario.intentos.some((i) => /CUOTA AGOTADA/.test(i.resultado));
             enviar({ t: "sin_busqueda", motivo: porCuota ? "cuota" : "otro" });
           }
+        }
+
+        const deMapa = mapa ? await mapa : null;
+        if (deMapa) {
+          hechos = [hechos, deMapa.hechos].filter(Boolean).join("\n\n");
+          busquedaFallida = false;
+          anadirFuentes(deMapa.fuentes, []);
         }
 
         /* El prompt se arma por candidato y no una vez para todos: no

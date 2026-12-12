@@ -15,7 +15,7 @@ import { borrarConversacion, renombrarConversacion } from "@/app/(app)/actions";
 import { Logo } from "./Logo";
 import { LangToggle } from "./Toggles";
 import { seccionDeRuta, seccionVisible } from "@/lib/version";
-import { Bolt, Brain, Chat, Clock, Close, Code, Credito, Fichas, Papel, Pencil, Plus, Settings, Team, Trash } from "./Icons";
+import { Bolt, Brain, Chat, Clock, Close, Code, Credito, Fichas, Papel, Pencil, Plug, Plus, Settings, Team, Trash } from "./Icons";
 
 const NAV: { href: string; label: TKey; icon: typeof Chat }[] = [
   /* EL ORDEN NO ES ALFABÉTICO NI ES EL DE CUÁNDO SE HIZO CADA UNO.
@@ -36,6 +36,7 @@ const NAV: { href: string; label: TKey; icon: typeof Chat }[] = [
   { href: "/code", label: "app.code", icon: Code },
   { href: "/mentes", label: "app.mentes", icon: Brain },
   { href: "/gist", label: "app.gist", icon: Fichas },
+  { href: "/conectores", label: "app.connectors", icon: Plug },
 ];
 
 type Grupo = "today" | "week" | "earlier";

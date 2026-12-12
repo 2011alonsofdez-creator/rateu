@@ -5,6 +5,17 @@ import { Section } from "@/components/Section";
 import { Plug } from "@/components/Icons";
 import { BotonAunNo } from "@/components/AunNo";
 
+/* Los que ya funcionan. No piden permiso ni cuenta: Kairo los usa solo
+   cuando la pregunta lo necesita (12-12). */
+const ACTIVOS = [
+  {
+    e: "🗺️",
+    n: "Google Maps",
+    es: "Dónde está un sitio, rutas, distancias y tiempos, y el enlace para abrirlo en Google Maps. Pregunta por ejemplo «cuánto se tarda de Madrid a Toledo» o «farmacias en Valencia».",
+    en: "Where a place is, routes, distances and travel times, plus a link to open it in Google Maps. Try “how long from Madrid to Toledo” or “pharmacies in Valencia”.",
+  },
+];
+
 const SERVICES = [
   { e: "📁", n: "Google Drive", es: "Leer y crear documentos", en: "Read and create documents" },
   { e: "✉️", n: "Gmail", es: "Buscar y redactar correos", en: "Search and draft emails" },
@@ -19,13 +30,32 @@ export default function ConectoresPage() {
   return (
     <Section
       icon={Plug}
+      soon={false}
       title={t("app.connectors")}
       lead={
         es
-          ? "Kairo trabaja con tus cosas de verdad, no con copias pegadas a mano. Tú decides qué conectas y puedes desconectarlo cuando quieras."
-          : "Kairo works with your actual files, not pasted copies. You choose what to connect and can disconnect any time."
+          ? "Servicios con los que Kairo trabaja por ti. Google Maps ya está activo: pregúntale por un sitio o una ruta en el chat y te da el enlace para abrirlo."
+          : "Services Kairo works with for you. Google Maps is already on: ask about a place or a route in the chat and it gives you the link to open it."
       }
     >
+      <div className="mb-4 grid gap-4 sm:grid-cols-2">
+        {ACTIVOS.map((s) => (
+          <div key={s.n} className="flex items-start gap-4 rounded-2xl border border-acento/40 bg-panel p-5">
+            <span className="text-[22px]">{s.e}</span>
+            <div className="min-w-0 flex-1">
+              <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                {s.n}
+                <span className="rounded-full bg-[color-mix(in_oklab,var(--green)_15%,transparent)] px-2 py-0.5 text-[11.5px] font-semibold text-green">
+                  {es ? "Activo" : "On"}
+                </span>
+              </h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">{es ? s.es : s.en}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h3 className="mb-3 mt-6 text-[13px] font-semibold text-faint">{es ? "Próximamente" : "Coming soon"}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         {SERVICES.map((s) => (
           <div
