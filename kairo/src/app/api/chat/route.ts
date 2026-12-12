@@ -51,7 +51,18 @@ export const runtime = "nodejs";
 /** Espera a que el modelo empiece, pero no más de `ms`. */
 function conPlazo<T>(promesa: Promise<T>, ms: number, quien: string): Promise<T> {
   return new Promise<T>((ok, mal) => {
-    const reloj = setTimeout(() => mal(new Error(`${quien} no ha empezado a contestar en ${Math.round(ms / 1000)} s`)), ms);
+    let tarde = false;
+    const reloj = setTimeout(() => {
+      tarde = true;
+      mal(new Error(`${quien} no ha empezado a contestar en ${Math.round(ms / 1000)} s`));
+    }, ms);
+    /* Si llega tarde, ya se ha pasado al siguiente modelo: se cierra su
+       respuesta para que no siga escribiendo (y gastando cuota) sola. */
+    promesa.then((v) => {
+      if (!tarde) return;
+      const resto = (v as { resto?: AsyncGenerator<unknown> } | null)?.resto;
+      resto?.return?.(undefined)?.catch?.(() => {});
+    }, () => {});
     promesa.then(
       (v) => {
         clearTimeout(reloj);
@@ -488,8 +499,18 @@ export async function POST(req: Request) {
   const codificador = new TextEncoder();
   const stream = new ReadableStream({
     async start(controlador) {
-      const enviar = (dato: unknown) =>
-        controlador.enqueue(codificador.encode(`${JSON.stringify(dato)}\n`));
+      /* Si has cerrado la pestaña, el canal ya no acepta nada: se deja
+         de mandar en silencio en vez de lanzar un error dentro del
+         propio manejo de errores. */
+      let cerrado = false;
+      const enviar = (dato: unknown) => {
+        if (cerrado) return;
+        try {
+          controlador.enqueue(codificador.encode(`${JSON.stringify(dato)}\n`));
+        } catch {
+          cerrado = true;
+        }
+      };
 
       // Lo primero, decirle al cliente qué modelo está trabajando:
       // es lo que pinta la etiqueta bajo "Pensando…".
@@ -1001,7 +1022,10 @@ export async function POST(req: Request) {
                   reloj = setTimeout(() => ok("parado"), 25_000);
                 }),
               ]).finally(() => clearTimeout(reloj));
-              if (siguiente === "parado") return;
+              if (siguiente === "parado") {
+                respuesta.resto.return?.(undefined)?.catch?.(() => {});
+                return;
+              }
               if (siguiente.done) return;
               if (siguiente.value) yield siguiente.value as Trozo;
             }

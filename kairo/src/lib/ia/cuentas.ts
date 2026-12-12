@@ -76,7 +76,11 @@ function evaluar(entrada: string): number | null {
     return a;
   };
   const r = expr();
-  return r !== null && i === s.length && Number.isFinite(r) ? r : null;
+  /* Por encima de 2^53 los números de JavaScript pierden cifras: daba
+     99999999999999999999 × 9 = 900.000…, que es falso. Eso, al modelo. */
+  const seguro = (x: number) => Math.abs(x) <= Number.MAX_SAFE_INTEGER;
+  const grandes = (s.match(/\d+(?:\.\d+)?/g) ?? []).some((n) => !seguro(Number(n)));
+  return r !== null && i === s.length && Number.isFinite(r) && seguro(r) && !grandes ? r : null;
 }
 
 /** "5 × 5 = **25**", o null si no es solo una cuenta. */

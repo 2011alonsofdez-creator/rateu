@@ -66,11 +66,20 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
+  /* Al redirigir hay que llevarse las cookies renovadas: si getClaims
+     acaba de girar el token y se pierden, la siguiente petición usa uno
+     ya gastado y te echa de la sesión. */
+  const redirigir = (url: URL) => {
+    const r = NextResponse.redirect(url);
+    for (const c of response.cookies.getAll()) r.cookies.set(c);
+    return r;
+  };
+
   if (!user && esRutaPrivada(path)) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.searchParams.set("volver", path);
-    return NextResponse.redirect(url);
+    return redirigir(url);
   }
 
   // Ya dentro, las pantallas de entrar y registro sobran.
@@ -78,7 +87,7 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/chat";
     url.search = "";
-    return NextResponse.redirect(url);
+    return redirigir(url);
   }
 
   return response;

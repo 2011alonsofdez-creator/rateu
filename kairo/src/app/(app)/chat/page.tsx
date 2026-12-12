@@ -1367,7 +1367,7 @@ function UserMessage({
             }}
             onKeyDown={(e) => {
               if (e.key === "Escape") return setEditando(false);
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 guardar();
               }
@@ -1525,7 +1525,8 @@ function KairoMessage({
   /* Pulgar arriba / abajo. Se cuenta el voto (sin la pregunta ni la
      respuesta: eso no sale de tu cuenta) y se recuerda en este navegador
      para que el botón siga marcado al volver al chat. */
-  const claveVoto = `kairo-voto-${m.id}`;
+  // Con el id guardado en la base de datos, que es el mismo al volver a abrir el chat.
+  const claveVoto = `kairo-voto-${m.dbId ?? m.id}`;
   const [voto, setVoto] = useState<"buena" | "mala" | null>(null);
   useEffect(() => {
     try {
