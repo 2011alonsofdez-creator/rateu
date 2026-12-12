@@ -14,6 +14,8 @@ import { esGratis, recetaDe, type Tipo } from "@/lib/coworks/recetas";
 import type { ModoEdad } from "@/lib/planes";
 import type { Fuente } from "@/lib/tipos";
 
+import { seccionVisible } from "@/lib/version";
+
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -135,6 +137,13 @@ async function ejecutar(req: Request) {
       },
       { status: 401 },
     );
+  }
+
+  /* Co-Works está quitado de la web (12-12). Si quedaban encargos de
+     antes, no se ejecutan: gastarían la cuota gratis que comparten todos
+     los usuarios del chat, para un resultado que nadie puede ver. */
+  if (!seccionVisible("coworks")) {
+    return Response.json({ ok: true, apagado: true, pista: "Co-Works está desactivado en esta versión" });
   }
 
   const supabase = clienteAdmin();

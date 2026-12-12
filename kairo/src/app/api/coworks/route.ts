@@ -1,3 +1,4 @@
+import { seccionVisible } from "@/lib/version";
 import { COWORKS_POR_PLAN, type PlanId } from "@/lib/planes";
 import { clienteServidor } from "@/lib/supabase/server";
 import { miPerfil } from "@/lib/supabase/mi-perfil";
@@ -78,6 +79,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // Co-Works está quitado de la web (12-12): no se crean ni se prueban.
+  if (!seccionVisible("coworks")) return Response.json({ error: "no_disponible" }, { status: 403 });
   const supabase = await clienteServidor();
   if (!supabase) return fallo(503, "demo");
 

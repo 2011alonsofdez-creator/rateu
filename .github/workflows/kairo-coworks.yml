@@ -17,7 +17,9 @@ name: Co-Works de Kairo
 #   KAIRO_CRON_SECRET   el mismo valor que CRON_SECRET en Vercel
 
 on:
-  schedule:
+  # APAGADO (12-12): Co-Works está quitado de la web. Para volver a
+  # encenderlo, descomenta las dos líneas de schedule/cron.
+  # schedule:
     # CADA VEINTE MINUTOS, Y NO ES CAPRICHO.
     #
     # Esto estaba puesto cada hora y sonaba CINCO VECES AL DÍA. GitHub
@@ -38,7 +40,7 @@ on:
     #
     # Los minutos son 7, 27 y 47 a propósito: en punto y a y media es
     # cuando más cola hay.
-    - cron: "7,27,47 * * * *"
+    # - cron: "7,27,47 * * * *"
   # Y un botón para lanzarlo a mano desde la pestaña Actions.
   workflow_dispatch:
 
