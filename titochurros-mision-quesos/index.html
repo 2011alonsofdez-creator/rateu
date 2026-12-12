@@ -127,11 +127,110 @@
   .flash{position:fixed;inset:0;background:#ff4d5e;opacity:0;pointer-events:none;z-index:9}
   .flash.on{animation:flash .5s}
   @keyframes flash{0%{opacity:.35}100%{opacity:0}}
+
+  /* intro selfie */
+  #intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    background:radial-gradient(ellipse at 50% 30%,#3a4596 0%,#141a3a 70%);padding:16px;transition:opacity .5s, transform .5s}
+  #intro.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+  #intro h2{font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;font-size:clamp(26px,6vw,44px);color:var(--yellow);
+    -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);text-align:center;animation:float 3s infinite ease-in-out}
+  .phone{position:relative;width:min(380px,82vw);background:#1b1430;border-radius:34px;padding:12px;box-shadow:0 0 0 4px #fff,10px 12px 0 4px #0008;
+    animation:tilt 4s infinite ease-in-out}
+  @keyframes tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .phone svg{width:100%;display:block;border-radius:24px}
+  .snap{position:absolute;inset:12px;border-radius:24px;background:#fff;opacity:0;pointer-events:none;animation:snap 3s infinite}
+  @keyframes snap{0%,88%{opacity:0}90%{opacity:.9}100%{opacity:0}}
+  .cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:var(--ink);font-weight:800;
+    padding:4px 12px;border-radius:20px;border:3px solid var(--ink);white-space:nowrap;font-size:15px}
+  .chb{animation:chb 1.4s infinite ease-in-out;transform-box:fill-box;transform-origin:center bottom}
+  .d1{animation-delay:.2s}.d2{animation-delay:.4s}.d3{animation-delay:.6s}.d4{animation-delay:.8s}
+  @keyframes chb{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  .heart{animation:hrt 2s infinite ease-out;opacity:0}
+  .h2{animation-delay:.7s}.h3{animation-delay:1.4s}
+  @keyframes hrt{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
   footer{position:relative;z-index:2;font-size:12px;color:#8b93c9;margin-bottom:16px}
 </style>
 </head>
 <body>
 <div class="stars" id="stars"></div>
+<div id="intro">
+  <h2>📸 LA SQUAD DEL QUESO</h2>
+  <div class="phone">
+    <svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="440" fill="#d9cfc4"/>
+      <rect y="0" width="400" height="70" fill="#efe9e2"/><line x1="120" y1="0" x2="150" y2="70" stroke="#c9bfb4" stroke-width="6"/>
+      <rect x="330" y="160" width="70" height="120" fill="#2b2b33" opacity=".5"/>
+      <g transform="translate(95,120) rotate(-12) scale(1)"><g class="chb ">
+      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
+      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/>
+      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
+    </g></g><g transform="translate(200,62) rotate(4) scale(0.95)"><g class="chb d1">
+      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
+      <circle cx="-4" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="-3" cy="7" r="3" fill="#1b1430"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/><path d="M-11 -3 L1 -1 M10 -1 L22 -3" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
+    </g></g><g transform="translate(308,122) rotate(14) scale(1)"><g class="chb d2">
+      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
+      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><path d="M10 6 Q16 1 22 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
+    </g></g>
+    <!-- Titochurros -->
+    <g transform="translate(200,0)">
+      <path d="M-70 440 L-62 330 Q-60 300 -30 292 L30 292 Q60 300 62 330 L70 440 Z" fill="#f7f5ef" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-18 292 Q0 310 18 292" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
+      <rect x="-14" y="262" width="28" height="32" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
+      <ellipse cx="0" cy="210" rx="52" ry="60" fill="#f4d4bc" stroke="#1b1430" stroke-width="5"/>
+      <ellipse cx="-52" cy="215" rx="9" ry="14" fill="#f4d4bc" stroke="#1b1430" stroke-width="4"/>
+      <ellipse cx="52" cy="215" rx="9" ry="14" fill="#f4d4bc" stroke="#1b1430" stroke-width="4"/>
+      <g fill="#2a1d17" stroke="#1b1430" stroke-width="3">
+        <circle cx="-46" cy="170" r="20"/><circle cx="-30" cy="146" r="22"/><circle cx="-4" cy="134" r="24"/><circle cx="24" cy="140" r="22"/>
+        <circle cx="46" cy="162" r="20"/><circle cx="52" cy="186" r="12"/><circle cx="-54" cy="192" r="11"/>
+        <circle cx="-20" cy="166" r="15"/><circle cx="8" cy="164" r="15"/><circle cx="30" cy="172" r="12"/><circle cx="-36" cy="180" r="10"/>
+      </g>
+      <g fill="none" stroke="#4a362b" stroke-width="3" stroke-linecap="round"><path d="M-38 140 q8 -8 16 0"/><path d="M-10 128 q8 -8 16 0"/><path d="M20 136 q8 -8 16 0"/><path d="M-6 160 q6 -6 12 0"/></g>
+      <path d="M-34 188 Q-22 180 -10 186" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
+      <path d="M10 186 Q22 180 34 188" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="-21" cy="204" rx="11" ry="10" fill="#fff" stroke="#1b1430" stroke-width="3"/><ellipse cx="21" cy="204" rx="11" ry="10" fill="#fff" stroke="#1b1430" stroke-width="3"/>
+      <circle cx="-20" cy="206" r="5" fill="#5a3a24"/><circle cx="22" cy="206" r="5" fill="#5a3a24"/>
+      <circle cx="-18" cy="204" r="1.8" fill="#fff"/><circle cx="24" cy="204" r="1.8" fill="#fff"/>
+      <path d="M0 210 Q-6 226 0 230 Q6 230 7 226" fill="none" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="246" rx="11" ry="8" fill="#d98b84" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="0" cy="246" rx="4" ry="2.5" fill="#7a2730"/>
+      <circle cx="30" cy="228" r="1.8" fill="#7a4c3a"/><circle cx="-30" cy="226" r="1.6" fill="#7a4c3a"/>
+      <ellipse cx="-34" cy="226" rx="8" ry="4" fill="#ff9a9a" opacity=".45"/><ellipse cx="34" cy="226" rx="8" ry="4" fill="#ff9a9a" opacity=".45"/>
+    </g><g transform="translate(78,330) rotate(-8) scale(1.1)"><g class="chb d3">
+      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
+      <circle cx="-4" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="-3" cy="7" r="3" fill="#1b1430"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/><path d="M-11 -3 L1 -1 M10 -1 L22 -3" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
+    </g></g><g transform="translate(322,336) rotate(10) scale(1.1)"><g class="chb d4">
+      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
+      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/>
+      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
+      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
+    </g></g>
+      <text class="heart" x="60" y="230" font-size="26">💛</text>
+      <text class="heart h2" x="330" y="240" font-size="26">🧀</text>
+      <text class="heart h3" x="190" y="110" font-size="22">💛</text>
+    </svg>
+    <div class="snap"></div>
+    <div class="cap">titochurros y sus quesos 🧀😘</div>
+  </div>
+  <button class="btn play" id="goBtn" style="width:min(340px,86vw)">▶ CONTINUAR</button>
+</div>
+
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
 
@@ -374,10 +473,11 @@
     'Titochurros está listo para el queso...'
   ];
   const prog=document.getElementById('prog'),pct=document.getElementById('pct'),tip=document.getElementById('tip');
-  let p=0,t=0;
+  let p=0,t=0,tipTimer;
   tip.innerHTML=tips[0];
-  const tipTimer=setInterval(()=>{t=(t+1)%tips.length;tip.innerHTML=tips[t]},1700);
-  (function step(){
+  function startLoading(){tipTimer=setInterval(()=>{t=(t+1)%tips.length;tip.innerHTML=tips[t]},1700);step();}
+  document.getElementById('goBtn').addEventListener('click',()=>{document.getElementById('intro').classList.add('hide');setTimeout(()=>document.getElementById('intro').remove(),500);startLoading();});
+  function step(){
     p+=Math.random()*4+0.6;
     if(p>=37&&p<44){p+=0.15} // "stuck" moment
     if(p>100)p=100;
@@ -385,7 +485,7 @@
     if(p<100){setTimeout(step,80+Math.random()*160)}
     else{clearInterval(tipTimer);setTimeout(()=>{document.getElementById('loading').style.display='none';
       document.getElementById('menu').classList.add('show')},500)}
-  })();
+  }
 
   // noise meter wobbling
   const noise=document.getElementById('noise'),noiseTxt=document.getElementById('noiseTxt');
@@ -408,7 +508,7 @@
   };
   const toast=document.getElementById('toast'),flash=document.getElementById('flash'),stage=document.getElementById('stage');
   let tt,last='';
-  document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{
     const k=['play','opt','ach','exit'].find(c=>b.classList.contains(c));
     const list=msgs[k];let m;do{m=list[Math.floor(Math.random()*list.length)]}while(m===last&&list.length>1);last=m;toast.textContent=m;
     toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2300);
