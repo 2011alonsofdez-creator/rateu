@@ -51,7 +51,10 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default function AjustesPage() {
-  const { t, lang, theme, toggleTheme, setLang } = useUi();
+  const { t, lang, theme, guardarTema, setLang } = useUi();
+  // El tema que se elige aquí NO se aplica hasta pulsar "Guardar".
+  const [temaElegido, setTemaElegido] = useState<"dark" | "light" | null>(null);
+  const temaMarcado = temaElegido ?? theme;
   const perfil = usePerfil();
   const { credits, total } = useCredits();
 
@@ -235,23 +238,33 @@ export default function AjustesPage() {
                 </button>
               ))}
             </div>
-            {/* Dos opciones a la vista, como el idioma: con un solo botón
-                que ponía "Cambiar a tema claro" no se sabía si era el
-                tema actual o lo que iba a pasar al pulsarlo (11-12). */}
+            {/* Oscuro por defecto. El claro solo se pone eligiéndolo Y
+                pulsando "Guardar" (12-12): sin guardar no cambia nada. */}
             <div className="inline-flex rounded-xl border border-line p-1">
               {(["dark", "light"] as const).map((tm) => (
                 <button
                   key={tm}
-                  onClick={() => theme !== tm && toggleTheme()}
-                  aria-pressed={theme === tm}
+                  onClick={() => setTemaElegido(tm)}
+                  aria-pressed={temaMarcado === tm}
                   className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition ${
-                    theme === tm ? "bg-panel-hi text-fg" : "text-muted hover:text-fg"
+                    temaMarcado === tm ? "bg-panel-hi text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
                   {tm === "dark" ? (es ? "Oscuro" : "Dark") : es ? "Claro" : "Light"}
                 </button>
               ))}
             </div>
+            {temaElegido !== null && temaElegido !== theme && (
+              <button
+                onClick={() => {
+                  guardarTema(temaElegido);
+                  setTemaElegido(null);
+                }}
+                className="rounded-xl bg-acento px-3.5 py-2 text-[13px] font-semibold text-on-accent transition hover:opacity-90"
+              >
+                {es ? "Guardar" : "Save"}
+              </button>
+            )}
           </div>
 
           {/* El pitido del micro: útil para saber si te está oyendo sin

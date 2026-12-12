@@ -1344,6 +1344,8 @@ type Ui = {
   setLang: (l: Lang) => void;
   toggleLang: () => void;
   toggleTheme: () => void;
+  /** Guarda y aplica un tema. Solo lo usa el botón "Guardar" de Ajustes. */
+  guardarTema: (t: Theme) => void;
 };
 
 const UiContext = createContext<Ui | null>(null);
@@ -1355,7 +1357,7 @@ const UiContext = createContext<Ui | null>(null);
 /** Rutas de la app (con sesión), las únicas donde se aplica el tema claro. */
 export const RUTAS_APP = /^\/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(\/|$)/;
 
-export const CLAVE_TEMA = "kairo.tema.v6"; // v6 (12-12): oscuro para todos; claro SOLO si se pulsa «Claro» en Ajustes
+export const CLAVE_TEMA = "kairo.tema.v7"; // v7 (12-12): oscuro para todos; claro SOLO eligiendo «Claro» y pulsando «Guardar» en Ajustes
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
@@ -1378,6 +1380,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("kairo.tema.v3");
       localStorage.removeItem("kairo.tema.v4");
       localStorage.removeItem("kairo.tema.v5");
+      localStorage.removeItem("kairo.tema.v6");
     } catch {
       /* preferencias por defecto */
     }
@@ -1410,6 +1413,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
       setLang: setLangState,
       toggleLang: () => setLangState((l) => (l === "es" ? "en" : "es")),
       // El único sitio que guarda el tema: el botón de Ajustes.
+      guardarTema: (nuevo: Theme) => {
+        try {
+          localStorage.setItem(CLAVE_TEMA, nuevo);
+        } catch {
+          /* sin guardar: vale para esta visita */
+        }
+        setTheme(nuevo);
+      },
       toggleTheme: () =>
         setTheme((v) => {
           const nuevo = v === "dark" ? "light" : "dark";
