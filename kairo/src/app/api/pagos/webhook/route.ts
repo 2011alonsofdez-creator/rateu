@@ -95,12 +95,20 @@ export async function POST(req: Request) {
   const portal =
     typeof urls.customer_portal === "string" ? urls.customer_portal : null;
 
+  /* Supabase no LANZA los errores: los devuelve. Sin mirarlos, un fallo
+     al dar los créditos contestaba "créditos añadidos" y el pago se
+     quedaba sin aplicar y sin rastro (12-12). Ahora un fallo lanza. */
+  const aplicar = async (fn: string, args: Record<string, unknown>) => {
+    const { error } = await admin.rpc(fn, args);
+    if (error) throw new Error(`${fn}: ${error.message}`);
+  };
+
   try {
     // ---- Packs de créditos: una compra suelta ----
     if (evento === "order_created") {
       if (!que?.creditos) return atendido("compra que no es un pack");
 
-      await admin.rpc("anadir_creditos", {
+      await aplicar("anadir_creditos", {
         p_perfil: perfilId,
         p_cantidad: que.creditos,
         p_motivo: `pack de ${que.creditos} créditos`,
@@ -126,7 +134,7 @@ export async function POST(req: Request) {
       }
       if (!plan) return atendido("cobro de un producto desconocido");
 
-      await admin.rpc("recargar_plan", { p_perfil: perfilId, p_plan: plan });
+      await aplicar("recargar_plan", { p_perfil: perfilId, p_plan: plan });
       return atendido("créditos del mes repuestos");
     }
 
@@ -135,7 +143,7 @@ export async function POST(req: Request) {
       const estado = traducirEstado(attrs.status as string);
       if (!que?.plan || !estado) return atendido("suscripción que no reconozco");
 
-      await admin.rpc("aplicar_suscripcion", {
+      await aplicar("aplicar_suscripcion", {
         p_perfil: perfilId,
         p_proveedor_id: suscripcionId,
         p_plan: que.plan,
@@ -150,6 +158,10 @@ export async function POST(req: Request) {
     return atendido("aviso que no me toca");
   } catch (e) {
     console.error("[kairo] fallo aplicando el pago:", e instanceof Error ? e.message : e);
+    /* La función que falló no ha hecho nada (cada una es una sola
+       operación en la base de datos), así que se borra la huella para que
+       el reenvío del proveedor sí se atienda. Sin esto, el pago se perdía. */
+    await admin.from("eventos_pago").delete().eq("id", huella);
     return new Response("error", { status: 500 });
   }
 }

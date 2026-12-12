@@ -133,9 +133,7 @@ GROUP BY dia_semana, dispositivo
 ORDER BY dia_semana;
 \`\`\`
 
-Si la caída está solo en móvil, es un fallo de la pasarela de pago. Si está en los dos, es el envío o el stock.
-
-¿Quieres que te programe un **Co-Work** que te avise cada martes a las 21:00 con la conversión del día y te alerte si baja del 1,5%?`,
+Si la caída está solo en móvil, es un fallo de la pasarela de pago. Si está en los dos, es el envío o el stock.`,
       en: `Same visits, conversion on the floor and abandoned carts: **that isn't marketing, it's a technical or pricing fault that only shows up on Tuesdays**.
 
 **Check these first, in this order:**
@@ -159,9 +157,7 @@ GROUP BY weekday, device
 ORDER BY weekday;
 \`\`\`
 
-If the drop is mobile-only, it's your payment gateway. If it's both, it's shipping or stock.
-
-Want me to schedule a **Co-Work** that pings you every Tuesday at 21:00 with the day's conversion and alerts you if it falls below 1.5%?`,
+If the drop is mobile-only, it's your payment gateway. If it's both, it's shipping or stock.`,
     },
   },
 ];

@@ -57,6 +57,14 @@ const POR_IP_HORA = 8;
 /** Tope de toda la casa al día. El que protege la cartera. */
 const AL_DIA = 300;
 
+/* Cuántas veces al día puede la prueba sin cuenta tirar de los modelos
+   gratis de OpenRouter (12-12). Su cuota es UNA para toda la cuenta
+   (unas 50 al día sin crédito), y es la misma que usan los que ya están
+   registrados: sin este tope, un rato de visitas probando la portada
+   dejaba a los usuarios de verdad sin respuestas. */
+const EXTRAS_AL_DIA = 12;
+let extrasHoy = 0;
+
 const GALLETA = "kairo_probar";
 const LARGO_MAXIMO = 600;
 
@@ -69,6 +77,7 @@ function dentroDelTope(ip: string): boolean {
   if (dia !== hoy) {
     hoy = dia;
     gastadasHoy = 0;
+    extrasHoy = 0;
     porIp.clear();
   }
   if (gastadasHoy >= AL_DIA) return false;
@@ -168,7 +177,10 @@ export async function POST(request: Request) {
   const gemini = [conFiltro[0], conFiltro.find((id) => /lite/.test(id)), ...conFiltro.slice(1)]
     .filter((id, i, l): id is string => Boolean(id) && l.indexOf(id) === i)
     .filter(disponible);
-  const cadena = [...gemini.slice(0, 3), ...sinFiltro.filter(disponible).slice(0, 3)];
+  const cadena = [
+    ...gemini.slice(0, 3),
+    ...(extrasHoy < EXTRAS_AL_DIA ? sinFiltro.filter(disponible).slice(0, 3) : []),
+  ];
   // Si la cuarentena lo ha tapado todo, se prueba igual lo primero.
   if (!cadena.length) cadena.push(...[...conFiltro, ...sinFiltro].slice(0, 2));
   let texto = "";
@@ -179,6 +191,10 @@ export async function POST(request: Request) {
   const intentos: string[] = [];
 
   for (const id of cadena) {
+    if (partir(id).proveedor === "extra") {
+      if (extrasHoy >= EXTRAS_AL_DIA) continue;
+      extrasHoy += 1;
+    }
     try {
       const { primero, resto } = await arrancar({
         id,

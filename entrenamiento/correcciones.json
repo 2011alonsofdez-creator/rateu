@@ -163,5 +163,37 @@
   "pregunta": "me recomiendas una peli",
   "buscar": "\n- **Dónde encontrarla:** Suele estar disponible en plataformas como Netflix o Movistar Plus+.",
   "cambiar": ""
+ },
+ {
+  "pregunta": "q es un cowork",
+  "borrar": true
+ },
+ {
+  "pregunta": "q es un co-work en kairo",
+  "borrar": true
+ },
+ {
+  "pregunta": "como contrato al abogado en kairo",
+  "borrar": true
+ },
+ {
+  "pregunta": "q es una mente en kairo",
+  "borrar": true
+ },
+ {
+  "pregunta": "cuanto cuesta kairo plus",
+  "borrar": true
+ },
+ {
+  "pregunta": "q diferencia hay entre kairo y chatgpt",
+  "borrar": true
+ },
+ {
+  "pregunta": "eres mejor q chatgpt?",
+  "borrar": true
+ },
+ {
+  "pregunta": "me puedes avisar por telegram",
+  "borrar": true
  }
 ]
