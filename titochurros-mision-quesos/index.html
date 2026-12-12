@@ -2,522 +2,263 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Titochurros: Misión Quesos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --night:#141a3a; --night2:#232c5e; --yellow:#ffd23f; --orange:#ff8c2b;
-    --ink:#1b1430; --red:#ff4d5e; --green:#4be38b;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{
-    background:radial-gradient(ellipse at 50% 0%, #2f3a7a 0%, var(--night) 60%, #0b0f24 100%);
-    color:#fff; font-family:'Baloo 2', system-ui, sans-serif; overflow-x:hidden;
-    display:flex; flex-direction:column; align-items:center; min-height:100%;
-    user-select:none; -webkit-tap-highlight-color:transparent;
-  }
-  .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:twinkle 2s infinite ease-in-out}
-  @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+  body{font-family:'Comic Sans MS','Comic Neue',cursive;background:#fff;color:#000;overflow-x:hidden;
+    user-select:none;-webkit-tap-highlight-color:transparent;
+    background-image:linear-gradient(#e8e8e8 1px,transparent 1px),linear-gradient(90deg,#e8e8e8 1px,transparent 1px);
+    background-size:24px 24px}
+  .screen{display:none;min-height:100%;flex-direction:column;align-items:center;padding:14px 10px 30px}
+  .screen.on{display:flex}
+  .jit{animation:jit .5s infinite steps(1)}
+  @keyframes jit{0%{transform:rotate(-1deg)}33%{transform:rotate(1deg) translate(1px,0)}66%{transform:rotate(0deg) translate(0,1px)}}
 
-  header{position:relative;z-index:2;text-align:center;margin-top:18px;padding:0 10px}
-  .tag{display:inline-block;font-family:'Luckiest Guy',Impact,sans-serif;letter-spacing:2px;
-    background:var(--red);color:#fff;padding:4px 14px;border:3px solid var(--ink);border-radius:10px;
-    box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg);font-size:clamp(14px,2.4vw,20px);
-    animation:wobble 2.4s infinite ease-in-out}
-  h1{font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;line-height:.95;margin-top:10px;
-    font-size:clamp(34px,7.5vw,78px);color:var(--yellow);
-    -webkit-text-stroke:3px var(--ink);
-    text-shadow:5px 5px 0 var(--ink),0 0 30px rgba(255,210,63,.35);
-    animation:float 3s infinite ease-in-out}
-  h1 span{display:block;color:#fff}
-  @keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
-  @keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  /* fake paint toolbar */
+  .paintbar{width:100%;max-width:900px;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;
+    display:flex;align-items:center;gap:6px;padding:3px 6px;font-family:Tahoma,Verdana,sans-serif;font-size:12px}
+  .paintbar .ttl{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:2px 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .paintbar .sw{width:14px;height:14px;border:1px solid #000}
 
-  .stage{position:relative;z-index:1;width:min(1000px,100%);margin-top:6px}
-  .stage svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 25px rgba(0,0,0,.5))}
+  h1{font-size:clamp(38px,9vw,80px);line-height:1;text-align:center;margin:16px 0 4px;color:#ff00ff;
+    text-shadow:3px 3px 0 #00ff00,6px 6px 0 #0000ff;transform:rotate(-3deg)}
+  h1 small{display:block;font-size:.55em;color:#ff0000;text-shadow:2px 2px 0 #ffff00;transform:rotate(4deg)}
+  .sub{font-size:15px;color:#555;margin-bottom:6px;transform:rotate(1deg)}
+  .heroWrap{position:relative;width:min(300px,70vw)}
+  .heroWrap svg{width:100%;display:block}
+  .note{position:absolute;font-size:15px;color:#0000ff;white-space:nowrap}
 
-  /* character animation */
-  #kid{animation:sneak 6s infinite ease-in-out}
-  @keyframes sneak{0%{transform:translateX(-30px)}50%{transform:translateX(40px)}100%{transform:translateX(-30px)}}
-  #kidBody{animation:bob .6s infinite ease-in-out;transform-origin:100px 340px}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  #legL{transform-origin:85px 250px;animation:legA .6s infinite ease-in-out}
-  #legR{transform-origin:115px 250px;animation:legB .6s infinite ease-in-out}
-  @keyframes legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-10deg)}}
-  @keyframes legB{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
-  #armL{transform-origin:60px 160px;animation:armA 1.2s infinite ease-in-out}
-  @keyframes armA{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
-  #eyes{animation:look 6s infinite steps(1)}
-  @keyframes look{0%{transform:translateX(0)}30%{transform:translateX(4px)}60%{transform:translateX(-3px)}90%{transform:translateX(0)}}
-  #sweat{animation:drip 1.6s infinite ease-in}
-  @keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+  .btn{font-family:inherit;font-weight:700;font-size:clamp(20px,5vw,28px);cursor:pointer;
+    padding:8px 26px;margin:6px;background:#fff;border:4px solid #000;border-radius:30px 8px 26px 10px;
+    box-shadow:5px 5px 0 #000}
+  .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #000}
+  .b1{background:#7CFC00}.b2{background:#00ffff;transform:rotate(2deg)}.b3{background:#ffff00;transform:rotate(-2deg)}.b4{background:#ff6666;transform:rotate(1deg)}
+  .menu{display:flex;flex-direction:column;align-items:center;margin-top:8px}
 
-  /* fridge & cheese */
-  .cheeseF{animation:cfloat 3s infinite ease-in-out}
-  .c2{animation-delay:.7s}.c3{animation-delay:1.4s}.c4{animation-delay:2.1s}
-  @keyframes cfloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
-  #fridgeLight{animation:fl 2s infinite ease-in-out}
-  @keyframes fl{0%,100%{opacity:.55}50%{opacity:.85}}
-  .spark{animation:sp 1.6s infinite ease-in-out;transform-box:fill-box;transform-origin:center}
-  .s2{animation-delay:.5s}.s3{animation-delay:1s}
-  @keyframes sp{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1.2);opacity:1}}
-  #mouse{animation:mouseRun 5s infinite ease-in-out}
-  @keyframes mouseRun{0%{transform:translateX(40px)}50%{transform:translateX(-50px)}100%{transform:translateX(40px)}}
-  #mouseBody{animation:bob .35s infinite ease-in-out}
-  #alert,#beep{opacity:0}
-  .awake #alert{animation:pop .9s ease-out;transform-origin:735px 120px}
-  .awake #beep{animation:pop .9s ease-out .1s;transform-origin:860px 200px}
-  .awake #fridgeLight{fill:#ff4d5e}
-  .awake #mouse,.awake #mouseBody{animation-play-state:paused}
-  @keyframes pop{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.3)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
-  .awake #kid{animation-play-state:paused}
-  .awake #kidBody,.awake #legL,.awake #legR,.awake #armL{animation-play-state:paused}
-  #moon{animation:glow 4s infinite ease-in-out}
-  @keyframes glow{0%,100%{opacity:.9}50%{opacity:1}}
-  #lamp{animation:flick 5s infinite}
-  @keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.4}96%{opacity:1}97%{opacity:.6}}
+  /* level */
+  .hud{width:100%;max-width:900px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:700;font-size:clamp(14px,3.4vw,19px);margin:8px 0}
+  .hud span{border:3px solid #000;padding:2px 10px;background:#fff;border-radius:12px 4px 12px 4px}
+  .stage{position:relative;width:min(900px,96vw);aspect-ratio:16/10;border:5px solid #000;overflow:hidden;
+    background:#8fd3ff;border-radius:6px 20px 4px 14px}
+  .stage>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+  #player{position:absolute;bottom:17%;height:46%;left:6%;transition:left .35s cubic-bezier(.3,1.6,.5,1)}
+  #player.walk{animation:hop .35s}
+  @keyframes hop{50%{transform:translateY(-14%) rotate(6deg)}}
+  #cheese{position:absolute;bottom:18%;height:20%;left:34%;cursor:pointer;animation:cb 1s infinite ease-in-out}
+  @keyframes cb{50%{transform:translateY(-10%) rotate(5deg)}}
+  #cheese.got{animation:got .5s forwards}
+  @keyframes got{to{transform:scale(0) rotate(360deg);opacity:0}}
+  .lbl{position:absolute;font-weight:700;font-size:clamp(11px,2.4vw,16px);color:#000;white-space:nowrap}
+  #snail{position:absolute;bottom:17%;left:78%;font-size:clamp(26px,6vw,44px)}
+  .arrowHint{position:absolute;bottom:52%;left:20%;font-size:clamp(14px,3vw,20px);font-weight:700;color:#ff0000;animation:ah .6s infinite alternate}
+  @keyframes ah{to{transform:translateX(12px)}}
+  .controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+  .tip{margin-top:10px;font-size:15px;color:#444;text-align:center;max-width:600px}
 
-  /* UI panel */
-  .panel{position:relative;z-index:2;width:min(720px,94%);margin:14px 0 30px;text-align:center}
-  .meter{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:800;font-size:15px;margin-bottom:12px}
-  .meter .bar{width:180px;height:14px;background:#0b0f24;border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px #ffffff30}
-  .meter .fill{height:100%;width:20%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));transition:width .3s}
-  .loader{background:#0b0f24;border:4px solid var(--ink);border-radius:18px;height:34px;padding:4px;
-    box-shadow:0 0 0 3px #fff,6px 8px 0 3px var(--ink);position:relative;overflow:hidden}
-  .loader .prog{height:100%;width:0%;border-radius:12px;
-    background:repeating-linear-gradient(45deg,var(--yellow) 0 16px,var(--orange) 16px 32px);
-    background-size:45px 45px;animation:stripes .8s linear infinite;transition:width .25s}
-  @keyframes stripes{to{background-position:45px 0}}
-  .loader .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-family:'Luckiest Guy',Impact,sans-serif;font-size:20px;letter-spacing:1px;color:#fff;
-    -webkit-text-stroke:1.5px var(--ink);text-shadow:2px 2px 0 var(--ink)}
-  .tip{margin-top:14px;min-height:28px;font-size:clamp(15px,2.4vw,19px);font-weight:600;color:#cfd8ff}
-  .tip b{color:var(--yellow)}
+  /* win */
+  .win{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#ffffffcc}
+  .win.on{display:flex}
+  .card{background:#ffff99;border:5px solid #000;border-radius:20px 6px 24px 8px;padding:16px 20px;text-align:center;
+    box-shadow:8px 8px 0 #000;transform:rotate(-2deg);animation:boing .6s cubic-bezier(.2,1.8,.4,1);max-width:92%}
+  @keyframes boing{from{transform:scale(.2) rotate(-20deg)}to{transform:scale(1) rotate(-2deg)}}
+  .card h2{font-size:clamp(24px,6vw,40px);color:#ff00ff;text-shadow:2px 2px 0 #00ff00}
+  .card p{font-size:clamp(14px,3.5vw,18px);margin:3px 0}
+  .card .btn{font-size:clamp(17px,4vw,22px);padding:6px 16px}
+  .conf{position:absolute;font-size:28px;pointer-events:none;animation:fall 1.6s linear forwards}
+  @keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(110vh) rotate(720deg)}}
 
-  .menu{display:none;flex-direction:column;gap:14px;align-items:center;margin-top:8px}
-  .menu.show{display:flex;animation:drop .6s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes drop{from{transform:translateY(-30px) scale(.8);opacity:0}to{transform:none;opacity:1}}
-  .btn{font-family:'Luckiest Guy',Impact,sans-serif;font-size:clamp(20px,4vw,28px);letter-spacing:1.5px;
-    width:min(380px,90%);padding:12px 18px 8px;color:#fff;cursor:pointer;
-    border:4px solid var(--ink);border-radius:16px;box-shadow:0 7px 0 var(--ink);
-    -webkit-text-stroke:1.5px var(--ink);text-shadow:2px 2px 0 var(--ink);
-    transition:transform .1s, box-shadow .1s, filter .2s}
-  .btn:hover{transform:translateY(-3px) rotate(-1deg);filter:brightness(1.1)}
-  .btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
-  .btn.play{background:linear-gradient(#5cf29a,#22b864);font-size:clamp(24px,5vw,34px);animation:pulse 1.4s infinite}
-  .btn.opt{background:linear-gradient(#6fb6ff,#2f74e0)}
-  .btn.ach{background:linear-gradient(#ffd96a,#f0a313)}
-  .btn.exit{background:linear-gradient(#ff7d8a,#e0314a)}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-  .shake{animation:shake .45s!important}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
-  .press{margin-top:6px;font-family:'Luckiest Guy',Impact,sans-serif;color:var(--yellow);letter-spacing:2px;
-    font-size:18px;animation:blink 1s infinite steps(2)}
-  @keyframes blink{50%{opacity:0}}
-
-  .toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-150%);z-index:10;
-    background:#fff;color:var(--ink);font-weight:800;font-size:clamp(15px,3vw,19px);
-    padding:12px 20px;border:4px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);
-    transition:transform .35s cubic-bezier(.2,1.6,.4,1);max-width:92%;text-align:center}
-  .toast.show{transform:translate(-50%,0)}
-  .flash{position:fixed;inset:0;background:#ff4d5e;opacity:0;pointer-events:none;z-index:9}
-  .flash.on{animation:flash .5s}
-  @keyframes flash{0%{opacity:.35}100%{opacity:0}}
-
-  /* intro selfie */
-  #intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-    background:radial-gradient(ellipse at 50% 30%,#3a4596 0%,#141a3a 70%);padding:16px;transition:opacity .5s, transform .5s}
-  #intro.hide{opacity:0;transform:scale(1.1);pointer-events:none}
-  #intro h2{font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;font-size:clamp(26px,6vw,44px);color:var(--yellow);
-    -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);text-align:center;animation:float 3s infinite ease-in-out}
-  .phone{position:relative;width:min(380px,82vw);background:#1b1430;border-radius:34px;padding:12px;box-shadow:0 0 0 4px #fff,10px 12px 0 4px #0008;
-    animation:tilt 4s infinite ease-in-out}
-  @keyframes tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-  .phone svg{width:100%;display:block;border-radius:24px}
-  .snap{position:absolute;inset:12px;border-radius:24px;background:#fff;opacity:0;pointer-events:none;animation:snap 3s infinite}
-  @keyframes snap{0%,88%{opacity:0}90%{opacity:.9}100%{opacity:0}}
-  .cap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:var(--ink);font-weight:800;
-    padding:4px 12px;border-radius:20px;border:3px solid var(--ink);white-space:nowrap;font-size:15px}
-  .chb{animation:chb 1.4s infinite ease-in-out;transform-box:fill-box;transform-origin:center bottom}
-  .d1{animation-delay:.2s}.d2{animation-delay:.4s}.d3{animation-delay:.6s}.d4{animation-delay:.8s}
-  @keyframes chb{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
-  .heart{animation:hrt 2s infinite ease-out;opacity:0}
-  .h2{animation-delay:.7s}.h3{animation-delay:1.4s}
-  @keyframes hrt{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
-  footer{position:relative;z-index:2;font-size:12px;color:#8b93c9;margin-bottom:16px}
+  /* Win98 popups */
+  .ovl{position:fixed;inset:0;background:#0003;display:flex;align-items:center;justify-content:center;z-index:50}
+  .w98{position:absolute;width:min(360px,90vw);background:#c0c0c0;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;
+    box-shadow:inset -1px -1px #808080,inset 1px 1px #fff;font-family:Tahoma,Verdana,sans-serif;font-size:13px;color:#000;
+    animation:pp .12s}
+  @keyframes pp{from{transform:scale(.9)}}
+  .w98 .tb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 4px 3px 6px;display:flex;justify-content:space-between;align-items:center}
+  .w98 .x{width:18px;height:16px;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;font-size:11px;line-height:11px;text-align:center;cursor:pointer}
+  .w98 .bd{display:flex;gap:12px;padding:16px 14px 10px;align-items:flex-start}
+  .w98 .ic{font-size:32px;line-height:1}
+  .w98 .msg{white-space:pre-line;line-height:1.4}
+  .w98 .bts{display:flex;justify-content:center;gap:8px;padding:6px 10px 12px}
+  .w98 button{font-family:inherit;font-size:13px;min-width:80px;padding:4px 10px;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;
+    box-shadow:inset -1px -1px #808080;cursor:pointer}
+  .w98 button:active{border-color:#000 #fff #fff #000}
+  footer{font-size:12px;color:#777;margin-top:14px}
 </style>
 </head>
 <body>
-<div class="stars" id="stars"></div>
-<div id="intro">
-  <h2>📸 LA SQUAD DEL QUESO</h2>
-  <div class="phone">
-    <svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="440" fill="#d9cfc4"/>
-      <rect y="0" width="400" height="70" fill="#efe9e2"/><line x1="120" y1="0" x2="150" y2="70" stroke="#c9bfb4" stroke-width="6"/>
-      <rect x="330" y="160" width="70" height="120" fill="#2b2b33" opacity=".5"/>
-      <g transform="translate(95,120) rotate(-12) scale(1)"><g class="chb ">
-      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
-      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/>
-      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
-    </g></g><g transform="translate(200,62) rotate(4) scale(0.95)"><g class="chb d1">
-      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
-      <circle cx="-4" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="-3" cy="7" r="3" fill="#1b1430"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/><path d="M-11 -3 L1 -1 M10 -1 L22 -3" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
-    </g></g><g transform="translate(308,122) rotate(14) scale(1)"><g class="chb d2">
-      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
-      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><path d="M10 6 Q16 1 22 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/>
-      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
-    </g></g>
-    <!-- Titochurros -->
-    <g transform="translate(200,0)">
-      <path d="M-70 440 L-62 330 Q-60 300 -30 292 L30 292 Q60 300 62 330 L70 440 Z" fill="#f7f5ef" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-18 292 Q0 310 18 292" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
-      <rect x="-14" y="262" width="28" height="32" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
-      <ellipse cx="0" cy="210" rx="52" ry="60" fill="#f4d4bc" stroke="#1b1430" stroke-width="5"/>
-      <ellipse cx="-52" cy="215" rx="9" ry="14" fill="#f4d4bc" stroke="#1b1430" stroke-width="4"/>
-      <ellipse cx="52" cy="215" rx="9" ry="14" fill="#f4d4bc" stroke="#1b1430" stroke-width="4"/>
-      <g fill="#2a1d17" stroke="#1b1430" stroke-width="3">
-        <circle cx="-46" cy="170" r="20"/><circle cx="-30" cy="146" r="22"/><circle cx="-4" cy="134" r="24"/><circle cx="24" cy="140" r="22"/>
-        <circle cx="46" cy="162" r="20"/><circle cx="52" cy="186" r="12"/><circle cx="-54" cy="192" r="11"/>
-        <circle cx="-20" cy="166" r="15"/><circle cx="8" cy="164" r="15"/><circle cx="30" cy="172" r="12"/><circle cx="-36" cy="180" r="10"/>
-      </g>
-      <g fill="none" stroke="#4a362b" stroke-width="3" stroke-linecap="round"><path d="M-38 140 q8 -8 16 0"/><path d="M-10 128 q8 -8 16 0"/><path d="M20 136 q8 -8 16 0"/><path d="M-6 160 q6 -6 12 0"/></g>
-      <path d="M-34 188 Q-22 180 -10 186" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
-      <path d="M10 186 Q22 180 34 188" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="-21" cy="204" rx="11" ry="10" fill="#fff" stroke="#1b1430" stroke-width="3"/><ellipse cx="21" cy="204" rx="11" ry="10" fill="#fff" stroke="#1b1430" stroke-width="3"/>
-      <circle cx="-20" cy="206" r="5" fill="#5a3a24"/><circle cx="22" cy="206" r="5" fill="#5a3a24"/>
-      <circle cx="-18" cy="204" r="1.8" fill="#fff"/><circle cx="24" cy="204" r="1.8" fill="#fff"/>
-      <path d="M0 210 Q-6 226 0 230 Q6 230 7 226" fill="none" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="0" cy="246" rx="11" ry="8" fill="#d98b84" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="0" cy="246" rx="4" ry="2.5" fill="#7a2730"/>
-      <circle cx="30" cy="228" r="1.8" fill="#7a4c3a"/><circle cx="-30" cy="226" r="1.6" fill="#7a4c3a"/>
-      <ellipse cx="-34" cy="226" rx="8" ry="4" fill="#ff9a9a" opacity=".45"/><ellipse cx="34" cy="226" rx="8" ry="4" fill="#ff9a9a" opacity=".45"/>
-    </g><g transform="translate(78,330) rotate(-8) scale(1.1)"><g class="chb d3">
-      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
-      <circle cx="-4" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="-3" cy="7" r="3" fill="#1b1430"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/><path d="M-11 -3 L1 -1 M10 -1 L22 -3" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
-    </g></g><g transform="translate(322,336) rotate(10) scale(1.1)"><g class="chb d4">
-      <path d="M-50 40 L50 40 L36 -42 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-50 40 L-50 52 L50 52 L50 40 Z" fill="#f0a313" stroke="#1b1430" stroke-width="5" stroke-linejoin="round"/>
-      <circle cx="20" cy="-16" r="6" fill="#e0a800"/><circle cx="-26" cy="30" r="5" fill="#e0a800"/><circle cx="34" cy="26" r="4" fill="#e0a800"/>
-      <path d="M-10 6 Q-4 1 2 6" fill="none" stroke="#1b1430" stroke-width="3.5" stroke-linecap="round"/><circle cx="16" cy="6" r="6" fill="#fff" stroke="#1b1430" stroke-width="3"/><circle cx="17" cy="7" r="3" fill="#1b1430"/>
-      <ellipse cx="6" cy="22" rx="7" ry="6" fill="#ff6b86" stroke="#1b1430" stroke-width="3"/>
-      <ellipse cx="-12" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/><ellipse cx="24" cy="18" rx="5" ry="3" fill="#ff9a9a" opacity=".7"/>
-    </g></g>
-      <text class="heart" x="60" y="230" font-size="26">💛</text>
-      <text class="heart h2" x="330" y="240" font-size="26">🧀</text>
-      <text class="heart h3" x="190" y="110" font-size="22">💛</text>
-    </svg>
-    <div class="snap"></div>
-    <div class="cap">titochurros y sus quesos 🧀😘</div>
-  </div>
-  <button class="btn play" id="goBtn" style="width:min(340px,86vw)">▶ CONTINUAR</button>
-</div>
 
-<div class="flash" id="flash"></div>
-<div class="toast" id="toast"></div>
-
-<header>
-  <div class="tag">🧀 NIVEL 1 · LA COCINA · 03:47 AM</div>
-  <h1>TITOCHURROS<span>MISIÓN</span>QUESOS 🧀</h1>
-</header>
-
-<div class="stage" id="stage">
-<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a3470"/><stop offset="1" stop-color="#1c2352"/>
-    </linearGradient>
-    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5a3b2a"/><stop offset="1" stop-color="#3a2519"/>
-    </linearGradient>
-    <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#fff6c8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <!-- room -->
-  <rect x="0" y="0" width="1000" height="560" rx="26" fill="url(#wall)" stroke="#1b1430" stroke-width="6"/>
-  <path d="M0 430 H1000 V534 Q1000 560 974 560 H26 Q0 560 0 534 Z" fill="url(#floor)" stroke="#1b1430" stroke-width="6"/>
-  <g stroke="#2b1a10" stroke-width="3" opacity=".7">
-    <line x1="0" y1="470" x2="1000" y2="470"/><line x1="0" y1="515" x2="1000" y2="515"/>
-    <line x1="140" y1="430" x2="120" y2="470"/><line x1="420" y1="470" x2="400" y2="515"/>
-    <line x1="640" y1="430" x2="625" y2="470"/><line x1="250" y1="515" x2="235" y2="560"/>
-    <line x1="860" y1="470" x2="845" y2="515"/>
-  </g>
-  <!-- creaky board -->
-  <g>
-    <rect x="250" y="474" width="130" height="38" rx="4" fill="#6b4632" stroke="#1b1430" stroke-width="3"/>
-    <text x="315" y="499" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="15" fill="#ffd23f" stroke="#1b1430" stroke-width="1">¡CRUJE!</text>
-  </g>
-
-  <!-- window + moon -->
-  <circle cx="190" cy="140" r="120" fill="url(#moonGlow)"/>
-  <rect x="100" y="60" width="180" height="170" rx="10" fill="#0d1233" stroke="#1b1430" stroke-width="7"/>
-  <g id="moon"><circle cx="215" cy="115" r="30" fill="#fff3b0"/><circle cx="229" cy="105" r="26" fill="#0d1233"/></g>
-  <circle cx="140" cy="100" r="2.5" fill="#fff"/><circle cx="170" cy="180" r="2" fill="#fff"/><circle cx="250" cy="190" r="2.5" fill="#fff"/>
-  <line x1="190" y1="60" x2="190" y2="230" stroke="#1b1430" stroke-width="6"/>
-  <line x1="100" y1="145" x2="280" y2="145" stroke="#1b1430" stroke-width="6"/>
-  <path d="M88 55 Q120 150 92 245 L80 245 L80 55 Z" fill="#7a3fb0" stroke="#1b1430" stroke-width="4"/>
-  <path d="M292 55 Q260 150 288 245 L300 245 L300 55 Z" fill="#7a3fb0" stroke="#1b1430" stroke-width="4"/>
-
-  <!-- cheese poster -->
-  <g transform="rotate(-4 470 120)">
-    <rect x="410" y="70" width="130" height="100" rx="6" fill="#fff6d6" stroke="#1b1430" stroke-width="5"/>
-    <path d="M430 150 L520 150 L520 112 Z" fill="#ffd23f" stroke="#1b1430" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="500" cy="138" r="5" fill="#e0a800"/><circle cx="510" cy="126" r="3.5" fill="#e0a800"/>
-    <text x="475" y="98" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="17" fill="#ff4d5e" stroke="#1b1430" stroke-width=".8">SE BUSCA</text>
-  </g>
-  <!-- counter -->
-  <rect x="330" y="330" width="230" height="100" fill="#c47a4a" stroke="#1b1430" stroke-width="5"/>
-  <rect x="322" y="318" width="246" height="18" rx="4" fill="#e9e3d6" stroke="#1b1430" stroke-width="4"/>
-  <rect x="350" y="350" width="80" height="62" rx="4" fill="#d48b5a" stroke="#1b1430" stroke-width="3"/>
-  <rect x="455" y="350" width="80" height="62" rx="4" fill="#d48b5a" stroke="#1b1430" stroke-width="3"/>
-  <circle cx="420" cy="381" r="4" fill="#1b1430"/><circle cx="465" cy="381" r="4" fill="#1b1430"/>
-
-  <!-- FRIDGE (open, full of cheese) -->
-  <g id="fridge">
-    <path id="fridgeLight" d="M660 180 L560 430 L960 430 L800 180 Z" fill="#fff6b0" opacity=".6"/>
-    <rect x="650" y="140" width="170" height="290" rx="14" fill="#e7ecf5" stroke="#1b1430" stroke-width="6"/>
-    <rect x="664" y="156" width="142" height="260" rx="8" fill="#fffbe0" stroke="#1b1430" stroke-width="4"/>
-    <g stroke="#1b1430" stroke-width="4"><line x1="664" y1="230" x2="806" y2="230"/><line x1="664" y1="300" x2="806" y2="300"/><line x1="664" y1="365" x2="806" y2="365"/></g>
-    <!-- cheeses on shelves -->
-    <g stroke="#1b1430" stroke-width="3" stroke-linejoin="round">
-      <path d="M672 226 L730 226 L730 192 Z" fill="#ffd23f"/><circle cx="718" cy="214" r="4" fill="#e0a800" stroke="none"/>
-      <ellipse cx="770" cy="214" rx="28" ry="12" fill="#ffb42e"/><rect x="742" y="200" width="56" height="14" fill="#ffb42e" stroke="none"/><ellipse cx="770" cy="201" rx="28" ry="11" fill="#ffd23f"/>
-      <path d="M676 296 L700 262 L736 296 Z" fill="#fff1a8"/>
-      <path d="M744 296 L800 296 L800 262 Z" fill="#ffd23f"/><circle cx="788" cy="284" r="4" fill="#e0a800" stroke="none"/>
-      <rect x="672" y="330" width="56" height="32" rx="5" fill="#ff8c2b"/>
-      <path d="M740 361 L798 361 L798 328 Z" fill="#ffd23f"/><circle cx="786" cy="350" r="3.5" fill="#e0a800" stroke="none"/>
-      <ellipse cx="700" cy="400" rx="26" ry="12" fill="#fff6d6"/><path d="M740 410 L800 410 L800 376 Z" fill="#ffd23f"/>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1">
+    <animate attributeName="seed" values="1;4;7;2" dur=".4s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <!-- Titochurros, drawn "badly" -->
+  <symbol id="tito" viewBox="0 0 120 200">
+    <g filter="url(#wob)" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="50" y1="140" x2="44" y2="186" stroke-width="12"/><line x1="70" y1="140" x2="78" y2="186" stroke-width="12"/>
+      <ellipse cx="40" cy="190" rx="13" ry="7" fill="#fff"/><ellipse cx="82" cy="190" rx="13" ry="7" fill="#fff"/>
+      <line x1="36" y1="98" x2="12" y2="132" stroke="#f1cfb4" stroke-width="9"/><circle cx="11" cy="134" r="7" fill="#f1cfb4"/>
+      <line x1="84" y1="98" x2="108" y2="128" stroke="#f1cfb4" stroke-width="9"/><circle cx="109" cy="130" r="7" fill="#f1cfb4"/>
+      <path d="M34 90 L86 90 L92 146 L28 146 Z" fill="#fff"/>
+      <circle cx="60" cy="56" r="32" fill="#f4d4bc"/>
+      <path d="M28 52 c-6-14 8-22 12-10 c-2-14 14-18 14-4 c2-14 18-12 14 2 c6-12 20-4 12 8 c10-2 12 12 2 12 M34 40 c4 -6 10 -4 8 4 M52 30 c4-6 10-4 8 4 M70 32 c4-6 10-2 6 6"
+        fill="#2a1d17" stroke-width="3"/>
+      <circle cx="48" cy="58" r="5" fill="#000"/><circle cx="74" cy="56" r="7.5" fill="#fff"/><circle cx="76" cy="57" r="3.5" fill="#000"/>
+      <path d="M40 46 l14 3 M66 46 l14 -2" stroke-width="5"/>
+      <path d="M60 60 l-4 12 l8 0" fill="none" stroke-width="2.5"/>
+      <circle cx="60" cy="78" r="5" fill="#ff7a8a" stroke-width="3"/>
+      <circle cx="78" cy="70" r="1.6" fill="#7a4c3a" stroke="none"/><circle cx="42" cy="70" r="1.6" fill="#7a4c3a" stroke="none"/>
     </g>
-    <text class="spark" x="690" y="186" font-size="18" fill="#fff">✦</text>
-    <text class="spark s2" x="780" y="255" font-size="16" fill="#fff">✦</text>
-    <text class="spark s3" x="720" y="325" font-size="14" fill="#fff">✦</text>
-    <!-- open door -->
-    <path d="M820 146 L900 120 L900 456 L820 430 Z" fill="#d5dcea" stroke="#1b1430" stroke-width="6" stroke-linejoin="round"/>
-    <rect x="884" y="230" width="8" height="70" rx="4" fill="#9aa4b8" stroke="#1b1430" stroke-width="3"/>
-    <g stroke="#1b1430" stroke-width="3"><line x1="828" y1="250" x2="892" y2="240"/><line x1="828" y1="340" x2="892" y2="340"/></g>
-    <!-- alert -->
-    <g id="alert">
-      <circle cx="735" cy="110" r="30" fill="#ff4d5e" stroke="#1b1430" stroke-width="5"/>
-      <text x="735" y="126" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="44" fill="#fff" stroke="#1b1430" stroke-width="2">!</text>
+  </symbol>
+  <symbol id="queso" viewBox="0 0 100 80">
+    <g filter="url(#wob)" stroke="#000" stroke-width="4" stroke-linejoin="round">
+      <path d="M6 70 L94 70 L80 8 Z" fill="#ffe600"/><circle cx="66" cy="40" r="6" fill="#d4b000"/><circle cx="40" cy="58" r="5" fill="#d4b000"/><circle cx="78" cy="60" r="4" fill="#d4b000"/>
+      <circle cx="56" cy="52" r="2.5" fill="#000" stroke="none"/><circle cx="68" cy="56" r="2.5" fill="#000" stroke="none"/>
     </g>
-    <text id="beep" x="860" y="105" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="30" fill="#ffd23f" stroke="#1b1430" stroke-width="2" paint-order="stroke">¡BIP BIP!</text>
-  </g>
-  <!-- floating cheeses -->
-  <g stroke="#1b1430" stroke-width="3" stroke-linejoin="round">
-    <g class="cheeseF" style="transform-box:fill-box;transform-origin:center"><path d="M600 120 L640 120 L640 96 Z" fill="#ffd23f"/></g>
-    <g class="cheeseF c2" style="transform-box:fill-box;transform-origin:center"><path d="M870 60 L910 60 L910 36 Z" fill="#ffd23f"/></g>
-    <g class="cheeseF c3" style="transform-box:fill-box;transform-origin:center"><path d="M340 230 L376 230 L376 208 Z" fill="#ffd23f"/></g>
-    <g class="cheeseF c4" style="transform-box:fill-box;transform-origin:center"><path d="M940 420 L975 420 L975 398 Z" fill="#ffd23f"/></g>
-  </g>
-  <!-- rival mouse -->
-  <g id="mouse"><g id="mouseBody">
-    <path d="M905 492 Q940 470 960 500" fill="none" stroke="#1b1430" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="880" cy="490" rx="30" ry="18" fill="#a8a8b8" stroke="#1b1430" stroke-width="4"/>
-    <circle cx="852" cy="478" r="10" fill="#ffb3c1" stroke="#1b1430" stroke-width="3"/>
-    <circle cx="858" cy="488" r="2.5" fill="#1b1430"/>
-    <circle cx="848" cy="494" r="3" fill="#ff6b86"/>
-    <path d="M846 492 L834 488 M846 496 L834 498" stroke="#1b1430" stroke-width="1.5"/>
-    <text x="880" y="460" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="13" fill="#fff" stroke="#1b1430" stroke-width=".8">RIVAL</text>
-  </g></g>
-  <!-- cheese wheel on floor -->
-  <g stroke="#1b1430" stroke-width="4">
-    <ellipse cx="600" cy="505" rx="38" ry="14" fill="#ffb42e"/><rect x="562" y="487" width="76" height="18" fill="#ffb42e" stroke="none"/>
-    <ellipse cx="600" cy="487" rx="38" ry="14" fill="#ffd23f"/>
-  </g>
-
-  <!-- KID (cartoon, full body) -->
-  <g id="kid">
-   <g transform="translate(250,95)">
-    <ellipse cx="100" cy="345" rx="62" ry="10" fill="#000" opacity=".3"/>
-    <g id="kidBody">
-      <!-- legs -->
-      <g id="legL">
-        <path d="M72 248 L66 318 Q66 326 76 326 L92 326 L98 250 Z" fill="#26262e" stroke="#1b1430" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M64 318 Q60 336 74 340 L96 340 Q104 336 96 324 L92 318 Z" fill="#f5f5f5" stroke="#1b1430" stroke-width="4"/>
-      </g>
-      <g id="legR">
-        <path d="M102 250 L108 326 L124 326 Q134 326 134 318 L128 248 Z" fill="#26262e" stroke="#1b1430" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M108 318 Q100 336 112 340 L134 340 Q144 336 136 320 L130 318 Z" fill="#f5f5f5" stroke="#1b1430" stroke-width="4"/>
-      </g>
-      <!-- left arm (balancing) -->
-      <g id="armL">
-        <path d="M62 162 Q34 190 30 222" fill="none" stroke="#1b1430" stroke-width="22" stroke-linecap="round"/>
-        <path d="M62 162 Q34 190 30 222" fill="none" stroke="#f1cfb4" stroke-width="15" stroke-linecap="round"/>
-        <circle cx="30" cy="226" r="11" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
-        <path d="M50 150 Q38 168 44 186 L70 176 Z" fill="#f7f5ef" stroke="#1b1430" stroke-width="4" stroke-linejoin="round"/>
-      </g>
-      <!-- torso: white tee -->
-      <path d="M56 158 Q58 140 82 136 L118 136 Q142 140 144 158 L140 256 Q100 266 60 256 Z" fill="#f7f5ef" stroke="#1b1430" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M86 136 Q100 150 114 136" fill="#f1cfb4" stroke="#1b1430" stroke-width="3"/>
-      <!-- gold chain -->
-      <path d="M84 140 Q100 166 116 140" fill="none" stroke="#e7b93b" stroke-width="2.5"/>
-      <path d="M60 210 Q100 218 140 210" fill="none" stroke="#1b1430" stroke-width="2" opacity=".15"/>
-      <!-- right arm: finger to lips "shhh" -->
-      <path d="M138 162 L156 200 L114 134" fill="none" stroke="#1b1430" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M138 162 L156 200 L114 134" fill="none" stroke="#f1cfb4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M150 150 Q164 166 158 186 L134 172 Z" fill="#f7f5ef" stroke="#1b1430" stroke-width="4" stroke-linejoin="round"/>
-      <!-- neck -->
-      <rect x="88" y="120" width="24" height="22" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
-      <!-- head -->
-      <g id="head">
-        <ellipse cx="100" cy="86" rx="40" ry="44" fill="#f4d4bc" stroke="#1b1430" stroke-width="4"/>
-        <!-- curly hair -->
-        <g fill="#2a1d17" stroke="#1b1430" stroke-width="3">
-          <circle cx="58" cy="60" r="18"/><circle cx="70" cy="36" r="20"/><circle cx="94" cy="22" r="21"/>
-          <circle cx="120" cy="24" r="20"/><circle cx="140" cy="42" r="19"/><circle cx="146" cy="66" r="14"/>
-          <circle cx="54" cy="80" r="11"/><circle cx="86" cy="44" r="16"/><circle cx="114" cy="46" r="16"/>
-          <circle cx="72" cy="58" r="13"/><circle cx="130" cy="60" r="13"/><circle cx="100" cy="56" r="13"/>
-          <circle cx="80" cy="66" r="9"/><circle cx="97" cy="68" r="9"/><circle cx="114" cy="66" r="9"/><circle cx="128" cy="70" r="7"/>
-        </g>
-        <g fill="none" stroke="#4a362b" stroke-width="2.5" stroke-linecap="round">
-          <path d="M64 34 q7 -7 14 0"/><path d="M88 18 q7 -7 14 0"/><path d="M114 20 q7 -7 14 0"/><path d="M134 40 q6 -5 12 1"/><path d="M80 44 q6 -6 12 0"/><path d="M108 44 q6 -6 12 0"/><path d="M92 62 q5 -5 10 0"/>
-        </g>
-        <!-- headphones band -->
-        <path d="M58 86 Q56 22 100 18 Q144 22 142 86" fill="none" stroke="#1b1430" stroke-width="13" stroke-linecap="round"/>
-        <path d="M58 86 Q56 22 100 18 Q144 22 142 86" fill="none" stroke="#fdfdfd" stroke-width="7" stroke-linecap="round"/>
-        <!-- ear cups -->
-        <rect x="44" y="70" width="24" height="40" rx="11" fill="#fdfdfd" stroke="#1b1430" stroke-width="4"/>
-        <rect x="56" y="74" width="12" height="32" rx="6" fill="#d9c79a" stroke="#1b1430" stroke-width="3"/>
-        <rect x="132" y="70" width="24" height="40" rx="11" fill="#fdfdfd" stroke="#1b1430" stroke-width="4"/>
-        <rect x="132" y="74" width="12" height="32" rx="6" fill="#d9c79a" stroke="#1b1430" stroke-width="3"/>
-        <!-- eyebrows (thick) -->
-        <path d="M74 76 Q84 70 95 75" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
-        <path d="M105 75 Q116 70 126 76" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
-        <!-- eyes (half-lidded, sneaky) -->
-        <ellipse cx="85" cy="88" rx="9" ry="7" fill="#fff" stroke="#1b1430" stroke-width="3"/>
-        <ellipse cx="115" cy="88" rx="9" ry="7" fill="#fff" stroke="#1b1430" stroke-width="3"/>
-        <g id="eyes"><circle cx="88" cy="90" r="4" fill="#5a3a24"/><circle cx="118" cy="90" r="4" fill="#5a3a24"/>
-          <circle cx="89" cy="89" r="1.3" fill="#fff"/><circle cx="119" cy="89" r="1.3" fill="#fff"/></g>
-        <path d="M75 86 Q85 80 95 86 L95 82 Q85 76 75 82Z" fill="#f4d4bc" stroke="#1b1430" stroke-width="2.5"/>
-        <path d="M105 86 Q115 80 125 86 L125 82 Q115 76 105 82Z" fill="#f4d4bc" stroke="#1b1430" stroke-width="2.5"/>
-        <!-- nose -->
-        <path d="M100 92 Q96 104 101 108 Q106 108 106 104" fill="none" stroke="#1b1430" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- mouth: lips pressed (shhh) -->
-        <path d="M90 116 Q100 112 110 116 Q100 120 90 116Z" fill="#d98b84" stroke="#1b1430" stroke-width="2.5"/>
-        <!-- freckles / moles -->
-        <circle cx="128" cy="104" r="1.6" fill="#7a4c3a"/><circle cx="124" cy="110" r="1.3" fill="#7a4c3a"/><circle cx="76" cy="104" r="1.3" fill="#7a4c3a"/>
-        <!-- blush -->
-        <ellipse cx="76" cy="100" rx="6" ry="3" fill="#ff9a9a" opacity=".45"/><ellipse cx="124" cy="100" rx="6" ry="3" fill="#ff9a9a" opacity=".45"/>
-        <!-- sweat drop -->
-        <path id="sweat" d="M138 82 Q134 90 138 94 Q142 90 138 82Z" fill="#8fd3ff" stroke="#1b1430" stroke-width="2"/>
-      </g>
-      <!-- finger on lips -->
-      <circle cx="110" cy="132" r="11" fill="#f1cfb4" stroke="#1b1430" stroke-width="3.5"/>
-      <rect x="99" y="105" width="8" height="26" rx="4" fill="#f1cfb4" stroke="#1b1430" stroke-width="2.5"/>
-    </g>
-    <!-- speech bubble -->
-    <g transform="translate(232,-30)">
-      <path transform="scale(-1,1)" d="M10 10 H90 Q100 10 100 20 V44 Q100 54 90 54 H58 L66 70 L44 54 H10 Q0 54 0 44 V20 Q0 10 10 10Z" fill="#fff" stroke="#1b1430" stroke-width="4"/>
-      <text x="-50" y="42" text-anchor="middle" font-family="Luckiest Guy, Impact" font-size="20" fill="#1b1430">QUESO...</text>
-    </g>
-   </g>
-  </g>
+  </symbol>
 </svg>
-</div>
 
-<div class="panel">
-  <div class="meter">🔊 RUIDO <div class="bar"><div class="fill" id="noise"></div></div> <span id="noiseTxt">BAJO</span></div>
-  <div id="loading">
-    <div class="loader"><div class="prog" id="prog"></div><div class="pct" id="pct">0%</div></div>
-    <div class="tip" id="tip">Cargando...</div>
+<!-- TITLE SCREEN -->
+<section class="screen on" id="sTitle">
+  <div class="paintbar"><span class="sw" style="background:#f00"></span><span class="sw" style="background:#ff0"></span><span class="sw" style="background:#0f0"></span><span class="sw" style="background:#00f"></span><span class="ttl">sin título - Paint · juego_final_DEFINITIVO_v2(3).bmp</span></div>
+  <h1 class="jit">TITOCHURROS<small>misión quesos</small></h1>
+  <div class="sub">el mejor juego del mundo (según su creador)</div>
+  <div class="heroWrap">
+    <svg viewBox="0 0 220 220"><use href="#tito" x="20" y="10" width="120" height="200"/><use href="#queso" x="130" y="140" width="80" height="64"/></svg>
+    <div class="note" style="left:-4%;top:6%;transform:rotate(-8deg)">este soy yo →</div>
+    <div class="note" style="right:-8%;bottom:34%;transform:rotate(6deg);color:#f00">↓ queso</div>
   </div>
-  <div class="menu" id="menu">
-    <div class="press">✨ ¡MISIÓN LISTA! ✨</div>
-    <button class="btn play">▶ EMPEZAR MISIÓN</button>
-    <button class="btn opt">⚙ OPCIONES</button>
-    <button class="btn ach">🏆 LOGROS</button>
-    <button class="btn exit">✖ SALIR</button>
+  <div class="menu">
+    <button class="btn b1" id="playBtn">▶ JUGAR</button>
+    <button class="btn b2" data-pop="opt">opciones</button>
+    <button class="btn b3" data-pop="cred">créditos</button>
+    <button class="btn b4" data-pop="exit">salir</button>
   </div>
-</div>
-<footer>v0.0.1 · Titochurros Studios · © 2026</footer>
+  <footer>© 2026 Titochurros Studios · gráficos: 2/10 · jugabilidad: sí</footer>
+</section>
+
+<!-- LEVEL 1 -->
+<section class="screen" id="sLevel">
+  <div class="hud">
+    <span>NIVEL 1 de 1</span><span>❤ VIDA: 999999</span><span>🧀 <b id="qc">0</b>/1</span><span>⏱ <b id="time">0.0</b>s</span>
+  </div>
+  <div class="stage" id="stage">
+    <svg class="bg" viewBox="0 0 160 100" preserveAspectRatio="none">
+      <g filter="url(#wob)" stroke="#000" stroke-width="1">
+        <rect x="-5" y="78" width="170" height="30" fill="#33cc33"/>
+        <circle cx="140" cy="16" r="9" fill="#ffee00"/>
+        <path d="M20 20 q4 -8 10 -2 q4 -6 10 0 q6 0 4 6 h-24 q-4 -2 0 -4z" fill="#fff"/>
+        <path d="M70 12 q4 -7 9 -2 q4 -5 9 0 q5 0 3 5 h-21 q-3 -2 0 -3z" fill="#fff"/>
+      </g>
+    </svg>
+    <div class="lbl" style="left:84%;top:4%">sol 😎</div>
+    <div class="lbl" style="left:13%;top:23%">nube</div>
+    <div class="lbl" style="left:44%;top:94%;transform:translateY(-100%)">esto es el suelo</div>
+    <svg id="player" viewBox="0 0 120 200"><use href="#tito"/></svg>
+    <svg id="cheese" viewBox="0 0 100 80"><use href="#queso"/></svg>
+    <div class="lbl" id="cheeseLbl" style="left:32%;bottom:40%;color:#f00">QUESO (objetivo)</div>
+    <div class="arrowHint" id="hint">→ por aquí</div>
+    <div id="snail">🐌</div>
+    <div class="lbl" style="right:3%;bottom:31%;text-align:right">enemigo<br>(no hace nada)</div>
+    <div class="win" id="win">
+      <div class="card">
+        <h2>¡¡NIVEL 1 COMPLETADO!!</h2>
+        <p>⏱ Tiempo: <b id="wt">0</b> s</p>
+        <p>👶 Dificultad: nivel bebé</p>
+        <p>🧠 Neuronas usadas: 1 de 2</p>
+        <p>⭐⭐⭐ (regaladas)</p>
+        <button class="btn b1" id="lvl2">NIVEL 2 ➜</button>
+        <button class="btn b3" id="again">repetir</button>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn b2" id="right">➡ ANDAR</button>
+    <button class="btn b3" data-pop="help">❓ ayuda</button>
+  </div>
+  <div class="tip">Controles: pulsa ANDAR, la flecha → o toca el queso. Si pierdes aquí es culpa tuya.</div>
+</section>
 
 <script>
-  // stars
-  const st=document.getElementById('stars');
-  for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';
-    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
-    s.style.animationDelay=(Math.random()*2)+'s';s.style.opacity=Math.random();st.appendChild(s);}
+  const $=id=>document.getElementById(id);
+  function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0)}
 
-  const tips=[
-    '<b>Consejo:</b> la puerta de la nevera pita si la dejas abierta.',
-    'Cargando 47 tipos de queso...',
-    '<b>Consejo:</b> el ratón también quiere el queso. Es tu rival.',
-    'Calentando los churros...',
-    '<b>Consejo:</b> el queso azul huele. Mucho. Cuidado.',
-    'Afilando el cuchillo de quesos...',
-    '<b>Consejo:</b> el manchego curado da +50 de poder.',
-    'Bajando el volumen de los cascos...',
-    'Titochurros está listo para el queso...'
-  ];
-  const prog=document.getElementById('prog'),pct=document.getElementById('pct'),tip=document.getElementById('tip');
-  let p=0,t=0,tipTimer;
-  tip.innerHTML=tips[0];
-  function startLoading(){tipTimer=setInterval(()=>{t=(t+1)%tips.length;tip.innerHTML=tips[t]},1700);step();}
-  document.getElementById('goBtn').addEventListener('click',()=>{document.getElementById('intro').classList.add('hide');setTimeout(()=>document.getElementById('intro').remove(),500);startLoading();});
-  function step(){
-    p+=Math.random()*4+0.6;
-    if(p>=37&&p<44){p+=0.15} // "stuck" moment
-    if(p>100)p=100;
-    prog.style.width=p+'%';pct.textContent=Math.floor(p)+'%';
-    if(p<100){setTimeout(step,80+Math.random()*160)}
-    else{clearInterval(tipTimer);setTimeout(()=>{document.getElementById('loading').style.display='none';
-      document.getElementById('menu').classList.add('show')},500)}
+  // ---- Win98 popups ----
+  function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();
+    [[520,0],[390,.12]].forEach(([f,t])=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;
+      g.gain.setValueAtTime(.08,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);
+      o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}}
+  let ovl=null,stack=0;
+  function popup(title,msg,icon,buttons){
+    beep();
+    if(!ovl){ovl=document.createElement('div');ovl.className='ovl';document.body.appendChild(ovl)}
+    const w=document.createElement('div');w.className='w98';
+    w.style.transform=`translate(${stack*14}px,${stack*14}px)`;stack++;
+    w.innerHTML=`<div class="tb"><span>${title}</span><span class="x">✕</span></div>
+      <div class="bd"><div class="ic">${icon}</div><div class="msg">${msg}</div></div><div class="bts"></div>`;
+    const close=()=>{w.remove();stack--;if(!ovl.children.length){ovl.remove();ovl=null;stack=0}};
+    w.querySelector('.x').onclick=close;
+    (buttons||[['Aceptar']]).forEach(([t,fn])=>{const b=document.createElement('button');b.textContent=t;
+      b.onclick=()=>{close();fn&&fn()};w.querySelector('.bts').appendChild(b)});
+    ovl.appendChild(w);
   }
-
-  // noise meter wobbling
-  const noise=document.getElementById('noise'),noiseTxt=document.getElementById('noiseTxt');
-  let alertLvl=0;
-  setInterval(()=>{let v=alertLvl||(10+Math.random()*30);noise.style.width=v+'%';
-    noiseTxt.textContent=v>75?'¡¡ALTO!!':v>40?'MEDIO':'BAJO'},400);
-
-  // buttons that do not work
-  const msgs={
-    play:['🧀 ¡BIP BIP! La nevera te ha delatado. Misión cancelada','🐭 El ratón ha llegado antes. Vuelve mañana.','😱 ¡Se te ha caído el queso! Demasiado ruido.',
-      '🤡 ¿De verdad pensabas que este botón funcionaba?','🧀 Error 404: queso no encontrado','💀 Titochurros se ha tropezado con su propia sombra',
-      '😴 Cargando valentía... 3%','🥶 Hace demasiado frío en la nevera. Abortando.','🐭 El ratón te ha bloqueado en Instagram',
-      '📉 Tus skills de sigilo: 0. Tu hambre: 1000.','🧀 El queso dice: "no eres tú, soy yo"','🚨 Has despertado a toda la calle. Bien hecho, crack.'],
-    opt:['⚙ Único ajuste disponible: MÁS QUESO','🧀 Las opciones están caducadas. Huelen raro.','🎚 Volumen del ruido: SÍ',
-      '🎮 Dificultad: Titochurros con hambre (imposible)','🖐 Has tocado opciones. Ahora tus dedos huelen a queso.','🔧 Las opciones se han ido a por churros. Vuelven luego.'],
-    ach:['🏆 Logro desbloqueado: "Pulsar un botón que no funciona"','🏆 0/99 quesos conseguidos. Titochurros sigue con hambre.','🥇 Logro: "Rey del queso" (es mentira)',
-      '🏅 Logro: "Perder contra un ratón". Felicidades.','🏆 Logro secreto: tocar LOGROS sin tener ninguno','🎖 Logro: "Ninja nivel churro"'],
-    exit:['🚪 No puedes salir sin queso.','❌ Salir está prohibido. El queso te llama.','🏃 Intentas huir... pero el olor a queso te sigue',
-      '🔒 La puerta está cerrada con queso fundido','😢 El ratón llorará si te vas','🧀 Antes de salir, paga 3 quesos de multa']
+  const pops={
+    opt:()=>popup('Opciones','Opciones disponibles:\n\n☑ No\n☐ Tampoco','⚙️'),
+    cred:()=>popup('Créditos','Programación: Titochurros\nGráficos: Titochurros (en Paint)\nMúsica: no hay\nPresupuesto: 2 quesos\n\nGracias a mamá.','ℹ️'),
+    exit:()=>popup('Salir','¿Seguro que quieres salir?','❓',[['Sí',()=>popup('Error','No.','❌')],['No']]),
+    help:()=>popup('Ayuda','Pista: anda hacia el queso.\nEl queso es lo amarillo.\nSí, eso. Lo de al lado.','💡')
   };
-  const toast=document.getElementById('toast'),flash=document.getElementById('flash'),stage=document.getElementById('stage');
-  let tt,last='';
-  document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{
-    const k=['play','opt','ach','exit'].find(c=>b.classList.contains(c));
-    const list=msgs[k];let m;do{m=list[Math.floor(Math.random()*list.length)]}while(m===last&&list.length>1);last=m;toast.textContent=m;
-    toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2300);
-    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
-    flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
-    stage.classList.add('awake');alertLvl=95;
-    if(navigator.vibrate)navigator.vibrate(150);
-    setTimeout(()=>{stage.classList.remove('awake');alertLvl=0},1600);
-  }));
+  document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>pops[b.dataset.pop]());
+
+  // ---- Level 1 ----
+  let x,done,t0,timer;
+  const player=$('player'),cheese=$('cheese');
+  function startLevel(){
+    x=6;done=false;player.style.left=x+'%';cheese.classList.remove('got');$('win').classList.remove('on');
+    $('qc').textContent='0';$('time').textContent='0.0';$('hint').style.display='';$('cheeseLbl').style.display='';
+    show('sLevel');t0=performance.now();clearInterval(timer);
+    timer=setInterval(()=>$('time').textContent=((performance.now()-t0)/1000).toFixed(1),100);
+  }
+  function step(n){
+    if(done)return;x=Math.min(x+n,30);player.style.left=x+'%';
+    player.classList.remove('walk');void player.offsetWidth;player.classList.add('walk');
+    $('hint').style.display='none';
+    if(x>=24)setTimeout(win,300);
+  }
+  function win(){
+    if(done)return;done=true;clearInterval(timer);
+    const secs=((performance.now()-t0)/1000).toFixed(1);
+    cheese.classList.add('got');$('cheeseLbl').style.display='none';$('qc').textContent='1';
+    for(let i=0;i<30;i++){const c=document.createElement('div');c.className='conf';
+      c.textContent=['🧀','⭐','🎉','🧀','💛'][i%5];c.style.left=Math.random()*100+'vw';c.style.top='0';
+      c.style.animationDelay=Math.random()*.6+'s';c.style.position='fixed';document.body.appendChild(c);setTimeout(()=>c.remove(),2400)}
+    $('wt').textContent=secs;setTimeout(()=>$('win').classList.add('on'),500);
+  }
+  $('right').onclick=()=>step(9);
+  cheese.onclick=()=>step(30);
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&$('sLevel').classList.contains('on'))step(9)});
+  $('again').onclick=startLevel;
+
+  // ---- Level 2: blocked ----
+  let tries=0;
+  const lvl2=[
+    'No puedes avanzar por causa de pocas neuronas.\n\nNeuronas detectadas: 2\nNeuronas necesarias: 3\n\nSugerencia: comer más queso.',
+    'Sigues sin tener neuronas suficientes.\nNo insistas.',
+    'Has perdido 1 neurona por insistir.\nNeuronas restantes: 1 🧠',
+    'Neuronas restantes: 0.\nEl ordenador se niega a seguir hablando contigo.',
+  ];
+  $('lvl2').onclick=()=>{
+    const m=lvl2[Math.min(tries,lvl2.length-1)];tries++;
+    popup('Error crítico - nivel2.exe',m,'⛔',[['Aceptar'],['Comprar neuronas',()=>popup('Tienda','Saldo insuficiente.\nTienes 0 quesos.\n\n(acabas de comerte el único)','💸')]]);
+  };
+
+  // ---- play: fake loading ----
+  $('playBtn').onclick=()=>{
+    popup('Cargando...','Cargando nivel 1...\n\n(mentira, ya está)','⏳',[['Vale',startLevel]]);
+  };
 </script>
 </body>
 </html>
