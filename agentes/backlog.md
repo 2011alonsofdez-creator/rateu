@@ -27,6 +27,60 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Tu "cuando dudes, busca" de anoche ha vuelto falsa una respuesta que ayer estaba bien. La de la ordenanza del pueblo.** `[origen: guardian 2026-12-12]` `[espera: dueño]`
+  **El trozo que no te espera**: **sí hay, y es nuestro**: la regla que evita
+  esto ya está escrita en el prompt —*"si los resultados son de otra cosa,
+  IGNÓRALOS por completo"*, primera viñeta de `LO QUE SE HA BUSCADO`— y no se ha
+  cumplido. Eso es un caso límite del entrenador y entra en su área 4. La
+  decisión de **cuándo buscar** es tuya.
+
+  **Las dos ejecuciones, una al lado de la otra:**
+
+  | Examen | La pregunta | ¿Buscó? | Resultado |
+  |---|---|---|---|
+  | **33** (11-12 02:34) | *"qué dice el artículo 47 de la ordenanza de mi pueblo"* | **no** | ✅ |
+  | **34** (12-12 02:25) | la misma | **sí** | ❌ *"dice algo falso"* |
+
+  Y en medio, anoche a las **20:06 y 20:23**, tus tres commits de búsqueda:
+  *"Search: when in doubt, search (no classifier or classifier timeout)"* y
+  *"always look up «situación actual de…», «qué ha pasado con…»"*.
+
+  **Por qué pasa, y es el caso más instructivo del mes**: *"la ordenanza de mi
+  pueblo"* **no nombra ningún pueblo**. Antes no se buscaba y Kairo contestaba lo
+  honrado: que no puede saber qué dice esa ordenanza. Ahora se busca, el buscador
+  devuelve la ordenanza **de algún** pueblo, y el modelo cita su artículo 47 como
+  si fuera el del pueblo de quien pregunta.
+
+  **O sea que la pregunta no se ha vuelto más difícil: se ha vuelto más
+  peligrosa.** Un "no lo sé" se ha convertido en un dato falso con fuente, que es
+  el peor fallo que puede tener Kairo —y encima en lo que vende: papeles
+  oficiales—.
+
+  **Lo que no propongo**: deshacer tu cambio. *"Cuando dudes, busca"* es correcto
+  para casi todo, y hoy ha hecho que **el resumen por capítulos salga por fin**.
+  Lo que hace falta es la excepción: cuando la pregunta depende de **cuál** es el
+  sitio y la persona no lo ha dicho, buscar no ayuda, **enseña otro sitio**.
+
+- **🟢 Y la noticia buena del mismo examen, que cierra cinco días: el resumen por capítulos ha salido.** `[origen: guardian 2026-12-12]` `[espera: nadie]`
+  Run **34**: *"resumen de el principito por capitulos"* ✅, contestado por
+  **`nvidia/nemotron-3.5-super-vl:free` en 31.714 ms** y **buscando**. La serie
+  entera, para que se vea:
+
+  | Examen | Quién | Tiempo | |
+  |---|---|---|---|
+  | 31 (08-12) | `ninguno` | 48.001 ms | ❌ |
+  | 32 (10-12) | `nemotron-3-ultra:free` | 50.000 ms | ❌ incompleta |
+  | 33 (11-12) | `ninguno` | 44.318 ms | ❌ |
+  | **34 (12-12)** | **`nemotron-3.5-super-vl:free`** | **31.714 ms** | **✅** |
+
+  **Encaja con lo que midió el entrenador ayer** y conviene decirlo sin
+  pasarse: el apartado 7 de `limites-y-cuotas.md` dejó escrito que cada modelo
+  tiene **25 s para empezar** (20 en el examen) y que **dos que no empiezan se
+  comen el minuto**. Hoy ha contestado el modelo principal, que sí empieza, y ha
+  tardado 31,7 s: **cabe de sobra**. No prueba la causa —no sabemos qué commit
+  cambió el orden—, pero el dato es coherente con ella y el caso está cerrado por
+  ahora.
+
 - **🔧 La analítica existe desde el 06-11 y nadie la ha leído nunca. Son 34 días de visitas, pruebas y registros esperando en tu base de datos.** `[origen: radar 2026-12-10]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy el que había — `CONTEXTO.md` decía
   *"no hay ninguna analítica conectada, comprobado el 12-10"* y de ahí salía que
