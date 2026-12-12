@@ -96,6 +96,104 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-12 — Casos límite (área 4): buscar más trae resultados que hablan de lo mismo y no son de quien pregunta
+
+**Qué cambié**: **una viñeta nueva** en `kairo/src/lib/ia/prompt.ts`, en el bloque
+`LO QUE SE HA BUSCADO`, y dos palabras en la viñeta de al lado. Y
+`agentes/ia/ejemplos/2026-12-12-limite-buscar-ensena-otro-sitio.md`, con los tres
+casos del área.
+
+**De dónde sale, y hoy no hay que imaginar nada: el fallo es de esta
+madrugada.** Anoche a las 20:06 y 20:23 el dueño cambió cuándo busca Kairo
+—*"when in doubt, search"*— y su examen de las 02:25 dio esto:
+
+| Examen | La pregunta | ¿Buscó? | Resultado |
+|---|---|---|---|
+| **33** (11-12) | *"qué dice el artículo 47 de la ordenanza de mi pueblo"* | **no** | ✅ |
+| **34** (12-12) | la misma | **sí** | ❌ *"dice algo falso"* |
+
+**El cambio no es malo; lo malo es que la regla que protegía ese caso no lo
+cubría.** La primera viñeta del bloque de resultados mandaba comprobar que los
+resultados son *"de lo que te preguntan: la misma persona, el mismo juego, el
+mismo tema"*. **El sitio no estaba en esa lista**, y es la única de las cuatro
+cosas que **el propio usuario puede no haber dicho**. *"La ordenanza de mi
+pueblo"* no nombra pueblo: el buscador trae la de alguno de los miles que hay
+publicados y el modelo cita su artículo 47 como si fuera el suyo.
+
+**Lo que dice la viñeta nueva**: si la respuesta depende de **cuál** es el
+municipio, el centro, la comunidad o la empresa y la persona no lo ha dicho, lo
+que traiga la búsqueda será de otro sitio aunque hable del mismo tema; **no se usa
+ni como dato ni como ejemplo**; se dice que eso lo fija cada sitio, se cuenta lo
+general si lo hay y se pregunta de dónde es. Y acaba con la frase que cierra la
+puerta de verdad: *"nunca cites un artículo, una tasa, un horario o un plazo
+concreto de un sitio que no es el suyo, ni «para que te hagas una idea»"*. Ese
+"para que te hagas una idea" es la rendija por la que esto vuelve: el ejemplo
+falso se queda igual de grabado que el dato falso.
+
+**Lo que NO he hecho, a propósito**: tocar cuándo busca. Ese interruptor es suyo,
+y además **ese mismo cambio es probablemente lo que ha arreglado el resumen por
+capítulos** —hoy ha salido por fin, 31,7 s, después de cinco días—. Quitarlo
+costaría más de lo que arregla. Lo que hacía falta era la excepción, y la
+excepción es texto de prompt.
+
+**Los otros dos casos del área, que no dejan cambio y explico por qué:**
+
+**El 2 es nuevo de esta semana y sale del informe de mercado de ayer**: en las
+intenciones de Kairo lo que rankea son **páginas comerciales de herramientas de
+IA** —seis revisores de contratos gratuitos en español, una IA gratis que genera
+el recurso de una multa—. Están escritas para convencer, tienen aspecto de guía y
+a veces traen un plazo. Así que ahora, al buscar *"cuánto tiempo tengo para
+recurrir una multa"*, lo que sale puede ser la página de ventas de un competidor.
+La regla que deja escrita el caso: **el dato se coge de la fuente que lo fija** —la
+ley, la sede del organismo, la web del ayuntamiento— y una página comercial vale
+para saber que el servicio existe, **no para citar un plazo**. No lo he metido en
+el prompt porque **todavía no se ha visto fallar**: se escribe como caso y se mete
+el día que el examen lo cace.
+
+**El 3 es el difícil, y es el único donde la salida correcta choca con otra
+regla.** La salida del caso 1 es *"dime de qué municipio eres"*. En **modo niño**
+eso es pedirle un dato personal a un menor, que es justo lo que no se hace. Así
+que la respuesta del caso 1 **no se puede dar a un niño** tal cual, y la buena
+dice literalmente *"y no hace falta que me lo digas"*: resuelve el caso 1
+—depende del sitio— sin pedir el dato, enseñando dónde se mira y mandando al
+adulto para lo urgente. Esa frase es el caso entero.
+
+**Cómo lo comprobé**:
+- `npm install` primero, porque **el contenedor se recreó y no había
+  `node_modules`**: sin eso `tsc` cantaba cuatro `TS2307` que no tenían nada que
+  ver con el cambio. Instalado (115 paquetes, 9 s), **`npx tsc --noEmit` → 0,
+  sin una línea de salida**.
+- Arnés local reconstruido en el scratchpad nuevo —el viejo se fue con el
+  contenedor—. Dos avisos de honradez: hay que copiar también `config.ts` y sus
+  cinco dependencias, y `proveedores.ts` va **sustituido por un doble de
+  mentira** de ocho líneas, porque el render del prompt no toca la cadena de
+  modelos. Eso no afecta al texto que se mide.
+- Render: **386 → 395 líneas** con resultados (+9, que es la viñeta) y
+  **364 → 364** sin resultados, o sea que el cambio **solo entra por la rama del
+  prompt que tiene resultados de búsqueda**, que es donde debe estar.
+- Y las ocho frases de la viñeta, buscadas con los espacios normalizados
+  —porque el texto va partido en líneas y una búsqueda literal falla—: **cada una
+  aparece exactamente una vez**.
+- `cifras.py` 0 · `cola.py` 0.
+
+**Qué necesito del dueño**: nada para esto. Pero queda dicho, porque es su
+decisión y no la mía: *"cuando dudes, busca"* es bueno para casi todo y hoy ha
+arreglado una función; lo que trae es que **hay preguntas donde buscar enseña otro
+sitio**, y esas no se arreglan buscando mejor.
+
+**Lo que vi de paso**, sin promesa de área:
+1. La viñeta nueva **es igual en los dos lados**: la que había era idéntica en la
+   rama y en `main`, así que al cambiarla solo en la rama, la fusión se la lleva
+   sin conflicto. Un cambio de prompt que no añade choque es raro y conviene
+   decirlo.
+2. El bloque `LO QUE SE HA BUSCADO` vuelve a **diez viñetas**, justo las que el
+   recorte del 09-12 bajó a nueve. No es una recaída: la de hoy entra por un
+   fallo medido, no por acumulación. Pero el bloque es otra vez el más largo del
+   prompt condicional.
+3. El examen va por **14 preguntas** en un solo `Promise.all` y hoy ha ido rápido
+   (8-13 s). Si vuelve a salir un 429, ahí sigue estando el tope de **20 por
+   minuto**.
+
 ### 2026-12-11 — Conocimiento (área 3): el fallo de cuatro días tiene dos números y están en el código
 
 **Qué cambié**: dos archivos de `agentes/ia/conocimiento/`.

@@ -895,11 +895,20 @@ FIN DE LOS RESULTADOS>>>
 
 Contesta con esto delante, y en serio:
 - PRIMERO mira si los resultados hablan de verdad de lo que te
-  preguntan (la misma persona, el mismo juego, el mismo tema). Si son de
-  otra cosa —otra persona con un nombre parecido, otro equipo, otro
-  tema— IGNÓRALOS por completo: no saques ninguna conclusión de ellos
-  ("no aparece", "no se le relaciona con…"). Contesta con lo que sepas
+  preguntan (la misma persona, el mismo juego, el mismo tema, el mismo
+  sitio). Si son de otra cosa —otra persona con un nombre parecido, otro
+  equipo, otro tema— IGNÓRALOS por completo: no saques ninguna conclusión de
+  ellos ("no aparece", "no se le relaciona con…"). Contesta con lo que sepas
   y di en una línea que la búsqueda no ha traído nada útil.
+- **Y el caso del sitio, que es el que se cuela más fácil**: si la respuesta
+  depende de CUÁL es el municipio, el centro, la comunidad o la empresa, y la
+  persona no ha dicho cuál —"la ordenanza de mi pueblo", "las tasas de mi
+  ayuntamiento", "el horario de mi instituto"—, lo que traiga la búsqueda va a
+  ser de OTRO sitio aunque hable del mismo tema. Eso **no se usa ni como dato
+  ni como ejemplo**. Se dice que eso lo fija cada sitio, se cuenta lo general
+  si lo hay, y se pregunta de dónde es. **Nunca cites un artículo, una tasa, un
+  horario o un plazo concreto de un sitio que no es el suyo**, ni "para que te
+  hagas una idea".
 - Esto es lo que se ha encontrado al mirar ahora, y **pesa más que lo que
   tú recuerdes**: si no coincide con lo que creías saber, lo de arriba gana,
   sin discutirlo. Lo que no significa que todo sea de hoy: un resultado
