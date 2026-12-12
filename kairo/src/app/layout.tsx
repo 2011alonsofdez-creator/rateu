@@ -57,7 +57,8 @@ const themeScript = `
 (function(){
   try {
     var t = localStorage.getItem('kairo.tema.v4');
-    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    var app = new RegExp('^/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(/|$)').test(location.pathname);
+    document.documentElement.setAttribute('data-theme', app && t === 'light' ? 'light' : 'dark');
     var l = localStorage.getItem('kairo.lang');
     if (l) document.documentElement.lang = l;
   } catch (e) {

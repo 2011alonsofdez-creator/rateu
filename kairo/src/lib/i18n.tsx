@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -1351,6 +1352,9 @@ const UiContext = createContext<Ui | null>(null);
 /* v3 (11-12): con la v2 algunos navegadores se habían quedado en claro
    sin que nadie lo eligiera a propósito. Con clave nueva, todo el mundo
    vuelve a oscuro y el claro solo vuelve si se pulsa en Ajustes. */
+/** Rutas de la app (con sesión), las únicas donde se aplica el tema claro. */
+export const RUTAS_APP = /^\/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(\/|$)/;
+
 export const CLAVE_TEMA = "kairo.tema.v4"; // v4 (11-12 noche): otra vuelta a oscuro para todos
 
 export function UiProvider({ children }: { children: ReactNode }) {
@@ -1377,15 +1381,22 @@ export function UiProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /* El tema claro solo vale DENTRO de la app (donde está Ajustes). La
+     portada, precios, entrar y registro van siempre en oscuro (12-12):
+     es lo primero que ve la gente y tiene que verse como Kairo. */
+  const ruta = usePathname() ?? "/";
+  const enLaApp = RUTAS_APP.test(ruta);
+  const temaVisible: Theme = enLaApp ? theme : "dark";
+
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-theme", temaVisible);
     document.documentElement.lang = lang;
     try {
       localStorage.setItem("kairo.lang", lang);
     } catch {
       /* no se puede guardar: la sesión actual funciona igual */
     }
-  }, [theme, lang]);
+  }, [temaVisible, lang]);
 
   const t = useCallback((key: TKey) => dict[lang][key] ?? key, [lang]);
 
