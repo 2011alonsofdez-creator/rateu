@@ -56,8 +56,9 @@ export const viewport: Viewport = {
 const themeScript = `
 (function(){
   try {
-    // Kairo va SIEMPRE en oscuro (12-12): sin tema claro.
-    document.documentElement.setAttribute('data-theme', 'dark');
+    var t = localStorage.getItem('kairo.tema.v6');
+    var app = new RegExp('^/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(/|$)').test(location.pathname);
+    document.documentElement.setAttribute('data-theme', app && t === 'light' ? 'light' : 'dark');
     var l = localStorage.getItem('kairo.lang');
     if (l) document.documentElement.lang = l;
   } catch (e) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -1354,7 +1355,7 @@ const UiContext = createContext<Ui | null>(null);
 /** Rutas de la app (con sesión), las únicas donde se aplica el tema claro. */
 export const RUTAS_APP = /^\/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(\/|$)/;
 
-export const CLAVE_TEMA = "kairo.tema.v5"; // v5 (12-12): oscuro para todos; claro solo si se elige en Ajustes a partir de ahora
+export const CLAVE_TEMA = "kairo.tema.v6"; // v6 (12-12): oscuro para todos; claro SOLO si se pulsa «Claro» en Ajustes
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
@@ -1376,6 +1377,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("kairo.tema.v2");
       localStorage.removeItem("kairo.tema.v3");
       localStorage.removeItem("kairo.tema.v4");
+      localStorage.removeItem("kairo.tema.v5");
     } catch {
       /* preferencias por defecto */
     }
@@ -1384,9 +1386,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   /* El tema claro solo vale DENTRO de la app (donde está Ajustes). La
      portada, precios, entrar y registro van siempre en oscuro (12-12):
      es lo primero que ve la gente y tiene que verse como Kairo. */
-  /* Siempre oscuro (12-12): el claro se ha quitado. `theme` se queda
-     solo para no romper a quien lo lea. */
-  const temaVisible: Theme = "dark";
+  const ruta = usePathname() ?? "/";
+  const enLaApp = RUTAS_APP.test(ruta);
+  const temaVisible: Theme = enLaApp ? theme : "dark";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", temaVisible);
