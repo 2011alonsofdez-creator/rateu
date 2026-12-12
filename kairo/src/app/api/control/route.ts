@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { buscarHechos, type Diario } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
+import { datosDeMapa } from "@/lib/ia/mapas";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -130,5 +131,14 @@ export async function GET(req: Request) {
   } catch {
     /* sin votos no pasa nada */
   }
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, resultados });
+  /* El conector de mapas (12-12): que OpenStreetMap y el calculador de
+     rutas contestan desde el servidor de verdad. */
+  const antesMapa = Date.now();
+  const deMapa = await datosDeMapa("cuanto se tarda de Madrid a Toledo en coche").catch(() => null);
+  const mapa = {
+    ok: Boolean(deMapa && /km y/.test(deMapa.hechos)),
+    ms: Date.now() - antesMapa,
+    texto: deMapa?.hechos.slice(0, 400) ?? "sin datos",
+  };
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa, resultados });
 }
