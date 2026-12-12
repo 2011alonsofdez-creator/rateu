@@ -12,6 +12,8 @@ donde esta el bernabeu
 donde esta la sagrada familia
 farmacias en salamanca
 como voy de bilbao a san sebastian
+donde esta el mcdonalds mas cercano al santiago bernabeu
+un hotel cerca de la sagrada familia
 # PRIMERO (12-12): lo que falló tras el 3er entrenamiento (305 ejemplos).
 # Premisas falsas que siguió aceptando, datos que se inventó para rellenar,
 # y respuestas CORTAS cuando basta una línea. Parecidas al examen, no iguales.
