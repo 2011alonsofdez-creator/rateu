@@ -112,6 +112,20 @@ function MapaGoogle({ lugares, centro }: { lugares: Lugar[]; centro?: { lat: num
   );
 }
 
+/* Sin clave: el mapa de Google insertado, gratis. Se ve y se mueve como
+   el de siempre; para abrirlo entero está el botón de cada tarjeta. */
+function MapaGoogleLibre({ src }: { src: string }) {
+  return (
+    <iframe
+      src={src}
+      title="Mapa de Google"
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      className="h-64 w-full rounded-2xl border border-line bg-panel sm:h-80"
+    />
+  );
+}
+
 function Foto({ l }: { l: Lugar }) {
   const [mal, setMal] = useState(false);
   if (!l.foto || mal) return <>{iconoDe(l)}</>;
@@ -122,15 +136,18 @@ function Foto({ l }: { l: Lugar }) {
 }
 
 export function MapaLugares({ fuentes }: { fuentes?: Fuente[] }) {
-  const datos = fuentes?.find((f) => Array.isArray(f.lugares) || f.centro);
+  const datos = fuentes?.find((f) => Array.isArray(f.lugares) || f.centro || f.embed);
   if (!datos) return null;
   const lugares = (datos.lugares ?? []).filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon)).slice(0, 8);
-  if (!lugares.length && !datos.centro) return null;
+  const embed = datos.embed && /^https:\/\/maps\.google\.com\/maps\?/.test(datos.embed) ? datos.embed : null;
+  if (!lugares.length && !datos.centro && !embed) return null;
 
   return (
     <div className="mt-4 space-y-3">
       {datos.google && lugares.length ? (
         <MapaGoogle lugares={lugares} centro={datos.centro} />
+      ) : embed ? (
+        <MapaGoogleLibre src={embed} />
       ) : (
         <Mapa lugares={lugares} centro={datos.centro} />
       )}

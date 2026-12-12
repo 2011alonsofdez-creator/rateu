@@ -141,7 +141,11 @@ export async function GET(req: Request) {
     ms: Date.now() - antesMapa,
     // ¿Está puesta la clave de Google Maps (fotos, estrellas, mapa real)?
     google: hayGoogleMaps(),
+    embed: Boolean(deMapa?.embed),
     texto: deMapa?.hechos.slice(0, 400) ?? "sin datos",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa, resultados });
+  // Una foto gratis (Wikimedia) de un sitio conocido.
+  const sagrada = await datosDeMapa("donde esta la sagrada familia").catch(() => null);
+  const foto = sagrada?.lugares?.[0]?.foto ?? null;
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto }, resultados });
 }

@@ -82,6 +82,8 @@ export type Fuente = {
   centro?: { lat: number; lon: number };
   /** Los sitios vienen de Google Places (y el mapa será el de Google). */
   google?: boolean;
+  /** El mapa de Google insertado (gratis, sin clave). */
+  embed?: string;
 };
 
 /** Cuántas fuentes se enseñan. Más de esto es una pared de enlaces que

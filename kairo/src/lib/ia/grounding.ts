@@ -129,7 +129,11 @@ export function fuentesDesdeJson(valor: unknown): Fuente[] {
             web: http(l.web),
             distancia: txt(l.distancia, 20),
             enlace: http(l.enlace) ?? "",
-            foto: typeof l.foto === "string" && /^\/api\/lugar-foto\?n=[\w%.-]+$/.test(l.foto) ? l.foto : undefined,
+            foto:
+              typeof l.foto === "string" &&
+              (/^\/api\/lugar-foto\?n=[\w%.-]+$/.test(l.foto) || /^https:\/\/(upload|commons)\.wikimedia\.org\/[^\s"'<>]{1,500}$/.test(l.foto))
+                ? l.foto
+                : undefined,
             valoracion: Number.isFinite(num(l.valoracion)) ? num(l.valoracion) : undefined,
             opiniones: Number.isFinite(num(l.opiniones)) ? num(l.opiniones) : undefined,
             abierto: typeof l.abierto === "boolean" ? l.abierto : undefined,
@@ -138,7 +142,7 @@ export function fuentesDesdeJson(valor: unknown): Fuente[] {
         .filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon));
       const c = o.centro as Record<string, unknown> | undefined;
       const centro = c && Number.isFinite(num(c.lat)) && Number.isFinite(num(c.lon)) ? { lat: num(c.lat), lon: num(c.lon) } : undefined;
-      salida.push({ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares, centro, google: o.google === true });
+      salida.push({ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares, centro, google: o.google === true, embed: typeof o.embed === "string" && /^https:\/\/maps\.google\.com\/maps\?[^\s"'<>]{1,1500}$/.test(o.embed) && o.embed.includes("output=embed") ? o.embed : undefined });
       continue;
     }
     // Solo enlaces web: un "javascript:" guardado se ejecutaría al pulsarlo.

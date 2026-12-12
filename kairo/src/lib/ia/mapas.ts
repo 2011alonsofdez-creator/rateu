@@ -116,6 +116,8 @@ type Lugar = {
   horario?: string;
   telefono?: string;
   web?: string;
+  wikidata?: string;
+  imagen?: string;
 };
 
 /** Lo que se le enseña al navegador para pintar las tarjetas y el mapa. */
@@ -162,7 +164,30 @@ function aLugar(d: Crudo): Lugar {
     horario: x.opening_hours ? String(x.opening_hours).slice(0, 120) : undefined,
     telefono: (x.phone ?? x["contact:phone"]) ? String(x.phone ?? x["contact:phone"]).slice(0, 40) : undefined,
     web: webSegura(x.website ?? x["contact:website"]),
+    wikidata: /^Q\d{1,12}$/.test(x.wikidata ?? "") ? x.wikidata : undefined,
+    imagen: /^https:\/\/(upload|commons)\.wikimedia\.org\//.test(x.image ?? "") ? x.image : undefined,
   };
+}
+
+/* FOTOS GRATIS (12-12): la de Wikimedia del sitio, si OpenStreetMap
+   sabe cuál es su ficha de Wikidata. Sale en monumentos, estadios,
+   museos…; en una farmacia de barrio, no (y entonces va el icono). */
+async function fotoLibre(l: Lugar, plazo: number): Promise<string | undefined> {
+  if (l.imagen) return l.imagen;
+  if (!l.wikidata) return undefined;
+  const datos = await json<{ claims?: { P18?: { mainsnak?: { datavalue?: { value?: string } } }[] } }>(
+    `https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&property=P18&entity=${l.wikidata}`,
+    plazo,
+  );
+  const archivo = datos?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+  return archivo
+    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(archivo.replace(/ /g, "_"))}?width=480`
+    : undefined;
+}
+
+async function conFotos(lugares: Lugar[], plazo: number): Promise<Lugar[]> {
+  const fotos = await Promise.all(lugares.map((l) => fotoLibre(l, Math.min(plazo, 2500)).catch(() => undefined)));
+  return lugares.map((l, i) => ({ ...l, imagen: fotos[i] }));
 }
 
 async function json<T>(url: string, plazo: number): Promise<T | null> {
@@ -265,7 +290,18 @@ export type DatosMapa = {
   centro?: Ubicacion;
   /** Los sitios vienen de Google: el mapa también será el de Google. */
   google?: boolean;
+  /** El mapa de Google insertado, gratis y sin clave. */
+  embed?: string;
 };
+
+/* EL MAPA DE GOOGLE GRATIS (12-12): Google deja insertar su mapa sin
+   clave con output=embed. Se ve el mapa de siempre, con el sitio, la
+   búsqueda o la ruta dibujada, y se puede mover. */
+const EMBED = "https://maps.google.com/maps?hl=es&output=embed";
+const embedSitio = (q: string, z = 16) => `${EMBED}&z=${z}&q=${encodeURIComponent(q)}`;
+const embedCerca = (q: string, c: Ubicacion) => `${EMBED}&z=15&q=${encodeURIComponent(q)}&ll=${c.lat},${c.lon}`;
+const embedRuta = (o: string, d: string, andando: boolean) =>
+  `${EMBED}&saddr=${encodeURIComponent(o)}&daddr=${encodeURIComponent(d)}${andando ? "&dirflg=w" : ""}`;
 
 function deGoogle(g: SitioGoogle, desde?: Ubicacion | null): LugarMapa {
   const km = desde ? kmEntre(desde, g) : null;
@@ -314,6 +350,7 @@ function aMapa(l: Lugar, extra: { distancia?: string; enlace: string }): LugarMa
     horario: l.horario,
     telefono: l.telefono,
     web: l.web,
+    foto: l.imagen,
     ...extra,
   };
 }
@@ -353,6 +390,7 @@ export async function datosDeMapa(
         `- Estás por: ${sitio ?? "no he podido poner nombre al sitio"}\n- Verlo en Google Maps: ${enlace}`,
       fuentes: [{ titulo: "Tu ubicación en Google Maps", url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
       centro: ubicacion,
+      embed: embedSitio(aqui, 16),
     };
   }
 
@@ -371,7 +409,7 @@ export async function datosDeMapa(
         google: true,
       };
     }
-    const lugares = await cercaDe(p.que, ubicacion, queda());
+    const lugares = await conFotos(await cercaDe(p.que, ubicacion, queda()), queda());
     const enlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.que} cerca de ${aqui}`)}`;
     const fuentes: Fuente[] = [
       { titulo: `${p.que} cerca de ti en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" },
@@ -393,6 +431,7 @@ export async function datosDeMapa(
       ].join("\n"),
       fuentes,
       centro: ubicacion,
+      embed: embedCerca(p.que, ubicacion),
       lugares: lugares.map((l) =>
         aMapa(l, {
           distancia: distancia(kmEntre(ubicacion, l)),
@@ -403,7 +442,7 @@ export async function datosDeMapa(
   }
 
   if (p.tipo === "hasta" && ubicacion) {
-    const [b] = await buscarLugares(p.destino, 1, queda());
+    const [b] = await conFotos(await buscarLugares(p.destino, 1, queda()), queda());
     const destino = b ? `${b.lat},${b.lon}` : p.destino;
     const recta = b ? kmEntre(ubicacion, b) : null;
     const modo = p.modo ?? (recta !== null && recta < 1.5 ? "andando" : "coche");
@@ -419,6 +458,7 @@ export async function datosDeMapa(
       ].join("\n"),
       fuentes: [fuente],
       centro: ubicacion,
+      embed: embedRuta(aqui, destino, modo === "andando"),
       lugares: b ? [aMapa(b, { distancia: r ? distancia(r.km) : undefined, enlace })] : [],
     };
   }
@@ -443,6 +483,8 @@ export async function datosDeMapa(
         fuentes: [fuente],
       };
     }
+    const [conFotoB] = await conFotos([b[0]], queda());
+    b[0] = conFotoB;
     const r = await calcularRuta(a[0], b[0], p.modo, queda());
     const lineas = [
       `DATOS DE MAPA (OpenStreetMap; tiempos sin tráfico) [[maps.google.com]]`,
@@ -456,6 +498,7 @@ export async function datosDeMapa(
     return {
       hechos: lineas.join("\n"),
       fuentes: [fuente],
+      embed: embedRuta(p.origen, p.destino, p.modo === "andando"),
       lugares: [
         aMapa(a[0], { enlace: enlaceSitio(`${a[0].lat},${a[0].lon}`) }),
         aMapa(b[0], { distancia: r ? distancia(r.km) : undefined, enlace }),
@@ -477,7 +520,7 @@ export async function datosDeMapa(
     };
   }
   const varios = /\s+en\s+/.test(p.consulta) && /^(farmacia|restaurante|bar|hotel|hospital|gasolinera|supermercado|cajero|parking|aparcamiento|museo|playa|parque|gimnasio|cine|biblioteca|estaci|centro|comisar)/i.test(p.consulta);
-  const lugares = await buscarLugares(p.consulta, varios ? 5 : 1, queda());
+  const lugares = await conFotos(await buscarLugares(p.consulta, varios ? 5 : 1, queda()), queda());
   const enlace = enlaceSitio(p.consulta);
   const fuentes: Fuente[] = [
     { titulo: `${p.consulta} en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" },
@@ -498,6 +541,7 @@ export async function datosDeMapa(
   return {
     hechos: lineas.join("\n"),
     fuentes,
+    embed: varios ? embedSitio(p.consulta, 14) : embedSitio(`${lugares[0].lat},${lugares[0].lon} (${lugares[0].titulo ?? p.consulta})`, 16),
     lugares: lugares.map((l) => aMapa(l, { enlace: enlaceSitio(`${l.titulo ?? ""} ${l.lat},${l.lon}`.trim()) })),
   };
 }
