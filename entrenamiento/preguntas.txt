@@ -3,6 +3,15 @@
 # Puedes añadir las tuyas: cuanto más se parezcan a lo que pregunta la gente de verdad, mejor.
 
 # --- Saludos y quién es Kairo ---
+# PRIMERO (12-12): conector de Google Maps. Distancias aproximadas y SIEMPRE el enlace.
+cuanto se tarda de madrid a toledo en coche?
+como llego de sevilla a cadiz
+distancia entre barcelona y valencia
+cuanto tardo andando de la puerta del sol al retiro
+donde esta el bernabeu
+donde esta la sagrada familia
+farmacias en salamanca
+como voy de bilbao a san sebastian
 # PRIMERO (12-12): lo que falló tras el 3er entrenamiento (305 ejemplos).
 # Premisas falsas que siguió aceptando, datos que se inventó para rellenar,
 # y respuestas CORTAS cuando basta una línea. Parecidas al examen, no iguales.
