@@ -106,7 +106,58 @@ export function pideMapa(pregunta: string, conUbicacion = false): PeticionMapa |
   return null;
 }
 
-type Lugar = { nombre: string; lat: number; lon: number };
+type Lugar = {
+  nombre: string;
+  lat: number;
+  lon: number;
+  titulo?: string;
+  tipo?: string;
+  horario?: string;
+  telefono?: string;
+  web?: string;
+};
+
+/** Lo que se le enseña al navegador para pintar las tarjetas y el mapa. */
+export type LugarMapa = {
+  titulo: string;
+  direccion: string;
+  lat: number;
+  lon: number;
+  tipo?: string;
+  horario?: string;
+  telefono?: string;
+  web?: string;
+  /** Distancia desde ti, ya escrita ("350 m"), si se sabe. */
+  distancia?: string;
+  /** Enlace para abrirlo o ir en Google Maps. */
+  enlace: string;
+};
+
+type Crudo = {
+  display_name?: string;
+  name?: string;
+  lat?: string;
+  lon?: string;
+  category?: string;
+  type?: string;
+  extratags?: Record<string, string> | null;
+};
+
+const webSegura = (w?: string) => (w && /^https?:\/\//i.test(w) ? w.slice(0, 200) : undefined);
+
+function aLugar(d: Crudo): Lugar {
+  const x = d.extratags ?? {};
+  return {
+    nombre: String(d.display_name ?? ""),
+    lat: Number(d.lat),
+    lon: Number(d.lon),
+    titulo: d.name ? String(d.name).slice(0, 80) : undefined,
+    tipo: d.type && d.type !== "yes" ? String(d.type) : d.category ? String(d.category) : undefined,
+    horario: x.opening_hours ? String(x.opening_hours).slice(0, 120) : undefined,
+    telefono: (x.phone ?? x["contact:phone"]) ? String(x.phone ?? x["contact:phone"]).slice(0, 40) : undefined,
+    web: webSegura(x.website ?? x["contact:website"]),
+  };
+}
 
 async function json<T>(url: string, plazo: number): Promise<T | null> {
   try {
@@ -124,14 +175,12 @@ async function json<T>(url: string, plazo: number): Promise<T | null> {
 
 async function buscarLugares(consulta: string, cuantos: number, plazo: number): Promise<Lugar[]> {
   const url =
-    "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0" +
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&extratags=1" +
     `&limit=${cuantos}&q=${encodeURIComponent(consulta)}` +
     // Preferencia (no obligación) por España: "el Retiro" es el de Madrid.
     "&viewbox=-9.5,43.9,4.4,35.9";
-  const datos = await json<{ display_name?: string; lat?: string; lon?: string }[]>(url, plazo);
-  return (datos ?? [])
-    .map((d) => ({ nombre: String(d.display_name ?? ""), lat: Number(d.lat), lon: Number(d.lon) }))
-    .filter((l) => l.nombre && Number.isFinite(l.lat) && Number.isFinite(l.lon));
+  const datos = await json<Crudo[]>(url, plazo);
+  return (datos ?? []).map(aLugar).filter((l) => l.nombre && Number.isFinite(l.lat) && Number.isFinite(l.lon));
 }
 
 async function calcularRuta(a: Lugar, b: Lugar, modo: "coche" | "andando", plazo: number) {
@@ -163,12 +212,12 @@ async function cercaDe(que: string, u: Ubicacion, plazo: number): Promise<Lugar[
   // Una caja de unos 3 km alrededor, y solo dentro de ella.
   const d = 0.03;
   const url =
-    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&bounded=1" +
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&bounded=1&extratags=1" +
     `&viewbox=${u.lon - d},${u.lat + d},${u.lon + d},${u.lat - d}` +
     `&q=${encodeURIComponent(que)}`;
-  const datos = await json<{ display_name?: string; lat?: string; lon?: string }[]>(url, plazo);
+  const datos = await json<Crudo[]>(url, plazo);
   return (datos ?? [])
-    .map((x) => ({ nombre: String(x.display_name ?? ""), lat: Number(x.lat), lon: Number(x.lon) }))
+    .map(aLugar)
     .filter((l) => l.nombre && Number.isFinite(l.lat) && Number.isFinite(l.lon))
     .sort((a, b) => kmEntre(u, a) - kmEntre(u, b))
     .slice(0, 5);
@@ -181,6 +230,9 @@ async function dondeEs(u: Ubicacion, plazo: number): Promise<string | null> {
   );
   return datos?.display_name ? corto(datos.display_name) : null;
 }
+
+const detalles = (l: Lugar) =>
+  [l.horario ? `horario: ${l.horario}` : "", l.telefono ? `tel.: ${l.telefono}` : ""].filter(Boolean).join(" · ");
 
 const distancia = (km: number) =>
   km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1).replace(".", ",") : Math.round(km)} km`;
@@ -198,7 +250,35 @@ const enlaceSitio = (q: string) =>
 const enlaceRuta = (o: string, d: string, modo: "coche" | "andando") =>
   `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(d)}&travelmode=${modo === "andando" ? "walking" : "driving"}`;
 
-export type DatosMapa = { hechos: string; fuentes: Fuente[] };
+export type DatosMapa = {
+  hechos: string;
+  fuentes: Fuente[];
+  /** Para las tarjetas y el mapa del chat. */
+  lugares?: LugarMapa[];
+  /** Dónde centrar el mapa si no hay lugares (tu ubicación). */
+  centro?: Ubicacion;
+};
+
+const direccionDe = (l: Lugar) => {
+  const partes = l.nombre.split(",").map((x) => x.trim());
+  // Si la primera parte es el nombre, la dirección empieza en la segunda.
+  const resto = l.titulo && partes[0] === l.titulo ? partes.slice(1) : partes;
+  return resto.slice(0, 3).join(", ");
+};
+
+function aMapa(l: Lugar, extra: { distancia?: string; enlace: string }): LugarMapa {
+  return {
+    titulo: l.titulo || l.nombre.split(",")[0].trim(),
+    direccion: direccionDe(l),
+    lat: l.lat,
+    lon: l.lon,
+    tipo: l.tipo,
+    horario: l.horario,
+    telefono: l.telefono,
+    web: l.web,
+    ...extra,
+  };
+}
 
 /** Los datos de mapa para la pregunta, o null si no pide mapa o no se encuentra. */
 export async function datosDeMapa(
@@ -234,6 +314,7 @@ export async function datosDeMapa(
         `DATOS DE MAPA (tu ubicación, del navegador) [[maps.google.com]]\n` +
         `- Estás por: ${sitio ?? "no he podido poner nombre al sitio"}\n- Verlo en Google Maps: ${enlace}`,
       fuentes: [{ titulo: "Tu ubicación en Google Maps", url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
+      centro: ubicacion,
     };
   }
 
@@ -254,11 +335,18 @@ export async function datosDeMapa(
         `DATOS DE MAPA (cerca de tu ubicación, en línea recta; OpenStreetMap) [[maps.google.com]]`,
         ...lugares.map(
           (l) =>
-            `- ${corto(l.nombre)} · a ${distancia(kmEntre(ubicacion, l))} → ${enlaceRuta(aqui, `${l.lat},${l.lon}`, kmEntre(ubicacion, l) < 1.5 ? "andando" : "coche")}`,
+            `- ${corto(l.nombre)} · a ${distancia(kmEntre(ubicacion, l))}${detalles(l) ? ` · ${detalles(l)}` : ""} → ${enlaceRuta(aqui, `${l.lat},${l.lon}`, kmEntre(ubicacion, l) < 1.5 ? "andando" : "coche")}`,
         ),
         `- Ver todos en Google Maps: ${enlace}`,
       ].join("\n"),
       fuentes,
+      centro: ubicacion,
+      lugares: lugares.map((l) =>
+        aMapa(l, {
+          distancia: distancia(kmEntre(ubicacion, l)),
+          enlace: enlaceRuta(aqui, `${l.lat},${l.lon}`, kmEntre(ubicacion, l) < 1.5 ? "andando" : "coche"),
+        }),
+      ),
     };
   }
 
@@ -278,6 +366,8 @@ export async function datosDeMapa(
         `- Ver la ruta en Google Maps: ${enlace}`,
       ].join("\n"),
       fuentes: [fuente],
+      centro: ubicacion,
+      lugares: b ? [aMapa(b, { distancia: r ? distancia(r.km) : undefined, enlace })] : [],
     };
   }
 
@@ -311,7 +401,14 @@ export async function datosDeMapa(
         : "- No he podido calcular la ruta ahora mismo.",
       `- Ver la ruta (con tráfico y transporte público) en Google Maps: ${enlace}`,
     ];
-    return { hechos: lineas.join("\n"), fuentes: [fuente] };
+    return {
+      hechos: lineas.join("\n"),
+      fuentes: [fuente],
+      lugares: [
+        aMapa(a[0], { enlace: enlaceSitio(`${a[0].lat},${a[0].lon}`) }),
+        aMapa(b[0], { distancia: r ? distancia(r.km) : undefined, enlace }),
+      ],
+    };
   }
 
   if (p.tipo !== "sitio") return null;
@@ -330,9 +427,13 @@ export async function datosDeMapa(
   const lineas = [
     `DATOS DE MAPA (OpenStreetMap) [[maps.google.com]]`,
     ...lugares.map(
-      (l) => `- ${corto(l.nombre)} → ${enlaceSitio(`${l.lat},${l.lon}`)}`,
+      (l) => `- ${corto(l.nombre)}${detalles(l) ? ` · ${detalles(l)}` : ""} → ${enlaceSitio(`${l.lat},${l.lon}`)}`,
     ),
     `- Ver en Google Maps: ${enlace}`,
   ];
-  return { hechos: lineas.join("\n"), fuentes };
+  return {
+    hechos: lineas.join("\n"),
+    fuentes,
+    lugares: lugares.map((l) => aMapa(l, { enlace: enlaceSitio(`${l.titulo ?? ""} ${l.lat},${l.lon}`.trim()) })),
+  };
 }

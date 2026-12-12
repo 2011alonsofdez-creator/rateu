@@ -25,7 +25,7 @@ import { marcaDeArchivos, revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { esReplica } from "@/lib/ia/replica";
 import { esSeguimiento } from "@/lib/ia/buscar";
-import { datosDeMapa } from "@/lib/ia/mapas";
+import { NECESITA_UBICACION, datosDeMapa, pideMapa } from "@/lib/ia/mapas";
 import { veredicto } from "@/lib/ia/ahora";
 import { hayQueBuscar, modoValido } from "@/lib/buscar-modo";
 import { detectarRecuerdo, RECUERDOS_EN_PROMPT, mismoRecuerdo } from "@/lib/memoria";
@@ -697,6 +697,10 @@ export async function POST(req: Request) {
             ? { lat: u.lat, lon: u.lon }
             : null;
         const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
+        // "Mirando el mapa…" mientras se sitúa, como hace Gemini.
+        if (mapa && (pideMapa(ultima, Boolean(ubicacion)) || NECESITA_UBICACION.test(ultima))) {
+          enviar({ t: "paso", v: "mapa" });
+        }
 
         if (hayQueBuscar(modoBusqueda, pinta, conArchivos)) {
           enviar({ t: "buscando" });
@@ -760,7 +764,11 @@ export async function POST(req: Request) {
         if (deMapa) {
           hechos = [hechos, deMapa.hechos].filter(Boolean).join("\n\n");
           busquedaFallida = false;
-          anadirFuentes(deMapa.fuentes, []);
+          const conLugares: Fuente[] =
+            deMapa.lugares?.length || deMapa.centro
+              ? [{ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares: deMapa.lugares ?? [], centro: deMapa.centro }]
+              : [];
+          anadirFuentes([...deMapa.fuentes, ...conLugares], []);
         }
 
         /* El prompt se arma por candidato y no una vez para todos: no

@@ -60,6 +60,22 @@ export type Fuente = {
   /** El sitio, limpio: "renfe.com". Es lo que se lee de un vistazo. */
   dominio: string;
   tipo: "web" | "mapa";
+  /* Solo en la entrada especial del conector de mapas: los sitios para
+     pintar las tarjetas y el mapa. Va aquí para guardarse con la
+     respuesta sin tocar la base de datos. No se enseña como fuente. */
+  lugares?: {
+    titulo: string;
+    direccion: string;
+    lat: number;
+    lon: number;
+    tipo?: string;
+    horario?: string;
+    telefono?: string;
+    web?: string;
+    distancia?: string;
+    enlace: string;
+  }[];
+  centro?: { lat: number; lon: number };
 };
 
 /** Cuántas fuentes se enseñan. Más de esto es una pared de enlaces que

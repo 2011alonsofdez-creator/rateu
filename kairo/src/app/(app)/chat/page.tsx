@@ -6,6 +6,7 @@ import { apuntar } from "@/lib/rastro";
 import { detectarEncargo } from "@/lib/coworks/detectar";
 import { Suspense, memo, useEffect, useRef, useState } from "react";
 import { NECESITA_UBICACION } from "@/lib/ia/mapas";
+import { MapaLugares } from "@/components/MapaLugares";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUi, type Lang, type TKey } from "@/lib/i18n";
 import { LEVELS, pick, type Level, type Message, type Nivel } from "@/lib/mock";
@@ -188,7 +189,7 @@ function Chat() {
   const [buscando, setBuscando] = useState(false);
   /* En qué va el Mega-Prompt: preguntando a varios o comparando lo que
      han dicho. Lo manda el servidor, porque es el único que lo sabe. */
-  const [paso, setPaso] = useState<"consultando" | "comparando" | null>(null);
+  const [paso, setPaso] = useState<"consultando" | "comparando" | "mapa" | null>(null);
   const [mente, setMente] = useState<Mente | null>(null);
   /* Id del mensaje que se está escribiendo ahora mismo. Hace falta aparte
      de `busy`, porque `busy` se apaga con la primera palabra y el logo
@@ -667,6 +668,7 @@ function Chat() {
       const idK = `k${Date.now()}`;
       let resto = "";
       let abierto = false;
+      let enMapa = false;
       /* Las fuentes que llegan ANTES de la primera palabra. Pasa siempre
          en el Mega-Prompt (las trae quien buscó, que no es quien escribe
          la respuesta final) y también cuando se busca antes de contestar.
@@ -746,7 +748,8 @@ function Chat() {
           }
 
           if (ev.t === "buscando") {
-            setBuscando(true);
+            // Con el mapa delante, "Mirando el mapa…" manda sobre "Buscando…".
+            if (!enMapa) setBuscando(true);
           } else if (ev.t === "sin_busqueda") {
             /* Iba a buscar y no ha podido. Se cuelga del mensaje que se
                está escribiendo para que el aviso salga PEGADO a la
@@ -760,7 +763,11 @@ function Chat() {
             if (v) marcar({ recordado: v });
           } else if (ev.t === "paso") {
             const v = String(ev.v);
-            if (v === "consultando" || v === "comparando") {
+            if (v === "mapa") {
+              enMapa = true;
+              setBuscando(false);
+              setPaso("mapa");
+            } else if (v === "consultando" || v === "comparando") {
               /* Si antes se había buscado, la búsqueda ya terminó: sin
                  apagarla aquí, "Buscando…" tapa todo el Mega-Prompt,
                  porque tiene prioridad sobre el paso. */
@@ -1609,6 +1616,9 @@ const KairoMessage = memo(function KairoMessage({
         )}
 
         <Markdown text={texto} fuentes={m.fuentes} />
+
+        {/* Conector de mapas: tarjetas de los sitios y el mapa. */}
+        {!viva && <MapaLugares fuentes={m.fuentes} />}
 
         {/* Lo que se acaba de guardar, con su enlace para verlo o
             quitarlo. Una memoria en la que no sabes si algo entró no

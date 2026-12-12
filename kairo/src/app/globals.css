@@ -476,3 +476,22 @@ body {
   .kairo-pulgar[aria-pressed="true"],
   .kairo-pulgar[aria-pressed="true"] > svg { animation: none; }
 }
+
+/* Mapa del conector de mapas (Leaflet), a juego con el tema oscuro. */
+.leaflet-container {
+  background: #0d0f14;
+  font-family: inherit;
+}
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: var(--panel);
+  color: var(--fg);
+  border-bottom-color: var(--line);
+}
+.leaflet-control-attribution {
+  background: color-mix(in oklab, var(--panel) 85%, transparent) !important;
+  color: var(--faint) !important;
+}
+.leaflet-control-attribution a {
+  color: var(--muted) !important;
+}

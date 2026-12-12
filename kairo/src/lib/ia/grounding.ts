@@ -109,6 +109,34 @@ export function fuentesDesdeJson(valor: unknown): Fuente[] {
   for (const f of valor) {
     if (!f || typeof f !== "object") continue;
     const o = f as Record<string, unknown>;
+    // La entrada del conector de mapas: los sitios, limpios (12-12).
+    if (Array.isArray(o.lugares) || (o.centro && typeof o.centro === "object")) {
+      const txt = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.slice(0, n) : undefined);
+      const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : NaN);
+      const http = (v: unknown) => (typeof v === "string" && /^https?:\/\//i.test(v) ? v.slice(0, 600) : undefined);
+      const lugares = (Array.isArray(o.lugares) ? o.lugares : [])
+        .slice(0, 8)
+        .map((x) => {
+          const l = (x ?? {}) as Record<string, unknown>;
+          return {
+            titulo: txt(l.titulo, 80) ?? "Sitio",
+            direccion: txt(l.direccion, 160) ?? "",
+            lat: num(l.lat),
+            lon: num(l.lon),
+            tipo: txt(l.tipo, 40),
+            horario: txt(l.horario, 120),
+            telefono: txt(l.telefono, 40),
+            web: http(l.web),
+            distancia: txt(l.distancia, 20),
+            enlace: http(l.enlace) ?? "",
+          };
+        })
+        .filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon));
+      const c = o.centro as Record<string, unknown> | undefined;
+      const centro = c && Number.isFinite(num(c.lat)) && Number.isFinite(num(c.lon)) ? { lat: num(c.lat), lon: num(c.lon) } : undefined;
+      salida.push({ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares, centro });
+      continue;
+    }
     // Solo enlaces web: un "javascript:" guardado se ejecutaría al pulsarlo.
     if (typeof o.url !== "string" || !/^https?:\/\//i.test(o.url)) continue;
     salida.push({
