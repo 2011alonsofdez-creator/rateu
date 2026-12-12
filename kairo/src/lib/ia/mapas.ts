@@ -1,4 +1,5 @@
 import type { Fuente } from "@/lib/tipos";
+import { buscarEnGoogle, type SitioGoogle } from "@/lib/ia/google-places";
 
 /* CONECTOR DE MAPAS (12-12).
  *
@@ -131,6 +132,11 @@ export type LugarMapa = {
   distancia?: string;
   /** Enlace para abrirlo o ir en Google Maps. */
   enlace: string;
+  /** Solo con Google Places: foto (por nuestro proxy), estrellas, abierto. */
+  foto?: string;
+  valoracion?: number;
+  opiniones?: number;
+  abierto?: boolean;
 };
 
 type Crudo = {
@@ -257,7 +263,39 @@ export type DatosMapa = {
   lugares?: LugarMapa[];
   /** Dónde centrar el mapa si no hay lugares (tu ubicación). */
   centro?: Ubicacion;
+  /** Los sitios vienen de Google: el mapa también será el de Google. */
+  google?: boolean;
 };
+
+function deGoogle(g: SitioGoogle, desde?: Ubicacion | null): LugarMapa {
+  const km = desde ? kmEntre(desde, g) : null;
+  const aqui = desde ? `${desde.lat.toFixed(3)},${desde.lon.toFixed(3)}` : "";
+  return {
+    titulo: g.titulo,
+    direccion: g.direccion,
+    lat: g.lat,
+    lon: g.lon,
+    tipo: g.tipo,
+    telefono: g.telefono,
+    web: g.web,
+    distancia: km !== null ? distancia(km) : undefined,
+    enlace: desde
+      ? enlaceRuta(aqui, `${g.titulo}, ${g.direccion}`, km !== null && km < 1.5 ? "andando" : "coche")
+      : g.enlace ?? enlaceSitio(`${g.titulo}, ${g.direccion}`),
+    foto: g.foto ? `/api/lugar-foto?n=${encodeURIComponent(g.foto)}` : undefined,
+    valoracion: g.valoracion,
+    opiniones: g.opiniones,
+    abierto: g.abierto,
+  };
+}
+
+const lineaGoogle = (l: LugarMapa, i: number) =>
+  `- ${i + 1}. ${l.titulo} · ${l.direccion}` +
+  (l.distancia ? ` · a ${l.distancia}` : "") +
+  (l.valoracion ? ` · ${l.valoracion.toString().replace(".", ",")}★ (${l.opiniones ?? 0} opiniones)` : "") +
+  (l.abierto === true ? " · abierto ahora" : l.abierto === false ? " · cerrado ahora" : "") +
+  (l.tipo ? ` · ${l.tipo}` : "") +
+  ` → ${l.enlace}`;
 
 const direccionDe = (l: Lugar) => {
   const partes = l.nombre.split(",").map((x) => x.trim());
@@ -319,6 +357,20 @@ export async function datosDeMapa(
   }
 
   if (p.tipo === "cerca" && ubicacion) {
+    const deG = await buscarEnGoogle(p.que, { cerca: ubicacion, radio: 3000, cuantos: 5, plazo: queda() });
+    if (deG?.length) {
+      const lugares = deG
+        .map((g) => deGoogle(g, ubicacion))
+        .sort((a, b) => kmEntre(ubicacion, a) - kmEntre(ubicacion, b));
+      const enlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.que} cerca de ${aqui}`)}`;
+      return {
+        hechos: [`DATOS DE MAPA (Google Maps, cerca de tu ubicación) [[maps.google.com]]`, ...lugares.map(lineaGoogle), `- Ver todos en Google Maps: ${enlace}`].join("\n"),
+        fuentes: [{ titulo: `${p.que} cerca de ti en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
+        centro: ubicacion,
+        lugares,
+        google: true,
+      };
+    }
     const lugares = await cercaDe(p.que, ubicacion, queda());
     const enlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.que} cerca de ${aqui}`)}`;
     const fuentes: Fuente[] = [
@@ -412,6 +464,18 @@ export async function datosDeMapa(
   }
 
   if (p.tipo !== "sitio") return null;
+  const enGoogle = await buscarEnGoogle(p.consulta, { cuantos: 5, plazo: queda() });
+  if (enGoogle?.length) {
+    const masDeUno = /\s+en\s+/.test(p.consulta);
+    const lugares = enGoogle.slice(0, masDeUno ? 5 : 1).map((g) => deGoogle(g));
+    const enlace = enlaceSitio(p.consulta);
+    return {
+      hechos: [`DATOS DE MAPA (Google Maps) [[maps.google.com]]`, ...lugares.map(lineaGoogle), `- Ver en Google Maps: ${enlace}`].join("\n"),
+      fuentes: [{ titulo: `${p.consulta} en Google Maps`, url: enlace, dominio: "maps.google.com", tipo: "mapa" }],
+      lugares,
+      google: true,
+    };
+  }
   const varios = /\s+en\s+/.test(p.consulta) && /^(farmacia|restaurante|bar|hotel|hospital|gasolinera|supermercado|cajero|parking|aparcamiento|museo|playa|parque|gimnasio|cine|biblioteca|estaci|centro|comisar)/i.test(p.consulta);
   const lugares = await buscarLugares(p.consulta, varios ? 5 : 1, queda());
   const enlace = enlaceSitio(p.consulta);

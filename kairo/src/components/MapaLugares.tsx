@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { Fuente } from "@/lib/tipos";
 import { enlaceSeguro } from "@/lib/markdown";
@@ -90,6 +90,37 @@ function Mapa({ lugares, centro }: { lugares: Lugar[]; centro?: { lat: number; l
   return <div ref={caja} className="h-64 w-full overflow-hidden rounded-2xl border border-line bg-panel sm:h-80" />;
 }
 
+/* Con Google: la imagen del mapa de verdad (por /api/mapa, que pone la
+   clave en el servidor). Al pulsarla se abre en Google Maps. */
+function MapaGoogle({ lugares, centro }: { lugares: Lugar[]; centro?: { lat: number; lon: number } }) {
+  const m = lugares.map((l) => `${l.lat.toFixed(6)},${l.lon.toFixed(6)}`).join("|");
+  const yo = centro ? `&yo=${centro.lat},${centro.lon}` : "";
+  const abrir =
+    lugares.length === 1
+      ? lugares[0].enlace
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugares[0]?.titulo ?? "")}`;
+  return (
+    <a href={enlaceSeguro(abrir) ?? "#"} target="_blank" rel="noopener noreferrer" className="block">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/api/mapa?m=${encodeURIComponent(m)}${yo}`}
+        alt="Mapa de Google con los sitios"
+        className="h-64 w-full rounded-2xl border border-line bg-panel object-cover sm:h-80"
+        loading="lazy"
+      />
+    </a>
+  );
+}
+
+function Foto({ l }: { l: Lugar }) {
+  const [mal, setMal] = useState(false);
+  if (!l.foto || mal) return <>{iconoDe(l)}</>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={l.foto} alt={l.titulo} loading="lazy" onError={() => setMal(true)} className="h-full w-full rounded-xl object-cover" />
+  );
+}
+
 export function MapaLugares({ fuentes }: { fuentes?: Fuente[] }) {
   const datos = fuentes?.find((f) => Array.isArray(f.lugares) || f.centro);
   if (!datos) return null;
@@ -98,7 +129,11 @@ export function MapaLugares({ fuentes }: { fuentes?: Fuente[] }) {
 
   return (
     <div className="mt-4 space-y-3">
-      <Mapa lugares={lugares} centro={datos.centro} />
+      {datos.google && lugares.length ? (
+        <MapaGoogle lugares={lugares} centro={datos.centro} />
+      ) : (
+        <Mapa lugares={lugares} centro={datos.centro} />
+      )}
       {lugares.length > 0 && (
         <div className="grid gap-2.5 sm:grid-cols-2">
           {lugares.map((l, i) => {
@@ -106,14 +141,28 @@ export function MapaLugares({ fuentes }: { fuentes?: Fuente[] }) {
             const web = l.web ? enlaceSeguro(l.web) : null;
             return (
               <div key={`${l.lat},${l.lon},${i}`} className="flex gap-3 rounded-2xl border border-line bg-panel p-3">
-                <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-panel-hi text-[24px]">
-                  {iconoDe(l)}
+                <span className={`relative grid shrink-0 place-items-center rounded-xl bg-panel-hi text-[24px] ${l.foto ? "h-20 w-20" : "h-14 w-14"}`}>
+                  <Foto l={l} />
                   <span className="absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-acento text-[11px] font-bold text-white">
                     {i + 1}
                   </span>
                 </span>
                 <div className="min-w-0 flex-1 text-[13px] leading-snug">
                   <p className="truncate text-[14px] font-semibold text-fg">{l.titulo}</p>
+                  {(l.valoracion || l.tipo) && (
+                    <p className="flex flex-wrap items-center gap-x-1.5 text-muted">
+                      {l.valoracion ? (
+                        <span className="text-fg">
+                          {l.valoracion.toFixed(1).replace(".", ",")} <span className="text-gold">★</span>
+                          {l.opiniones ? <span className="text-faint"> ({l.opiniones})</span> : null}
+                        </span>
+                      ) : null}
+                      {l.tipo && <span className="truncate">{l.tipo}</span>}
+                    </p>
+                  )}
+                  {l.abierto !== undefined && (
+                    <p className={l.abierto ? "text-green" : "text-[#ef4444]"}>{l.abierto ? "Abierto ahora" : "Cerrado ahora"}</p>
+                  )}
                   {l.direccion && <p className="truncate text-muted">{l.direccion}</p>}
                   <p className="mt-0.5 flex flex-wrap gap-x-2 text-faint">
                     {l.distancia && <span className="text-green">a {l.distancia}</span>}

@@ -3,6 +3,7 @@ import { buscarHechos, type Diario } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
+import { hayGoogleMaps } from "@/lib/ia/google-places";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -138,6 +139,8 @@ export async function GET(req: Request) {
   const mapa = {
     ok: Boolean(deMapa && /km y/.test(deMapa.hechos)),
     ms: Date.now() - antesMapa,
+    // ¿Está puesta la clave de Google Maps (fotos, estrellas, mapa real)?
+    google: hayGoogleMaps(),
     texto: deMapa?.hechos.slice(0, 400) ?? "sin datos",
   };
   return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa, resultados });

@@ -766,7 +766,7 @@ export async function POST(req: Request) {
           busquedaFallida = false;
           const conLugares: Fuente[] =
             deMapa.lugares?.length || deMapa.centro
-              ? [{ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares: deMapa.lugares ?? [], centro: deMapa.centro }]
+              ? [{ titulo: "Mapa", url: "", dominio: "maps.google.com", tipo: "mapa", lugares: deMapa.lugares ?? [], centro: deMapa.centro, google: deMapa.google }]
               : [];
           anadirFuentes([...deMapa.fuentes, ...conLugares], []);
         }

@@ -74,8 +74,14 @@ export type Fuente = {
     web?: string;
     distancia?: string;
     enlace: string;
+    foto?: string;
+    valoracion?: number;
+    opiniones?: number;
+    abierto?: boolean;
   }[];
   centro?: { lat: number; lon: number };
+  /** Los sitios vienen de Google Places (y el mapa será el de Google). */
+  google?: boolean;
 };
 
 /** Cuántas fuentes se enseñan. Más de esto es una pared de enlaces que
