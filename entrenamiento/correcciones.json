@@ -148,5 +148,20 @@
   "pregunta": "cuanto paro me toca",
   "buscar": "El paro tiene topes fijados según el IPREM",
   "cambiar": "El paro tiene topes fijados según el IPREM, que cambia cada año (cifras aproximadas)"
+ },
+ {
+  "pregunta": "cual es la capital de australia?",
+  "buscar": "pero la sede del gobierno está en Canberra desde 1913.",
+  "cambiar": "pero Canberra se fundó en 1913 precisamente para ser la capital."
+ },
+ {
+  "pregunta": "me quieren subir el alquiler es legal",
+  "buscar": "* **Límite máximo (2024):** La subida está topada por ley a un **máximo del 3%** (da igual que el IPC sea superior). A partir de 2025 se utilizará el nuevo índice de referencia que publique el INE.",
+  "cambiar": "* **Con tope legal:** en los contratos de vivienda firmados desde el 26 de mayo de 2023, la subida anual no puede superar el índice de referencia que publica el INE cada mes, aunque el IPC sea mayor."
+ },
+ {
+  "pregunta": "me recomiendas una peli",
+  "buscar": "\n- **Dónde encontrarla:** Suele estar disponible en plataformas como Netflix o Movistar Plus+.",
+  "cambiar": ""
  }
 ]
