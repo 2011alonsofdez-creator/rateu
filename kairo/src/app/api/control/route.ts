@@ -147,5 +147,8 @@ export async function GET(req: Request) {
   // Una foto gratis (Wikimedia) de un sitio conocido.
   const sagrada = await datosDeMapa("donde esta la sagrada familia").catch(() => null);
   const foto = sagrada?.lugares?.[0]?.foto ?? null;
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto }, resultados });
+  // "X más cercano a un sitio" (12-12): el McDonald's más cercano al Bernabéu.
+  const mcd = await datosDeMapa("donde esta el mcdonalds mas cercano al santiago bernabeu").catch(() => null);
+  const cercaDeSitio = mcd?.lugares?.length ? `${mcd.lugares.length} sitio(s); el primero: ${mcd.lugares[0].titulo} a ${mcd.lugares[0].distancia ?? "?"}` : "ninguno";
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio }, resultados });
 }

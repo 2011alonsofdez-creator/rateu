@@ -26,6 +26,9 @@ export type PeticionMapa =
   /* Con tu ubicación (12-12): solo si el navegador la manda, y solo para
      esta pregunta. No se guarda en ningún sitio. */
   | { tipo: "cerca"; que: string }
+  /* "el McDonald's más cercano al Bernabéu", "farmacias cerca de la Plaza
+     Mayor": lo mismo que "cerca de mí", pero alrededor de un sitio (12-12). */
+  | { tipo: "cercaDe"; que: string; de: string }
   | { tipo: "hasta"; destino: string; modo: "coche" | "andando" | null }
   | { tipo: "donde_estoy" };
 
@@ -72,6 +75,23 @@ export function pideMapa(pregunta: string, conUbicacion = false): PeticionMapa |
         t,
       );
     if (cerca && /(cerca|aqu[ií]|por aqu[ií])/i.test(t)) return { tipo: "cerca", que: cerca[1] };
+  }
+
+  const cercaDeAlgo =
+    /^(?:(?:d[oó]nde (?:est[aá]|hay|queda|tengo)|busca(?:me)?|dime|cu[aá]l es)\s+)?(?:el|la|los|las|un|una|alg[uú]n|alguna)?\s*(.{2,60}?)\s+(?:m[aá]s cercan[oa]s?\s+(?:a|al|a la|de|del)|cerca\s+(?:de|del)|al lado (?:de|del)|junto a(?:l)?)\s+(.{2,80})$/i.exec(
+      t,
+    );
+  if (cercaDeAlgo) {
+    const de = sinFinal(cercaDeAlgo[2]).replace(/^(el|la|los|las)\s+/i, "");
+    // Cadenas escritas "a lo rápido": así las encuentra el mapa.
+    const que = cercaDeAlgo[1]
+      .trim()
+      .replace(/^mc ?donald'?s?$/i, "McDonald's")
+      .replace(/^burguer king$/i, "Burger King")
+      .replace(/^kfc$/i, "KFC");
+    if (!/^(m[ií]|aqu[ií]|donde estoy|mi casa)$/i.test(de) && de.length >= 3 && que.length >= 2) {
+      return { tipo: "cercaDe", que, de };
+    }
   }
 
   // "cómo llego de Madrid a Toledo", "cuánto se tarda de A a B", "distancia entre A y B"
@@ -436,6 +456,59 @@ export async function datosDeMapa(
         aMapa(l, {
           distancia: distancia(kmEntre(ubicacion, l)),
           enlace: enlaceRuta(aqui, `${l.lat},${l.lon}`, kmEntre(ubicacion, l) < 1.5 ? "andando" : "coche"),
+        }),
+      ),
+    };
+  }
+
+  if (p.tipo === "cercaDe") {
+    const [sitio] = await buscarLugares(p.de, 1, queda());
+    const enlaceTodo = enlaceSitio(`${p.que} cerca de ${p.de}`);
+    const fuentesCD: Fuente[] = [
+      { titulo: `${p.que} cerca de ${p.de} en Google Maps`, url: enlaceTodo, dominio: "maps.google.com", tipo: "mapa" },
+    ];
+    if (!sitio) {
+      return {
+        hechos: `DATOS DE MAPA [[maps.google.com]]\n- No he podido situar "${p.de}" en el mapa.\n- Buscarlo en Google Maps: ${enlaceTodo}`,
+        fuentes: fuentesCD,
+        embed: embedSitio(`${p.que} cerca de ${p.de}`, 15),
+      };
+    }
+    const punto: Ubicacion = { lat: sitio.lat, lon: sitio.lon };
+    const ref = `${punto.lat.toFixed(5)},${punto.lon.toFixed(5)}`;
+    const deG = await buscarEnGoogle(p.que, { cerca: punto, radio: 2000, cuantos: 5, plazo: queda() });
+    if (deG?.length) {
+      const lugares = deG.map((g) => deGoogle(g, punto)).sort((a, b) => kmEntre(punto, a) - kmEntre(punto, b));
+      return {
+        hechos: [`DATOS DE MAPA (Google Maps, cerca de ${corto(sitio.nombre)}; distancias en línea recta) [[maps.google.com]]`, ...lugares.map(lineaGoogle), `- Ver todos en Google Maps: ${enlaceTodo}`].join("\n"),
+        fuentes: fuentesCD,
+        lugares,
+        google: true,
+      };
+    }
+    const cerca = await conFotos(await cercaDe(p.que, punto, queda()), queda());
+    if (!cerca.length) {
+      return {
+        hechos: `DATOS DE MAPA [[maps.google.com]]\n- No he encontrado "${p.que}" a menos de unos 3 km de ${corto(sitio.nombre)} en OpenStreetMap.\n- Buscarlo en Google Maps: ${enlaceTodo}`,
+        fuentes: fuentesCD,
+        embed: embedCerca(p.que, punto),
+      };
+    }
+    return {
+      hechos: [
+        `DATOS DE MAPA (cerca de ${corto(sitio.nombre)}; distancias en línea recta; OpenStreetMap) [[maps.google.com]]`,
+        ...cerca.map(
+          (l, i) =>
+            `- ${i + 1}. ${corto(l.nombre)} · a ${distancia(kmEntre(punto, l))} de ${p.de}${detalles(l) ? ` · ${detalles(l)}` : ""} → ${enlaceRuta(ref, `${l.lat},${l.lon}`, kmEntre(punto, l) < 1.5 ? "andando" : "coche")}`,
+        ),
+        `- Ver todos en Google Maps: ${enlaceTodo}`,
+      ].join("\n"),
+      fuentes: fuentesCD,
+      embed: embedCerca(p.que, punto),
+      lugares: cerca.map((l) =>
+        aMapa(l, {
+          distancia: distancia(kmEntre(punto, l)),
+          enlace: enlaceRuta(ref, `${l.lat},${l.lon}`, kmEntre(punto, l) < 1.5 ? "andando" : "coche"),
         }),
       ),
     };
