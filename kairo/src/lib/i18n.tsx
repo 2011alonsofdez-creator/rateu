@@ -1363,7 +1363,7 @@ const UiContext = createContext<Ui | null>(null);
 /** Rutas de la app (con sesión), las únicas donde se aplica el tema claro. */
 export const RUTAS_APP = /^\/(chat|code|gist|paperwork|ajustes|memoria|mentes|coworks|team|conectores)(\/|$)/;
 
-export const CLAVE_TEMA = "kairo.tema.v7"; // v7 (12-12): oscuro para todos; claro SOLO eligiendo «Claro» y pulsando «Guardar» en Ajustes
+export const CLAVE_TEMA = "kairo.tema.v8"; // v8 (13-12): otra vuelta a oscuro; claro SOLO eligiendo «Claro» y pulsando «Guardar» en Ajustes
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
@@ -1387,6 +1387,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("kairo.tema.v4");
       localStorage.removeItem("kairo.tema.v5");
       localStorage.removeItem("kairo.tema.v6");
+      localStorage.removeItem("kairo.tema.v7");
     } catch {
       /* preferencias por defecto */
     }
