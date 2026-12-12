@@ -179,5 +179,20 @@
  {
   "pregunta": "q es una mente en kairo",
   "borrar": true
+ },
+ {
+  "pregunta": "como llego de sevilla a cadiz",
+  "buscar": "La forma más rápida y cómoda es en **tren de Media Distancia** o en **coche por la AP-4**, en ambos casos tardas alrededor de 1 hora y 20 minutos.",
+  "cambiar": "La forma más rápida es en **coche por la AP-4** (alrededor de 1 h 20 min) y la más cómoda, en **tren de Media Distancia** (entre 1 h 30 min y 1 h 45 min)."
+ },
+ {
+  "pregunta": "como voy de bilbao a san sebastian",
+  "buscar": "La línea directa de **Lurraldebus** (DO01) o los servicios de **Alsa** salen",
+  "cambiar": "Los autobuses directos salen"
+ },
+ {
+  "pregunta": "q diferencia hay entre kairo y chatgpt",
+  "buscar": "generación de imagen nativa con DALL-E",
+  "cambiar": "generación de imágenes integrada"
  }
 ]
