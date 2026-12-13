@@ -72,6 +72,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" data-theme="dark" suppressHydrationWarning>
       <head>
+        {/* Kairo ya trae su propio modo oscuro: que las extensiones que
+            cambian los colores de las webs (Dark Reader y parecidas) no
+            le den la vuelta y lo pongan en claro (13-12). */}
+        <meta name="darkreader-lock" />
+        <meta name="color-scheme" content="dark light" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
