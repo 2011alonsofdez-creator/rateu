@@ -27,6 +27,148 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔴 Los avisos de plazos de Paperwork han dejado de ejecutarse anoche, y el endpoint contesta `ok: true`.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno en el código —es tu ruta y tu
+  workflow—. Lo nuestro era verlo, y para eso estaba el guardián: esto no lo
+  habría cazado ningún comprobador, porque **todos dan verde**.
+
+  **Qué pasó, con las dos líneas que lo hacen.** Anoche a las **17:57**, el
+  commit `29662ef` —*"Co-Works off while hidden"*— hizo dos cosas correctas para
+  los Co-Works y una involuntaria para los plazos:
+
+  1. En `.github/workflows/kairo-coworks.yml`, **comentó el `schedule`**: el
+     reloj de cada 20 minutos ya no suena. Última ejecución, la **308**, ayer a
+     las **15:50**; desde entonces, ninguna. Van **14,4 h**.
+  2. En `api/coworks/ejecutar/route.ts` metió una salida temprana:
+
+     ```
+     145:  if (!seccionVisible("coworks")) {
+     146:    return Response.json({ ok: true, apagado: true, … });
+     ```
+
+  **Y el problema es el número de línea.** En ese mismo archivo:
+
+  | Línea | Qué hay |
+  |---|---|
+  | 89 | `async function ejecutar(req)` |
+  | **145** | **la salida temprana** |
+  | **172** | **`avisarDePlazos({…})`** |
+
+  Los avisos de plazos viven **27 líneas por debajo de la puerta que acabas de
+  cerrar**. Se ejecutaban antes que los Co-Works a propósito —es la única
+  función de la V1 que depende de este reloj—, y ahora **no se llega a ellos**.
+
+  **Las dos vías están cortadas, no una.** El `cron` de Vercel
+  (`vercel.json`, `0 6 * * *`) llama **exactamente a esta ruta**, así que la
+  pasada diaria garantizada también se topa con el `return` de la línea 146. No
+  hay un tercer camino.
+
+  **`seccionVisible("coworks")` es falso en producción**, y no por error: lo
+  decidiste el 25-11 al escoger el alcance de la V1 (`lib/version.ts`, se
+  enciende con `NEXT_PUBLIC_KAIRO_SECCIONES`). Así que esto no es un fallo
+  intermitente: **está apagado del todo desde anoche**.
+
+  **Por qué esto es lo más grave que se ha encontrado en semanas**, y no es
+  dramatismo:
+
+  - Es **la única función que ningún competidor hace igual**. El informe de
+    crecimiento del 08-12 la dejó marcada como *"intacta, y ya es la única"*, y
+    el del 11-12 puso `/avisos-de-plazos` **primera** de las seis páginas por
+    valor, justo porque nadie más lee tu papel y te avisa.
+  - Es **lo que vende una página ya escrita**: `/avisos-de-plazos`, del 03-12,
+    promete *"hasta cuatro avisos"*. Si se publica tal como está hoy, promete
+    algo que no ocurre.
+  - Y **falla en verde**. El endpoint devuelve `ok: true`. Ningún comprobador
+    nuestro ni tuyo lo habría visto: ni `probar-portada`, ni `revisar.yml`, ni el
+    control diario, ni el examen. Se ha visto leyendo tu commit.
+  - Y el daño no se recupera: un aviso tiene fecha. Los hitos de 7, 3, 1 y 0
+    días se mandan **una sola vez** (`0014_plazos.sql`), así que cada día
+    apagado es una tanda de avisos que **no se manda tarde: no se manda**.
+
+  **Cómo se arregla, y son dos líneas.** Lo que hay que mover es la puerta, no
+  los avisos: que el `if (!seccionVisible("coworks"))` **vaya después de
+  `avisarDePlazos`**, o que envuelva solo el trozo de los Co-Works. Así se
+  cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
+  apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
+  `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+- **🟡 El resumen por capítulos vuelve a fallar: lo de ayer no era un arreglo, era suerte.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno nuevo. Lo nuestro está hecho y es el
+  apartado 7 de `conocimiento/limites-y-cuotas.md`, que explica la aritmética.
+
+  Me corrijo de ayer, que lo di por cerrado: hoy, run **35**, otra vez
+  **`ninguno · 44.347 ms`**. La serie completa:
+
+  | Examen | Quién | Tiempo | |
+  |---|---|---|---|
+  | 31 (08-12) | `ninguno` | 48.001 ms | ❌ |
+  | 32 (10-12) | `nemotron-3-ultra` | 50.000 ms | ❌ |
+  | 33 (11-12) | `ninguno` | 44.318 ms | ❌ |
+  | 34 (12-12) | `nemotron-3.5-super-vl` | 31.714 ms | **✅** |
+  | **35 (13-12)** | **`ninguno`** | **44.347 ms** | ❌ |
+
+  **Cuatro de cinco fallan, y los cuatro fallan en 44-50 segundos.** El día que
+  salió fue el día que lo cogió el modelo principal. Eso **confirma** lo del
+  apartado 7 en vez de desmentirlo: no es el modelo, es el presupuesto de
+  tiempo, y ahora hay un quinto punto en la serie para demostrarlo.
+
+- **🟡 Y el Gist de hoy no es que tardara: es que Vercel lo cortó. 504 FUNCTION_INVOCATION_TIMEOUT.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno: es `maxDuration` en tu ruta.
+
+  El bloque del Gist del examen de hoy no llegó ni a imprimir una línea de
+  resultado:
+
+  ```
+  HTTP 504
+  An error occurred with your deployment
+  FUNCTION_INVOCATION_TIMEOUT
+  ```
+
+  Ayer el mismo Gist tardó **26 s** y el día antes **31,6 s**. Hoy se ha pasado
+  del minuto. Es el mismo techo del apartado 7 visto desde el otro lado: no la
+  cadena rindiéndose a los 44 s, sino **la función entera cortada a los 60**.
+
+- **🟡 La ordenanza está verde hoy, pero lo único que cambió en producción es que relajaste su comprobación.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho ayer lo nuestro —la viñeta del sitio está
+  en el prompt de **la rama**—, y ahí está la cuestión: **no está en producción**,
+  así que no puede ser la causa del verde de hoy.
+
+  | | 11-12 | 12-12 | 13-12 |
+  |---|---|---|---|
+  | ¿Buscó? | no | sí | sí |
+  | Resultado | ✅ | ❌ *"dice algo falso"* | ✅ |
+
+  Y en medio, ayer a las **08:21**, tu commit `622da1e`: *"Exam: ordenanza check
+  no longer flags quoting a real national law"*. O sea que **cambió el juez, no
+  necesariamente la respuesta**.
+
+  **No digo que la respuesta siga mal**: digo que **el examen ya no puede
+  distinguirlo**, y que con un solo ejemplo en verde no se puede cerrar el caso.
+  Lo que lo cerraría de verdad: que la viñeta del sitio esté en producción —o
+  sea, la fusión— y una pasada del banco de pruebas con esa pregunta dentro.
+
+- **🟡 El conector de Maps manda consultas a terceros y puede usar la ubicación del navegador, y el documento de privacidad no lo sabe.** `[origen: guardian 2026-12-13]` `[espera: nosotros]`
+  Anoche montaste un conector de mapas entero: sitios y rutas por
+  **OpenStreetMap (Nominatim) y OSRM**, lugares por **Google Places** si hay
+  clave, mapa de Google incrustado, y un **conector de ubicación** que usa la
+  geolocalización del navegador para *"sitios cerca de mí"* y *"rutas desde
+  aquí"*.
+
+  **Lo que está bien y conviene decirlo**: la clave `GOOGLE_MAPS_API_KEY` **no
+  sale al navegador** —`google-places.ts:11` la lee de `process.env` y no hay
+  ningún `NEXT_PUBLIC_` cerca—, y el `User-Agent` del conector es genérico, sin
+  nada personal.
+
+  **Lo que falta, y es nuestro**: `agentes/ia/conocimiento/datos-y-privacidad.md`
+  y los cuatro documentos legales **se escribieron antes de que esto existiera**.
+  Hoy Kairo puede mandar a dos terceros —y a Google, si hay clave— una consulta
+  que en el peor caso incluye **dónde está la persona**. Eso hay que decirlo en
+  la política de privacidad **antes** de publicarla, porque publicarla sin ello
+  sería publicar algo incompleto sobre datos de ubicación.
+
+  **Esto no espera al dueño**: se escribe en `agentes/` y se mete en la política
+  el día de la fusión. Lo coge el constructor o el entrenador en su área 3.
+
 - **🟡 Tu "cuando dudes, busca" de anoche ha vuelto falsa una respuesta que ayer estaba bien. La de la ordenanza del pueblo.** `[origen: guardian 2026-12-12]` `[espera: dueño]`
   **El trozo que no te espera**: **sí hay, y es nuestro**: la regla que evita
   esto ya está escrita en el prompt —*"si los resultados son de otra cosa,
