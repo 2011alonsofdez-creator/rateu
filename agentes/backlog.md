@@ -4129,7 +4129,26 @@ cuenta solo puede bajar.
   Ejemplo completo con la respuesta ideal:
   `agentes/ia/ejemplos/2026-12-01-replica-cuando-la-persona-no-tiene-razon.md`.
 
-- **Hay dos sistemas de evaluación de la IA y no se conocen.** `[origen: radar 2026-11-28]` `[espera: nosotros]`
+- **~~Hay dos sistemas de evaluación de la IA y no se conocen~~ — HECHO el 13-12, y eran TRES. El cruce encontró sus dos casillas peligrosas el primer día.** `[origen: radar 2026-11-28 · hecho 2026-12-13]` `[espera: nadie]`
+  Entregado en **`agentes/ia/evals/los-tres-examenes.md`**: el mapa de los tres
+  —este banco, el examen diario de producción y el examen del modelo propio de
+  `entrenamiento/examen.txt`, que nadie había contado—, el cruce de sus 14
+  preguntas con lo que el prompt de producción permite, **seis de nuestros quince
+  casos escritos en su formato exacto para pegar**, y la regla del cruce, que
+  queda escrita en la cabecera del banco.
+
+  **Lo que encontró el primer día, que es lo que justifica los quince días de
+  espera:**
+
+  | | El prompt lo permite | El prompt NO lo permite |
+  |---|---|---|
+  | **El examen aprueba** | de acuerdo | 🟡 **la ordenanza**: verde hoy, con la comprobación relajada ayer y sin la regla del sitio en producción |
+  | **El examen suspende** | 🔴 **el resumen por capítulos**: el prompt está en regla, el fallo es de la ruta | 🔴 trabajo del entrenador |
+
+  Y la conclusión que hacía falta: **un dato legal inventado solo lo caza un
+  examen que lea la respuesta.** Las 20 preguntas de `examen.txt` pasadas por
+  nuestro método aprobarían todas sin que nadie sepa si el modelo acierta,
+  porque el prompt no contiene esos datos: gobierna la forma, no el dato.
   El suyo, nuevo: `entrenamiento/examen.txt`, **20 preguntas que no están en las
   366 de entrenamiento**, con lo que la respuesta tiene que decir sí o sí
   —*"20 días naturales desde la notificación. No puede inventarse otro

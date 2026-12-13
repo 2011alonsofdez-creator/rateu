@@ -39,6 +39,27 @@ Esto lo pidió el radar el 01-12 como P2: comparar su examen con este banco.
 Hecho el 04-12. **La conclusión es que no se solapan casi en nada, y que lo que
 mide cada uno es justo lo que el otro no puede medir.**
 
+### Y DESDE EL 13-12 SE CRUZAN, CON UNA REGLA (y son tres, no dos)
+
+El mapa entero está en **`los-tres-examenes.md`**, al lado de este archivo: este
+banco, el examen diario de producción y el examen del modelo propio
+(`entrenamiento/examen.txt`), con lo que cada uno **no** puede ver.
+
+**La regla, y se cumple en cada pasada**: cuando un caso de este banco tenga una
+pregunta equivalente en el examen diario, la pasada pone **las dos cosas** —la
+nota del prompt y el resultado real de ese día— y, si no coinciden, dice en qué
+casilla cae:
+
+| | El prompt lo permite | El prompt NO lo permite |
+|---|---|---|
+| **El examen aprueba** | de acuerdo | 🟡 **verde sin red**: suerte, o la comprobación es blanda |
+| **El examen suspende** | 🔴 fallo **del modelo o de la ruta**: no lo arregla el prompt | 🔴 fallo **del prompt**: trabajo del entrenador |
+
+Las dos casillas de la derecha son las que no se veían, y **las dos aparecieron
+el primer día que se miró** (13-12): el resumen por capítulos, que suspende con
+el prompt en regla, y la ordenanza, que aprueba sin que producción tenga la regla
+que lo protege.
+
 | | Su examen | Este banco |
 |---|---|---|
 | ¿Pregunta a Kairo de verdad? | **sí**, cadena entera en producción | **no**: se puntúa leyendo el prompt renderizado |
