@@ -284,16 +284,20 @@ function pintarGrupo(g: Grupo, key: string): ReactNode {
 
   if (g.tipo === "ol") {
     return (
-      <ol key={key} className="my-3 space-y-1.5">
+      /* (15-12) div con role="list" y no <ol>: al seleccionar y copiar,
+         Chrome añade su propio "1." delante de cada <li> y salía "1. 1.".
+         El número ya lo pinta el span; para el lector de pantalla sigue
+         siendo una lista. */
+      <div role="list" key={key} className="my-3 space-y-1.5">
         {g.lineas.map((l, li) => (
-          <li key={li} className="flex gap-2.5">
+          <div role="listitem" key={li} className="flex gap-2.5">
             <span className="mt-0.5 font-mono text-[13px] text-acento">
               {l.match(/^\s*(\d+)/)?.[1] ?? li + 1}.
             </span>
             <span>{inline(l.replace(/^\s*\d+[.)]\s+/, ""), `${key}-${li}`)}</span>
-          </li>
+          </div>
         ))}
-      </ol>
+      </div>
     );
   }
 
