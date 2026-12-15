@@ -16,7 +16,7 @@ export type Nivel = Level | "auto";
    servidor para cobrar: aquí solo se le pone color. */
 export const LEVELS: Record<Level, { credits: number; color: string }> = {
   fast: { credits: CREDITOS_NIVEL.fast, color: "var(--green)" },
-  normal: { credits: CREDITOS_NIVEL.normal, color: "var(--acento-2)" },
+  normal: { credits: CREDITOS_NIVEL.normal, color: "var(--blue)" },
   forja: { credits: CREDITOS_NIVEL.forja, color: "var(--acento)" },
   mega: { credits: CREDITOS_NIVEL.mega, color: "var(--gold)" },
 };

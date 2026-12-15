@@ -212,7 +212,7 @@ export default function Landing() {
                   className={`rounded-2xl border bg-panel p-6 ${m.fusion ? "border-acento/50" : "border-line"}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-panel-hi text-acento">
+                    <span className={`grid h-10 w-10 place-items-center rounded-xl bg-panel-hi ${m.nivel === "normal" ? "text-blue" : "text-acento"}`}>
                       <IconoNivel nivel={m.nivel} className="h-5 w-5" />
                     </span>
                     {m.fusion && (

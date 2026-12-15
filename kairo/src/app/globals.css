@@ -62,6 +62,8 @@
   --acento: #ff4a1c;
   --acento-2: #ff7a18;
   --gold: #fbbf24;
+  /* Núcleo (15-12): azul claro, se lee bien sobre el fondo casi negro. */
+  --blue: #60a5fa;
   --green: #34d399;
   --red: #fb7185;
   /* Sobre un ascua tan viva, el texto oscuro se lee mucho mejor que el blanco. */
@@ -90,6 +92,7 @@
   --acento: #e0380c;
   --acento-2: #f2660f;
   --gold: #b45309;
+  --blue: #2563eb;
   --green: #0f9c6e;
   --red: #d94f63;
   --on-accent: #ffffff;
@@ -111,6 +114,7 @@
   --color-acento: var(--acento);
   --color-acento-2: var(--acento-2);
   --color-gold: var(--gold);
+  --color-blue: var(--blue);
   --color-green: var(--green);
   --color-red: var(--red);
   --color-on-accent: var(--on-accent);
