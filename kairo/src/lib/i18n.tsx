@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -1349,7 +1350,6 @@ type Ui = {
   t: (key: TKey) => string;
   setLang: (l: Lang) => void;
   toggleLang: () => void;
-  toggleTheme: () => void;
   /** Guarda y aplica un tema. Solo lo usa el botón "Guardar" de Ajustes. */
   guardarTema: (t: Theme) => void;
 };
@@ -1400,7 +1400,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const enLaApp = RUTAS_APP.test(ruta);
   const temaVisible: Theme = enLaApp ? theme : "dark";
 
+  const temaRef = useRef<Theme>("dark");
   useEffect(() => {
+    temaRef.current = temaVisible;
     document.documentElement.setAttribute("data-theme", temaVisible);
     document.documentElement.lang = lang;
     try {
@@ -1408,7 +1410,30 @@ export function UiProvider({ children }: { children: ReactNode }) {
     } catch {
       /* no se puede guardar: la sesión actual funciona igual */
     }
-  }, [temaVisible, lang]);
+  }, [temaVisible, lang, ruta]);
+
+  /* EL TEMA NO SE LO CAMBIA NADIE MÁS (15-12). Al iniciar sesión se veía
+     claro y, al pulsar el botón de idioma (que vuelve a aplicar el tema),
+     volvía a oscuro: algo cambiaba el atributo por fuera y nadie lo
+     devolvía. Ahora, si data-theme deja de ser el que toca —sea una
+     navegación, el navegador al volver atrás o una extensión—, se
+     corrige en el acto. */
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const corregir = () => {
+      if (raiz.getAttribute("data-theme") !== temaRef.current) raiz.setAttribute("data-theme", temaRef.current);
+    };
+    const vigia = new MutationObserver(corregir);
+    vigia.observe(raiz, { attributes: true, attributeFilter: ["data-theme"] });
+    window.addEventListener("pageshow", corregir);
+    document.addEventListener("visibilitychange", corregir);
+    corregir();
+    return () => {
+      vigia.disconnect();
+      window.removeEventListener("pageshow", corregir);
+      document.removeEventListener("visibilitychange", corregir);
+    };
+  }, []);
 
   const t = useCallback((key: TKey) => dict[lang][key] ?? key, [lang]);
 
@@ -1428,16 +1453,6 @@ export function UiProvider({ children }: { children: ReactNode }) {
         }
         setTheme(nuevo);
       },
-      toggleTheme: () =>
-        setTheme((v) => {
-          const nuevo = v === "dark" ? "light" : "dark";
-          try {
-            localStorage.setItem(CLAVE_TEMA, nuevo);
-          } catch {
-            /* sin guardar: vale para esta visita */
-          }
-          return nuevo;
-        }),
     }),
     [lang, theme, t],
   );
