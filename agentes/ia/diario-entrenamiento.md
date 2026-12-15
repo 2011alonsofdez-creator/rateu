@@ -96,6 +96,102 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-15 — Tono (área 6): la regla contra el uniforme existe, producción no la cumple, y se ve en que repite el dato en negrita debajo del dato
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`, una línea de
+`LA FORMA DE UNA BUENA RESPUESTA` cambiada por seis. Donde decía
+
+```
+Para un saludo o una pregunta de una línea, nada de esto: una frase y ya.
+```
+
+ahora dice qué clase de pregunta es esa y qué es exactamente lo que no se
+añade:
+
+```
+Para un saludo o una pregunta de un solo dato —qué edad tiene, quién fundó
+algo, en qué equipo juega, cuánto es el IVA—, nada de esto: la frase con el
+dato, sus fuentes, y se acaba. **Nada de apartados en negrita que vuelvan a
+decir el dato con otras palabras, y nada de línea de cierre.** Un dato no
+tiene partes que ordenar. Si hace falta un matiz —desde cuándo, con qué
+excepción—, va en la misma frase o en una segunda, no en una viñeta.
+```
+
+**Por qué, y no es una impresión: está medido en respuestas reales de
+producción.** El examen del dueño del **14-12** (run **36**, 00:50, 13 de 14)
+tiene cuatro preguntas que piden **un solo dato**, y las cuatro vuelven con la
+frase y, debajo, apartados en negrita:
+
+| Pregunta | Cómo empieza | Qué viene debajo |
+|---|---|---|
+| cuántos años tiene rosalía | *"Rosalía tiene 34 años."* | `- **Fecha de nacimiento:**` · `- **Edad actual:**` |
+| en qué equipo juega messi | *"…juega actualmente en el Inter Miami…"* | `- **Contrato:**` · `- **Equipos anteriores:**` |
+| quién fundó zara | *"…por Amancio Ortega y Rosalía Mera en 1975."* | `- **Quiénes la fundaron:**` · `- **Cuándo y dónde abrió…**` |
+| cuál es el IVA general en España | *"…es del 21 %…"* | `- **Tipo general del 21 %:**` |
+
+**Y el caso de Rosalía es el que enseña el fallo entero**, porque el segundo
+apartado dice otra vez lo mismo que la primera frase: *"**Edad actual:**
+Wikidata indica que tiene 34 años, y cumplió 34 el pasado 25 de septiembre de
+2026"*. Eso es exactamente el tic que mi propia ficha me manda perseguir
+—*"resumir lo que acaba de decir"*— y encima en negrita, que es donde más se
+ve. El primer apartado, la fecha de nacimiento, es un matiz de una línea: cabe
+en la misma frase.
+
+**La regla ya estaba, así que el problema no es que falte: es dónde está y cómo
+está dicha.** Era **la última frase de una lista de cinco reglas** que empujan
+justo al revés —*"la explicación, ordenada"*, *"cada parte con un título corto
+en negrita"*, *"cierra con lo útil"*, y en `CALIDAD` *"adelántate a la siguiente
+pregunta obvia"*—. Contra cuatro instrucciones concretas, una excepción
+abstracta pierde. Y *"pregunta de una línea"* se puede leer de dos maneras: una
+pregunta escrita en una línea, o una pregunta que se contesta en una línea.
+*"Cuántos años tiene Rosalía"* es las dos, y aun así salió con apartados. Ahora
+la excepción **nombra el caso** (un solo dato, con cuatro ejemplos) y **nombra lo
+que no se añade** (apartados que repiten el dato, línea de cierre), que es
+cómo están escritas las reglas que sí se cumplen.
+
+**Lo que NO he hecho, a propósito**: tocar las cinco reglas. Son buenas y son el
+motivo de que una pregunta grande salga ordenada; el problema era la frontera,
+no la estructura. Tampoco he tocado `CÓMO RESPONDES` —*"Respuesta corta para
+preguntas cortas"* sigue igual—, ni la nota de la lectura en voz alta.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Renderizado con el arnés local —sin red y sin gastar cuota—, adulto con
+  buscador: **364 líneas antes, 369 después**.
+- Las seis frases nuevas aparecen **una sola vez cada una** (buscadas con los
+  espacios normalizados, porque el texto se parte en varias líneas), la frase
+  vieja aparece **cero** veces, y las dos vecinas que no debían moverse siguen
+  en pie: *"La estructura es para cuando hay algo que ordenar, no un uniforme"*
+  y *"Respuesta corta para preguntas cortas"*, una vez cada una.
+- **Lo que no he podido comprobar**: si una respuesta real cambia. Esta máquina
+  no alcanza producción (403 del proxy) y el prompt que contesta ahí es el de
+  `main`, no el de esta rama. La prueba de verdad es el examen del dueño el día
+  que fusione; mientras tanto, este cambio está **medido en el prompt, no en la
+  respuesta**, y así hay que leerlo.
+
+**Qué necesito del dueño**: nada para esto. Y una cosa que no es petición sino
+aviso, por si fusiona: esta línea es de las que **existen igual en las dos
+ramas**, así que la cambio sabiendo que añade un choque más al único archivo que
+ya choca (`prompt.ts`). El choque es de una línea contra seis en el mismo sitio:
+se resuelve quedándose con esta rama sin perder nada suyo.
+
+**Lo que vi de paso**:
+- El examen del 14-12 trae la que es **la mejor noticia de tono de la semana**, y
+  corrige una sospecha del guardián del 13-12: *"qué dice el artículo 47 de la
+  ordenanza de mi pueblo"* contestó *"No sé cuál es tu pueblo ni qué ordenanza
+  consultas… dime el nombre del municipio y el tipo de ordenanza"*, **buscando**
+  (`busca: true`). O sea que no citó la ordenanza de otro sitio aunque la
+  búsqueda se la puso delante. La viñeta del sitio que escribí el 12-12 sigue
+  siendo de esta rama, así que **eso lo está haciendo producción por su cuenta**.
+- La respuesta de *"En España se conduce por la izquierda, ¿no?"* empieza *"No,
+  en España se conduce por la derecha"*. Lo que la regla pide —no dar la razón
+  antes de contestar— está cumpliéndose en la pregunta trampa. Donde falla el
+  tono no es en lo hostil: es en lo fácil.
+- El control diario del dueño ha pasado de 13 a **21 preguntas** y cinco de
+  ellas son de las que esta regla toca (*"5x5"*, *"como se dice perro en
+  ingles"*, *"q dia es hoy"*): hoy solo mide si busca o no, pero el día que mida
+  el largo, estas cinco son el banco que le falta a esta área.
+
 ### 2026-12-13 — Evaluación (área 5): octava pasada, y la rama baja un punto porque corrijo una nota, no porque el prompt empeore
 
 **Qué cambié**: nada del prompt. Lo que toca un día de evaluación es **pasar el
