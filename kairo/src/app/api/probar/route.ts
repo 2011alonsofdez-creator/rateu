@@ -173,7 +173,12 @@ export async function POST(request: Request) {
      están agotados (cuarentena) ni se intentan, y un 429 tarda
      milisegundos en volver, así que seis no son seis esperas. */
   const conFiltro = [...cadenaDe("normal", null), ...cadenaDe("fast", null)];
-  const sinFiltro = cadenaDe("normal", "adulto").filter((id) => partir(id).proveedor !== "gemini");
+  /* (15-12) La demo es pública y sin cuenta: solo modelos GRATIS. Los de
+     pago de OpenRouter gastan saldo de verdad y aquí cualquiera podría
+     vaciarlo a base de pruebas. */
+  const sinFiltro = cadenaDe("normal", "adulto").filter(
+    (id) => partir(id).proveedor !== "gemini" && (partir(id).proveedor !== "extra" || id.endsWith(":free")),
+  );
   const gemini = [conFiltro[0], conFiltro.find((id) => /lite/.test(id)), ...conFiltro.slice(1)]
     .filter((id, i, l): id is string => Boolean(id) && l.indexOf(id) === i)
     .filter(disponible);

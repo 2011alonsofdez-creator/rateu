@@ -22,8 +22,17 @@ const enfriando = new Map<string, number>();
 let gratisSinCuotaHasta = 0;
 const esGratisExtra = (m: string) => m.startsWith("extra:") && m.endsWith(":free");
 
+/* SIN SALDO EN OPENROUTER (15-12). Cuando se acaba el saldo, TODOS los
+   de pago dicen lo mismo (402 «insufficient credits»): se apartan todos
+   media hora a la vez y se sigue con los gratis y Gemini. */
+let pagoSinSaldoHasta = 0;
+const esPagoExtra = (m: string) => m.startsWith("extra:") && !m.endsWith(":free");
+const SIN_SALDO = /\b402\b|insufficient (credits|balance|funds)|more credits|credit limit|payment required/i;
+
 export const disponible = (m: string) =>
-  (enfriando.get(m) ?? 0) < Date.now() && !(esGratisExtra(m) && gratisSinCuotaHasta > Date.now());
+  (enfriando.get(m) ?? 0) < Date.now() &&
+  !(esGratisExtra(m) && gratisSinCuotaHasta > Date.now()) &&
+  !(esPagoExtra(m) && pagoSinSaldoHasta > Date.now());
 export const enfriar = (m: string, ms: number) => enfriando.set(m, Date.now() + ms);
 
 /** Aparta un modelo que acaba de fallar, el tiempo que toque según por
@@ -33,6 +42,12 @@ export function apartar(modelo: string, fallo: unknown): boolean {
      les pasa pronto. Tres minutos fuera, no diez. */
   if (esGratisExtra(modelo) && /free-models-per-day/i.test(fallo instanceof Error ? fallo.message : String(fallo))) {
     gratisSinCuotaHasta = Date.now() + 60 * 60_000;
+    return true;
+  }
+  const estado =
+    typeof fallo === "object" && fallo !== null && "status" in fallo ? Number((fallo as { status?: unknown }).status) : NaN;
+  if (esPagoExtra(modelo) && (estado === 402 || SIN_SALDO.test(fallo instanceof Error ? fallo.message : String(fallo)))) {
+    pagoSinSaldoHasta = Date.now() + 30 * 60_000;
     return true;
   }
   if (/no ha empezado a contestar/.test(fallo instanceof Error ? fallo.message : String(fallo))) {

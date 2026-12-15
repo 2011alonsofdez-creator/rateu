@@ -149,14 +149,26 @@ const PREFERIDOS = [
   "nvidia/nemotron-3-ultra-550b-a55b:free",
 ];
 
-/** Los modelos del proveedor de repuesto: los preferidos y luego los tuyos. */
+/* LOS DE PAGO, DELANTE DE LOS GRATIS (15-12).
+ *
+ * Con saldo en OpenRouter. Examen del 15-12 (14 preguntas, mismo prompt y
+ * búsqueda que el chat): Qwen 3.8 Flash 14/14 en 2-9 s; Claude Haiku 5.5
+ * 13/14 y VE fotos. Cuestan ~0,1 céntimos por respuesta: 10 $ dan para
+ * unas 8.000. Descartados: GPT-6 Luna (se inventó la ordenanza) y
+ * DeepSeek V4.1 Flash (dijo algo falso de las elecciones).
+ * Se apagan con KAIRO_EXTRA_SIN_PAGO=1 en Vercel, sin tocar código.
+ * Nunca van a la demo pública ni al modo niño (ver probar y cadenaDe). */
+const DE_PAGO = ["qwen/qwen3.8-flash", "anthropic/claude-haiku-5.5"];
+
+/** Los modelos del proveedor de repuesto: los de pago, los gratis buenos y luego los tuyos. */
 export function modelosExtra(): string[] {
   const tuyos = (process.env.KAIRO_EXTRA_MODELOS ?? "")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
   if (!tuyos.length) return [];
-  const todos = process.env.KAIRO_EXTRA_SOLO === "1" ? tuyos : [...new Set([...PREFERIDOS, ...tuyos])];
+  const pago = process.env.KAIRO_EXTRA_SIN_PAGO === "1" ? [] : DE_PAGO;
+  const todos = [...new Set([...pago, ...(process.env.KAIRO_EXTRA_SOLO === "1" ? tuyos : [...PREFERIDOS, ...tuyos])])];
   return todos.map((m) => `extra:${m}`);
 }
 
@@ -179,7 +191,8 @@ export function proveedorActivo(p: Proveedor): boolean {
    "omni" y Gemma 4 leen imágenes; los PDF se los pasa OpenRouter ya
    convertidos en texto (ver deExtra). Antes ningún repuesto aceptaba
    archivos, y con Gemini sin cuota Paperwork no podía leer ni una foto. */
-const VEN = /(-vl\b|-vl:|vision|omni|gemma-4)/i;
+// (15-12) Y los de pago de las grandes casas: Claude, GPT-5/6 y Gemini ven fotos.
+const VEN = /(-vl\b|-vl:|vision|omni|gemma-4|^anthropic\/claude|^openai\/gpt-[5-9]|^google\/gemini)/i;
 
 export function aceptaArchivos(id: string): boolean {
   const { proveedor, modelo } = partir(id);

@@ -25,7 +25,8 @@ const OBRA_SIN_DECIRLO =
 const PREDETERMINADOS: Record<Encargo, string[]> = {
   /* Probados con el examen (6-12): Nemotron Super hizo El Principito entero (27 capítulos). De segundo,
      Gemma 4 31B: Ultra sabía más pero no acababa dentro del minuto (10-12). (ERNIE dejó de ser gratis el 8-12.) */
-  libros: ["extra:nvidia/nemotron-3.5-super-vl:free", "extra:google/gemma-4-31b-it:free"],
+  // (15-12) Qwen 3.8 Flash (pago, céntimos) hizo El Principito entero en 24 s.
+  libros: ["extra:qwen/qwen3.8-flash", "extra:nvidia/nemotron-3.5-super-vl:free", "extra:google/gemma-4-31b-it:free"],
 };
 
 /** ¿Qué encargo es esta pregunta? Por ahora solo se reconoce uno. */
