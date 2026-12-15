@@ -23,7 +23,10 @@ import type { Level } from "@/lib/mock";
 
 /** Cuántos modelos fusionar en este nivel y plan. 0 o 1 = sin fusión. */
 export function tamanoFusion(nivel: Level, plan: string | null | undefined): number {
-  if (nivel === "mega" || nivel === "fast") return 0;
+  /* (15-12) La fusión es SOLO de Forja y MEGA: es lo que los distingue y
+     lo que dice la portada. Núcleo (antes Normal) contesta con un solo
+     modelo aunque en Vercel quede un "normal:2" de antes. */
+  if (nivel !== "forja") return 0;
   const conf = (process.env.KAIRO_FUSION ?? "").trim();
   if (!conf) return 0;
 
