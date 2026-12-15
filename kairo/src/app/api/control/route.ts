@@ -4,6 +4,8 @@ import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
 import { hayGoogleMaps } from "@/lib/ia/google-places";
 
 export const runtime = "nodejs";
@@ -160,5 +162,13 @@ export async function GET(req: Request) {
     letras: web?.bloque.length ?? 0,
     texto: web?.bloque.slice(0, 300) ?? "null",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, resultados });
+  /* Compartir conversaciones (15-12): que la función de la migración
+     0029 existe y contesta (con un enlace inventado: lista vacía). */
+  let compartir = "sin Supabase";
+  if (hasSupabase) {
+    const anonimo = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: filas, error } = await anonimo.rpc("leer_compartida", { p_token: "enlace-de-prueba-que-no-existe" });
+    compartir = error ? `ERROR: ${error.code ?? ""} ${error.message.slice(0, 120)}` : `ok (${Array.isArray(filas) ? filas.length : "?"} filas)`;
+  }
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, resultados });
 }
