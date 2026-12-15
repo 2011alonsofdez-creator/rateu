@@ -1,5 +1,6 @@
 "use client";
 
+import { MantenerSesion } from "./MantenerSesion";
 import { Suspense, useState } from "react";
 import { VersionAntigua } from "./VersionAntigua";
 import { useUi } from "@/lib/i18n";
@@ -31,6 +32,7 @@ export function AppShell({
 
   return (
     <PerfilProvider perfil={perfil}>
+      {!perfil.demo && <MantenerSesion />}
       <HistorialProvider conversaciones={conversaciones}>
       <CreditsProvider
         creditos={perfil.creditos}
