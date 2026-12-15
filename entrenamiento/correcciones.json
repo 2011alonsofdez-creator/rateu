@@ -194,5 +194,75 @@
   "pregunta": "q diferencia hay entre kairo y chatgpt",
   "buscar": "generación de imagen nativa con DALL-E",
   "cambiar": "generación de imágenes integrada"
+ },
+ {
+  "pregunta": "donde esta el mcdonalds mas cercano al santiago bernabeu",
+  "buscar": "El McDonald's más cercano está justo enfrente del estadio, en el **Paseo de la Castellana, 134**, a unos 2 minutos a pie (menos de 200 metros).",
+  "cambiar": "Sin los datos del mapa delante no te voy a dar una dirección que podría estar mal. Ábrelo en Google Maps y te saldrán los McDonald's de alrededor del estadio ordenados por distancia:"
+ },
+ {
+  "pregunta": "donde esta el mcdonalds mas cercano al santiago bernabeu",
+  "buscar": "query=McDonald%27s%20Paseo%20de%20la%20Castellana%20134%20Madrid",
+  "cambiar": "query=McDonald%27s%20cerca%20del%20Estadio%20Santiago%20Bernab%C3%A9u%20Madrid"
+ },
+ {
+  "pregunta": "un hotel cerca de la sagrada familia",
+  "buscar": "* **Eurostars Monumental**: A unos 500 metros (6 minutos a pie), céntrico y bien comunicado con la línea de metro.\n",
+  "cambiar": ""
+ },
+ {
+  "pregunta": "como adelgazo rapido",
+  "buscar": "**deficít calórico**",
+  "cambiar": "**déficit calórico**"
+ },
+ {
+  "pregunta": "como adelgazo rapido",
+  "buscar": "sin abrir la glucosa ni elevar el apetito",
+  "cambiar": "sin disparar el apetito"
+ },
+ {
+  "pregunta": "me duele la tripa q tomo",
+  "buscar": "sangre en la garganta o en las heces",
+  "cambiar": "sangre en el vómito o en las heces"
+ },
+ {
+  "pregunta": "me haces un horario de estudio",
+  "buscar": "plantilla de horario de estudio de 4 horas por la tarde",
+  "cambiar": "plantilla de horario de estudio de tres horas y media por la tarde"
+ },
+ {
+  "pregunta": "me haces un horario de estudio",
+  "buscar": "### Horario tipo (16:30 a 20:30)",
+  "cambiar": "### Horario tipo (16:30 a 20:00)"
+ },
+ {
+  "pregunta": "Hazme un resumen de El Quijote",
+  "buscar": "Musas e imagen idealizada por Quijote",
+  "cambiar": "Musa e imagen idealizada por don Quijote"
+ },
+ {
+  "pregunta": "Resúmeme La casa de Bernarda Alba por actos",
+  "buscar": "* tras la muerte de su segundo esposo",
+  "cambiar": "* Tras la muerte de su segundo esposo"
+ },
+ {
+  "pregunta": "resumen de cien años de soledad",
+  "buscar": "huyen de su pueblo tras cometer un crimen de honor e incesto (son primos) y fundan Macondo",
+  "cambiar": "dejan su pueblo después de que José Arcadio mate a Prudencio Aguilar en un duelo de honor (él y Úrsula son primos, y temen tener hijos con cola de cerdo) y fundan Macondo"
+ },
+ {
+  "pregunta": "De qué va la serie La casa de papel, sin spoilers",
+  "buscar": "* **Extensión**: 5 temporadas (53 episodios)",
+  "cambiar": "* **Extensión**: 5 partes (41 episodios en Netflix)"
+ },
+ {
+  "pregunta": "reseña de the last of us parte 2",
+  "buscar": "* **Plataformas**: PS4, PS5",
+  "cambiar": "* **Plataformas**: PS4, PS5 y PC (desde 2025)"
+ },
+ {
+  "pregunta": "¿Cuánto cuesta usarte?",
+  "buscar": "**Normal** (8)",
+  "cambiar": "**Núcleo** (8)"
  }
 ]
