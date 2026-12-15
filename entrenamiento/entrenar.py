@@ -66,6 +66,23 @@ def cargar(nombre_o_lista):
     from unsloth import FastModel
 
     nombres = nombre_o_lista if isinstance(nombre_o_lista, list) else [nombre_o_lista]
+    # (15-12) Si la GPU ya viene llena (otra ejecución en la misma sesión),
+    # no hay nada que hacer aquí: se dice claro cómo vaciarla.
+    try:
+        import gc, torch
+        gc.collect()
+        torch.cuda.empty_cache()
+        libre, total = torch.cuda.mem_get_info()
+        if libre < 8 * 1024**3:
+            raise SystemExit(
+                f"La GPU ya está ocupada: solo quedan {libre / 1024**3:.1f} GB libres de {total / 1024**3:.1f}.\n"
+                "Seguramente sigue cargado un intento anterior. Arriba: Entorno de ejecución → "
+                "Desconectar y eliminar entorno de ejecución, vuelve a conectar (T4 GPU) y dale a ▶ UNA sola vez."
+            )
+    except SystemExit:
+        raise
+    except Exception:
+        pass
     ultimo = None
     for n in nombres:
         try:

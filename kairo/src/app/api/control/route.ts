@@ -3,6 +3,7 @@ import { buscarHechos, type Diario } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
+import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { hayGoogleMaps } from "@/lib/ia/google-places";
 
 export const runtime = "nodejs";
@@ -150,5 +151,14 @@ export async function GET(req: Request) {
   // "X más cercano a un sitio" (12-12): el McDonald's más cercano al Bernabéu.
   const mcd = await datosDeMapa("donde esta el mcdonalds mas cercano al santiago bernabeu").catch(() => null);
   const cercaDeSitio = mcd?.lugares?.length ? `${mcd.lugares.length} sitio(s); el primero: ${mcd.lugares[0].titulo} a ${mcd.lugares[0].distancia ?? "?"}` : "ninguno";
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, resultados });
+  /* Leer un enlace pegado en el chat (15-12). */
+  const antesWeb = Date.now();
+  const web = await leerEnlaces(enlacesDe("resúmeme esto: https://es.wikipedia.org/wiki/Mercadona")).catch(() => null);
+  const enlace = {
+    ok: Boolean(web && web.leidas === 1 && /Mercadona/i.test(web.bloque)),
+    ms: Date.now() - antesWeb,
+    letras: web?.bloque.length ?? 0,
+    texto: web?.bloque.slice(0, 300) ?? "null",
+  };
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, resultados });
 }

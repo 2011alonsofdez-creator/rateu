@@ -26,6 +26,7 @@ import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { esReplica } from "@/lib/ia/replica";
 import { esSeguimiento } from "@/lib/ia/buscar";
 import { NECESITA_UBICACION, datosDeMapa, pideMapa } from "@/lib/ia/mapas";
+import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { veredicto } from "@/lib/ia/ahora";
 import { hayQueBuscar, modoValido } from "@/lib/buscar-modo";
 import { detectarRecuerdo, RECUERDOS_EN_PROMPT, mismoRecuerdo } from "@/lib/memoria";
@@ -652,6 +653,23 @@ export async function POST(req: Request) {
            necesitaba comprobar nada. */
         const conArchivos = archivos.adjuntos.length > 0 || archivos.texto.length > 0;
 
+        /* ENLACES PEGADOS EN EL MENSAJE (15-12): se abre la página y su
+           texto va con la pregunta, como un archivo (ver enlaces.ts). Con
+           un enlace delante no se busca en internet: lo que se pregunta
+           es lo que pone ESA página. */
+        let conEnlaces = false;
+        const enlaces = conArchivos ? [] : enlacesDe(ultima);
+        if (enlaces.length) {
+          enviar({ t: "paso", v: "web" });
+          const web = await leerEnlaces(enlaces).catch(() => null);
+          if (web?.bloque) {
+            const ultimo = historial[historial.length - 1];
+            if (ultimo) ultimo.texto += web.bloque;
+            conEnlaces = true;
+            if (web.fuentes.length) anadirFuentes(web.fuentes, []);
+          }
+        }
+
         /* Y encima de todo eso, lo que haya pedido quien pregunta. El
            detector automático acierta casi siempre, pero el día que
            falla el único que lo sabe es quien ha escrito la pregunta:
@@ -673,7 +691,7 @@ export async function POST(req: Request) {
         const anteriorPregunta =
           [...historial.slice(0, -1)].reverse().find((m) => m.rol === "user")?.texto ?? "";
         const pinta =
-          modoBusqueda === "nunca" || conArchivos
+          modoBusqueda === "nunca" || conArchivos || conEnlaces
             ? false
             : (replica && Boolean(anteriorPregunta) && veredicto(anteriorPregunta) !== "no") ||
               /* "¿solo o con vox?", "¿y cuántos escaños?": seguir hablando
@@ -696,7 +714,7 @@ export async function POST(req: Request) {
           Math.abs(u.lat) <= 90 && Math.abs(u.lon) <= 180
             ? { lat: u.lat, lon: u.lon }
             : null;
-        const mapa = conArchivos || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
+        const mapa = conArchivos || conEnlaces || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
         // "Mirando el mapa…" mientras se sitúa, como hace Gemini.
         const esDeMapa = Boolean(mapa && (pideMapa(ultima, Boolean(ubicacion)) || NECESITA_UBICACION.test(ultima)));
         if (esDeMapa) enviar({ t: "paso", v: "mapa" });
@@ -786,7 +804,7 @@ export async function POST(req: Request) {
             nivel,
             mente,
             conBusqueda: puedeBuscar(candidato),
-            conArchivos: archivos.adjuntos.length > 0 || archivos.texto.length > 0,
+            conArchivos: archivos.adjuntos.length > 0 || archivos.texto.length > 0 || conEnlaces,
             zonaHoraria,
             hechos,
             busquedaFallida,

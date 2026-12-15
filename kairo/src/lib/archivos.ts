@@ -1,3 +1,4 @@
+import { esOffice, textoDeOffice, TIPOS_OFFICE } from "./archivos-office";
 import {
   ADJUNTOS,
   esDocumento,
@@ -31,9 +32,13 @@ export type Preparado =
 /** Lo que el navegador dice que es, o lo que diga la extensión cuando no
  *  lo sabe (Windows no siempre reconoce .md ni .csv). */
 export function tipoDe(archivo: File): string {
+  const ext = archivo.name.toLowerCase().split(".").pop() ?? "";
+  /* (15-12) Código, datos y subtítulos: son texto, digan lo que digan
+     los navegadores (application/json, text/html, text/javascript…). */
+  if (EXT_TEXTO.has(ext)) return "text/plain";
+  if (ext in TIPOS_OFFICE) return TIPOS_OFFICE[ext as keyof typeof TIPOS_OFFICE];
   if (archivo.type) return archivo.type;
 
-  const ext = archivo.name.toLowerCase().split(".").pop() ?? "";
   if (ext === "md" || ext === "markdown") return "text/markdown";
   if (ext === "csv") return "text/csv";
   if (ext === "txt") return "text/plain";
@@ -41,8 +46,17 @@ export function tipoDe(archivo: File): string {
   return "";
 }
 
+/** Extensiones que se leen como texto tal cual. */
+export const EXT_TEXTO = new Set([
+  "txt", "md", "markdown", "csv", "tsv", "json", "jsonl", "xml", "yaml", "yml", "toml", "ini", "log",
+  "html", "htm", "css", "scss", "js", "jsx", "mjs", "ts", "tsx", "py", "java", "c", "h", "cpp", "hpp",
+  "cs", "go", "rs", "rb", "php", "swift", "kt", "sql", "sh", "bat", "ps1", "r", "lua", "dart", "vue",
+  "svelte", "tex", "srt", "vtt", "env.example",
+]);
+
 export function tipoAceptado(tipo: string): boolean {
   return (
+    esOffice(tipo) ||
     esImagen(tipo) ||
     esTexto(tipo) ||
     (ADJUNTOS.documentos as readonly string[]).includes(tipo)
@@ -188,6 +202,16 @@ export async function prepararArchivo(archivo: File): Promise<Preparado> {
         return { ok: false, motivo: "grande", nombre };
       }
       return { ok: true, adjunto: { nombre, tipo, datos, bytes: archivo.size } };
+    }
+
+    /* Word, Excel, PowerPoint, ODT: se saca el texto aquí (ver
+       archivos-office.ts) y viaja como texto, con su nombre. */
+    if (esOffice(tipo)) {
+      const texto = await textoDeOffice(archivo, tipo);
+      if (!texto) return { ok: false, motivo: "roto", nombre };
+      const datos = base64De(new TextEncoder().encode(texto).buffer as ArrayBuffer);
+      if (datos.length > ADJUNTOS.bytesPorArchivo) return { ok: false, motivo: "grande", nombre };
+      return { ok: true, adjunto: { nombre, tipo: "text/plain", datos, bytes: archivo.size } };
     }
 
     /* Un PDF: primero se intenta por las letras. Si las suelta, viaja

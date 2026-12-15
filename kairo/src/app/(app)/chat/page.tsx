@@ -189,7 +189,7 @@ function Chat() {
   const [buscando, setBuscando] = useState(false);
   /* En qué va el Mega-Prompt: preguntando a varios o comparando lo que
      han dicho. Lo manda el servidor, porque es el único que lo sabe. */
-  const [paso, setPaso] = useState<"consultando" | "comparando" | "mapa" | null>(null);
+  const [paso, setPaso] = useState<"consultando" | "comparando" | "mapa" | "web" | null>(null);
   const [mente, setMente] = useState<Mente | null>(null);
   /* Id del mensaje que se está escribiendo ahora mismo. Hace falta aparte
      de `busy`, porque `busy` se apaga con la primera palabra y el logo
@@ -767,6 +767,9 @@ function Chat() {
               enMapa = true;
               setBuscando(false);
               setPaso("mapa");
+            } else if (v === "web") {
+              setBuscando(false);
+              setPaso("web");
             } else if (v === "consultando" || v === "comparando") {
               /* Si antes se había buscado, la búsqueda ya terminó: sin
                  apagarla aquí, "Buscando…" tapa todo el Mega-Prompt,
