@@ -74,6 +74,9 @@ jobs:
             echo "::notice::...y ${cuantos} en total. Estan todos en el resumen, aqui abajo."
           fi
 
+          # La lista entera también en el registro (se lee por la API).
+          echo "----- TODOS -----"; cat encontrados.txt
+
           {
             echo "## Modelos con \"${TEXTO}\" en el nombre"
             echo
