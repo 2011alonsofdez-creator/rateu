@@ -375,7 +375,7 @@ export function Composer({
       className={
         arranque
           ? "w-full shrink-0 px-4 pt-4 sm:px-8"
-          : "shrink-0 bg-bg px-3 pb-3 pt-2.5 sm:px-6 sm:pb-4"
+          : "kairo-app-abajo shrink-0 bg-bg px-3 pb-3 pt-2.5 sm:px-6 sm:pb-4"
       }
     >
       <div className={arranque ? "mx-auto w-full max-w-[680px]" : "mx-auto max-w-3xl"}>

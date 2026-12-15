@@ -509,3 +509,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .kairo-soltar, .kairo-soltar-iconos > span { animation: none !important; }
 }
+
+/* Kairo instalado como app (15-12): que se sienta como una app y no como
+   una web. Sin el "rebote" al llegar arriba o abajo, sin el recuadro
+   gris al tocar botones en el móvil, y la barra de abajo del iPhone
+   (la rayita de inicio) sin tapar la caja de escribir. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior: none; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .kairo-app-abajo { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+}

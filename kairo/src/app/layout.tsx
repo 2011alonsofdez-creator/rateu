@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     locale: "es_ES",
   },
   // Kairo como app (15-12): en el iPhone, a pantalla completa y con su nombre.
-  appleWebApp: { capable: true, title: "Kairo", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Kairo", statusBarStyle: "black" },
   icons: { apple: "/app/icono-180.png" },
   twitter: {
     card: "summary_large_image",
