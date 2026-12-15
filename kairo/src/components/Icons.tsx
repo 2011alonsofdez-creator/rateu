@@ -102,7 +102,17 @@ export const Varita = ({ className, style }: P) => (
   </svg>
 );
 
-/** Normal: redactar, resumir, explicar. Texto, literalmente. */
+/** Núcleo (antes Normal): un cerebro (15-12). Probado a 13 px, el
+ *  tamaño del menú: se reconoce; el átomo parecía el logo de React. */
+export const Cerebro = ({ className, style }: P) => (
+  <svg {...base(className)} style={style} fill="none" strokeLinejoin="round">
+    <path d="M11.8 4.6C10.9 3.3 9 2.9 7.6 3.7c-1 .6-1.6 1.7-1.5 2.8-1.5.4-2.5 1.8-2.3 3.4.1.8.5 1.5 1.1 2-.7 1-.8 2.3-.1 3.4.6 1 1.7 1.6 2.9 1.5.3 1.5 1.6 2.6 3.1 2.6.4 0 .7-.1 1-.2" />
+    <path d="M12.2 4.6c.9-1.3 2.8-1.7 4.2-.9 1 .6 1.6 1.7 1.5 2.8 1.5.4 2.5 1.8 2.3 3.4-.1.8-.5 1.5-1.1 2 .7 1 .8 2.3.1 3.4-.6 1-1.7 1.6-2.9 1.5-.3 1.5-1.6 2.6-3.1 2.6-.4 0-.7-.1-1-.2" />
+    <path d="M12 4.6v14.9M8.2 8.6c1.1.1 2 .9 2.2 2M7.6 14.4c.9-.7 2.2-.8 3.2-.2M15.8 8.6c-1.1.1-2 .9-2.2 2M16.4 14.4c-.9-.7-2.2-.8-3.2-.2" />
+  </svg>
+);
+
+/** Antes era el icono de Normal: texto, literalmente. */
 export const Renglones = ({ className, style }: P) => (
   <svg {...base(className)} style={style} fill="none">
     <path d="M4.5 7h15M4.5 12h15M4.5 17h9" strokeWidth="1.9" strokeLinecap="round" />

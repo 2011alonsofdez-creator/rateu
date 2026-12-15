@@ -9,7 +9,7 @@ const FAQ = {
   es: [
     {
       q: "¿Qué es un crédito?",
-      a: `La unidad con la que se mide lo que gastas. Un mensaje rápido cuesta ${CREDITOS_NIVEL.fast} créditos, uno normal ${CREDITOS_NIVEL.normal}, y un Mega-Prompt ${CREDITOS_NIVEL.mega}. Siempre ves el coste antes de pulsar enviar.`,
+      a: `La unidad con la que se mide lo que gastas. Un mensaje rápido cuesta ${CREDITOS_NIVEL.fast} créditos, uno en Núcleo ${CREDITOS_NIVEL.normal}, y un Mega-Prompt ${CREDITOS_NIVEL.mega}. Siempre ves el coste antes de pulsar enviar.`,
     },
     {
       q: "¿Qué pasa si me quedo sin créditos?",
@@ -31,7 +31,7 @@ const FAQ = {
   en: [
     {
       q: "What is a credit?",
-      a: `The unit that measures your usage. A fast message costs ${CREDITOS_NIVEL.fast} credits, a normal one ${CREDITOS_NIVEL.normal}, and a Mega-Prompt ${CREDITOS_NIVEL.mega}. You always see the cost before you hit send.`,
+      a: `The unit that measures your usage. A fast message costs ${CREDITOS_NIVEL.fast} credits, a Core one ${CREDITOS_NIVEL.normal}, and a Mega-Prompt ${CREDITOS_NIVEL.mega}. You always see the cost before you hit send.`,
     },
     {
       q: "What happens if I run out of credits?",

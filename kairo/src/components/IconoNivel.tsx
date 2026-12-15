@@ -1,4 +1,4 @@
-import { Bolt, Capas, Martillo, Renglones, Varita } from "./Icons";
+import { Bolt, Capas, Cerebro, Martillo, Varita } from "./Icons";
 import type { Level } from "@/lib/mock";
 
 /* QUÉ DIBUJO LE TOCA A CADA NIVEL.
@@ -14,7 +14,7 @@ import type { Level } from "@/lib/mock";
 const DIBUJOS = {
   auto: Varita,
   fast: Bolt,
-  normal: Renglones,
+  normal: Cerebro,
   forja: Martillo,
   mega: Capas,
 } as const;
