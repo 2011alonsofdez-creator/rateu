@@ -42,6 +42,8 @@ create policy compartidas_mias on public.compartidas
 
 revoke all on table public.compartidas from anon, authenticated;
 grant select, insert, delete on table public.compartidas to authenticated;
+-- Volver a compartir actualiza el enlace hasta "ahora" sin cambiarlo.
+grant update (hasta) on table public.compartidas to authenticated;
 
 -- Lo único que ve quien abre el enlace: el título y los mensajes hasta
 -- el momento de compartir. Como mucho 400.

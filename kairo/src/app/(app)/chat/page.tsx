@@ -19,6 +19,7 @@ import { callar, hayVozParaLeer, leerEnVozAlta, prepararVoces } from "@/lib/voz"
 import { borrarDesde } from "@/app/(app)/actions";
 import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado } from "@/lib/tipos";
 import { sePuedeVer, VerAdjunto } from "@/components/VerAdjunto";
+import { CompartirChat } from "@/components/CompartirChat";
 import { tamano } from "@/lib/archivos";
 import { idDeYoutube, primerEnlaceDeYoutube } from "@/lib/fichas";
 import { Composer } from "@/components/Composer";
@@ -984,7 +985,13 @@ function Chat() {
        la parte de arriba se sale por encima y no hay manera de subir
        hasta ella. Un margen automático se queda en cero cuando no sobra
        sitio, y entonces la barra de desplazamiento funciona. */
-    <div className={`flex h-full flex-col ${inicio ? "overflow-y-auto" : ""}`}>
+    <div className={`relative flex h-full flex-col ${inicio ? "overflow-y-auto" : ""}`}>
+      {/* Compartir (15-12): solo con una conversación guardada. */}
+      {!inicio && conversacion && !perfil.demo && !busy && (
+        <div className="absolute right-3 top-3 z-10 sm:right-5">
+          <CompartirChat conversacionId={conversacion} />
+        </div>
+      )}
       <div
         ref={caja}
         onScroll={mirarPosicion}
