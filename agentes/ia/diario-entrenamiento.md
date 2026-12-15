@@ -173,7 +173,9 @@ preguntas cortas"* sigue igual—, ni la nota de la lectura en voz alta.
 aviso, por si fusiona: esta línea es de las que **existen igual en las dos
 ramas**, así que la cambio sabiendo que añade un choque más al único archivo que
 ya choca (`prompt.ts`). El choque es de una línea contra seis en el mismo sitio:
-se resuelve quedándose con esta rama sin perder nada suyo.
+se resuelve quedándose con esta rama sin perder nada suyo. **Medido después de
+empujar**, que es como manda el protocolo contar estas cosas: `prompt.ts` pasa de
+**3 choques a 4**, y sigue siendo el único archivo en conflicto.
 
 **Lo que vi de paso**:
 - El examen del 14-12 trae la que es **la mejor noticia de tono de la semana**, y
