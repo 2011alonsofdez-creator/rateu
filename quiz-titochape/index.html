@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto sabes de Titochape?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0b1a;--panel:#1a1530;--purple:#9146ff;--pink:#ff3fa4;--cyan:#2de2ff;--ok:#2bd97c;--bad:#ff4757;--txt:#efeaff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 0%,#3a1d7a 0%,transparent 45%),radial-gradient(circle at 90% 100%,#5e0f4a 0%,transparent 45%),var(--bg);
+    color:var(--txt);font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center;padding:14px;user-select:none;-webkit-tap-highlight-color:transparent}
+  .wrap{width:min(1000px,100%);display:grid;grid-template-columns:1fr 280px;gap:14px}
+  @media(max-width:760px){.wrap{grid-template-columns:1fr}.chat{height:170px!important}}
+  .main{background:var(--panel);border:2px solid #2e2650;border-radius:18px;padding:18px;position:relative;overflow:hidden}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .live{background:var(--bad);color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:5px;animation:lv 1.2s infinite}
+  @keyframes lv{50%{opacity:.6}}
+  .viewers{font-weight:700;color:#ff8c9a}
+  .score{margin-left:auto;font-family:Bungee,sans-serif;font-size:16px;color:var(--cyan)}
+  h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(26px,6vw,48px);line-height:1.05;text-align:center;
+    background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0}
+  .lead{text-align:center;color:#b9addf;margin-bottom:12px}
+  .avatar{width:min(190px,48vw);display:block;margin:4px auto 8px;animation:bob 2.4s infinite ease-in-out}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+  .avatar.talk #mouth{animation:talk .18s infinite alternate}
+  @keyframes talk{to{transform:scaleY(.3)}}
+  #mouth{transform-box:fill-box;transform-origin:center}
+  .big{display:block;margin:12px auto 0;font-family:Bungee,sans-serif;font-size:22px;color:#fff;border:0;cursor:pointer;
+    background:linear-gradient(90deg,var(--purple),var(--pink));padding:14px 34px;border-radius:14px;box-shadow:0 6px 0 #4b1f8f;animation:pl 1.4s infinite}
+  @keyframes pl{50%{transform:scale(1.05)}}
+  .big:active{transform:translateY(4px);box-shadow:0 2px 0 #4b1f8f}
+  .prog{display:flex;gap:6px;margin-bottom:12px}
+  .prog i{flex:1;height:8px;border-radius:5px;background:#2e2650}
+  .prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--purple);animation:lv 1s infinite}
+  .qn{font-family:Bungee,sans-serif;color:var(--pink);font-size:14px;letter-spacing:1px}
+  .q{font-size:clamp(20px,4.4vw,28px);font-weight:900;margin:6px 0 14px;line-height:1.2}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{text-align:left;font:700 clamp(15px,3.6vw,18px) Inter,sans-serif;color:var(--txt);background:#241d42;border:2px solid #3a3066;
+    border-radius:12px;padding:14px 14px 14px 52px;cursor:pointer;position:relative;transition:transform .1s,background .2s}
+  .opt:hover{transform:translateX(4px);border-color:var(--purple)}
+  .opt b{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--purple);color:#fff;font-family:Bungee,sans-serif;font-size:15px}
+  .opt.right{background:#15402b;border-color:var(--ok);animation:pop .4s}
+  .opt.wrong{background:#4a1520;border-color:var(--bad);animation:shake .4s}
+  .opt.dim{opacity:.45}
+  .opt:disabled{cursor:default}
+  @keyframes pop{50%{transform:scale(1.04)}}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:#120e24;border-left:5px solid var(--purple);font-weight:700;display:none}
+  .fb.on{display:block;animation:pop .35s}
+  .next{display:none;margin-top:12px;margin-left:auto;font:900 17px Inter,sans-serif;color:#fff;background:var(--purple);border:0;border-radius:10px;padding:11px 22px;cursor:pointer}
+  .next.on{display:block}
+  .rank{font-family:Bungee,sans-serif;font-size:clamp(22px,5vw,34px);text-align:center;color:var(--cyan);margin:6px 0}
+  .final{font-size:clamp(46px,12vw,80px);font-family:Bungee,sans-serif;text-align:center;color:#fff}
+  .chat{background:#120e24;border:2px solid #2e2650;border-radius:18px;display:flex;flex-direction:column;height:calc(100vh - 28px);max-height:640px;overflow:hidden}
+  .chat h3{font-size:13px;letter-spacing:1px;padding:10px 12px;border-bottom:1px solid #2e2650;color:#b9addf}
+  .msgs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px;gap:6px;font-size:14px}
+  .msgs div{animation:in .25s;line-height:1.3;word-break:break-word}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  .msgs .u{font-weight:900}
+  .conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2s linear forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main">
+    <div class="top"><span class="live">● EN DIRECTO</span><span class="viewers">👁 <span id="vw">54.184</span></span><span class="score" id="score"></span></div>
+    <svg class="avatar" id="avatar" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 210 Q32 160 70 150 L130 150 Q168 160 170 210 Z" fill="#1f6fe0" stroke="#1b1430" stroke-width="5"/>
+      <text x="100" y="198" text-anchor="middle" font-family="Bungee" font-size="20" fill="#ff8a1f" stroke="#1b1430" stroke-width="1">POWER</text>
+      <rect x="86" y="128" width="28" height="26" fill="#f1cfb4" stroke="#1b1430" stroke-width="4"/>
+      <ellipse cx="100" cy="92" rx="46" ry="50" fill="#f4d4bc" stroke="#1b1430" stroke-width="5"/>
+      <g fill="#2a1d17" stroke="#1b1430" stroke-width="3">
+        <circle cx="60" cy="60" r="17"/><circle cx="76" cy="38" r="19"/><circle cx="100" cy="28" r="20"/><circle cx="124" cy="36" r="19"/><circle cx="140" cy="56" r="17"/>
+        <circle cx="84" cy="56" r="14"/><circle cx="110" cy="54" r="14"/><circle cx="68" cy="74" r="10"/><circle cx="96" cy="66" r="10"/><circle cx="126" cy="68" r="9"/>
+      </g>
+      <path d="M52 92 Q50 16 100 14 Q150 16 148 92" fill="none" stroke="#1b1430" stroke-width="14" stroke-linecap="round"/>
+      <path d="M52 92 Q50 16 100 14 Q150 16 148 92" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <rect x="36" y="74" width="26" height="44" rx="12" fill="#fff" stroke="#1b1430" stroke-width="4"/>
+      <rect x="138" y="74" width="26" height="44" rx="12" fill="#fff" stroke="#1b1430" stroke-width="4"/><rect x="138" y="79" width="12" height="34" rx="6" fill="#d9c79a" stroke="#1b1430" stroke-width="3"/>
+      <path d="M72 80 Q83 74 94 79 M106 79 Q117 74 128 80" fill="none" stroke="#2a1d17" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="84" cy="94" rx="9" ry="7" fill="#fff" stroke="#1b1430" stroke-width="3"/><ellipse cx="116" cy="94" rx="9" ry="7" fill="#fff" stroke="#1b1430" stroke-width="3"/>
+      <circle cx="86" cy="96" r="4" fill="#5a3a24"/><circle cx="118" cy="96" r="4" fill="#5a3a24"/>
+      <path d="M100 98 Q95 110 100 113 Q105 113 106 110" fill="none" stroke="#1b1430" stroke-width="3" stroke-linecap="round"/>
+      <ellipse id="mouth" cx="100" cy="124" rx="12" ry="7" fill="#7a2730" stroke="#1b1430" stroke-width="3"/>
+      <circle cx="124" cy="112" r="1.8" fill="#7a4c3a"/><circle cx="128" cy="118" r="1.5" fill="#7a4c3a"/><circle cx="120" cy="120" r="1.5" fill="#7a4c3a"/>
+    </svg>
+    <div id="view"></div>
+  </div>
+  <div class="chat"><h3>CHAT DEL DIRECTO</h3><div class="msgs" id="msgs"></div></div>
+</div>
+
+<script>
+const Q=[
+  {q:'¿Qué hace Titochape en los directos?',
+   o:['Entretener a su comunidad con muchísimo talento y carisma','El tonto. Durante 24 horas seguidas','Leer libros de filosofía alemana'],c:1,
+   ok:'¡Correcto! Sus directos son 100% tontería certificada.',bad:'Nooo. Talento y carisma... ¿en serio? Lo que hace es el tonto.'},
+  {q:'¿Cómo trata Titochape a sus suscriptores?',
+   o:['Con cariño y respeto, como si fueran su familia','Les escribe una carta a mano a cada uno','Depende. Que decida el chat'],c:2,
+   ok:'¡Exacto! Ni él lo sabe. Lo decide el chat.',bad:'Error. Cariño y respeto no viene en el pack. Que decida el chat.'},
+  {q:'¿Cómo es la web de las Titonavidades?',
+   o:['Una bazofia','Moderna, rápida y preciosa, nivel profesional','No existe, es todo mentira'],c:0,
+   ok:'¡Correcto! Una bazofia de las buenas. 🎄',bad:'¿Moderna y preciosa? JAJAJA. Es una bazofia.'},
+  {q:'¿Por qué se llama Titochape?',
+   o:['En honor a su abuelo, un hombre muy noble','Porque "chape" en latín significa "el que siempre pierde"','Lo eligió su madre'],c:1,
+   ok:'¡Correcto! Lo dicen los romanos, no nosotros. 🏛️',bad:'Qué bonito, pero no. "Chape" en latín es "el que siempre pierde".'},
+  {q:'¿Por qué Titochape y AronBraun se insultan mutuamente?',
+   o:['Es un pique sano entre dos amigos que se respetan','Por un queso','Porque la cámara de Chape es una basura'],c:2,
+   ok:'¡Correctísimo! Esa cámara graba en 144p. 📷',bad:'Nada de pique sano. La culpa es de la cámara de Chape, que es una basura.'}
+];
+const ranks=[
+  [0,'No has visto ni un directo 💀','Vuelve cuando hayas sufrido un directo entero.'],
+  [2,'Viewer de paso 👀','Entras, ves 5 minutos y te vas. Normal.'],
+  [4,'Sub veterano 💜','Has sobrevivido a muchos directos. Respeto.'],
+  [5,'Experto en Titochape 🧠👑','Sabes demasiado. Esto es preocupante.']
+];
+const users=[['donjuan_19_','#ff6b6b'],['naeliiiiiiii','#2de2ff'],['danurkyoficial','#ffd23f'],['xX_chapefan_Xx','#9146ff'],['manolito99','#2bd97c'],['laquesera','#ff9f43'],['tito_hater','#ff3fa4'],['moderador_dormido','#a29bfe']];
+const idle=['CALMAAAAS','primer','bro de que','titonavidades cuando','KEKW','que ha dicho','la cámara JAJAJA','saluda porfa','yo me sé todas','esto es trampa','LUL','24 horas mañana??'];
+const okMsg=['GG','sabe más que el propio chape','CRACK','EZ','👏👏👏','fan número 1 detectado','sabíamos que era esa'];
+const badMsg=['F','JAJAJAJA','no sabe nada','💀💀💀','eso era la trampa bro','OMEGALUL','claro que no era esa'];
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function say(t){const[u,col]=pick(users);const d=document.createElement('div');d.innerHTML=`<span class="u" style="color:${col}">${u}:</span> ${t}`;
+  const m=$('msgs');m.appendChild(d);while(m.children.length>30)m.firstChild.remove();}
+setInterval(()=>say(pick(idle)),1600);
+let v=54184;setInterval(()=>{v+=Math.floor(Math.random()*90-35);$('vw').textContent=v.toLocaleString('es-ES')},1200);
+function talk(){$('avatar').classList.add('talk');setTimeout(()=>$('avatar').classList.remove('talk'),900)}
+
+let i=0,pts=0,res=[];
+function start(){
+  $('view').innerHTML=`<h1>¿CUÁNTO SABES DE TITOCHAPE?</h1><p class="lead">5 preguntas. 3 opciones. Ojo: la que parece buena casi nunca lo es.</p><button class="big" id="go">EMPEZAR</button>`;
+  $('score').textContent='';$('go').onclick=()=>{i=0;pts=0;res=[];show()};
+}
+function show(){
+  const it=Q[i];talk();
+  $('score').textContent=`PUNTOS: ${pts}`;
+  $('view').innerHTML=`<div class="prog">${Q.map((_,k)=>`<i class="${res[k]===true?'ok':res[k]===false?'bad':k===i?'cur':''}"></i>`).join('')}</div>
+   <div class="qn">PREGUNTA ${i+1} DE ${Q.length}</div><div class="q">${it.q}</div>
+   <div class="opts">${it.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${'ABC'[k]}</b>${o}</button>`).join('')}</div>
+   <div class="fb" id="fb"></div><button class="next" id="nx">${i<Q.length-1?'SIGUIENTE ➜':'VER RESULTADO ➜'}</button>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $('nx').onclick=()=>{i++;i<Q.length?show():end()};
+}
+function answer(k){
+  const it=Q[i],good=k===it.c;res[i]=good;if(good)pts++;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;b.classList.add(j===it.c?'right':j===k?'wrong':'dim')});
+  const fb=$('fb');fb.textContent=good?'✅ '+it.ok:'❌ '+it.bad;fb.style.borderColor=good?'var(--ok)':'var(--bad)';fb.classList.add('on');
+  $('nx').classList.add('on');$('score').textContent=`PUNTOS: ${pts}`;talk();
+  for(let n=0;n<3;n++)setTimeout(()=>say(pick(good?okMsg:badMsg)),n*300);
+  if(good)confetti(12);
+}
+function end(){
+  const r=[...ranks].reverse().find(x=>pts>=x[0]);talk();
+  $('view').innerHTML=`<div class="prog">${res.map(x=>`<i class="${x?'ok':'bad'}"></i>`).join('')}</div>
+    <div class="final">${pts}/5</div><div class="rank">${r[1]}</div><p class="lead">${r[2]}</p><button class="big" id="go">REPETIR</button>`;
+  $('go').onclick=()=>{i=0;pts=0;res=[];show()};
+  if(pts>=4)confetti(40);
+  say(pts===5?'TIENE TODAS 😳':pts<=1?'ni el propio chape lo haría peor':'no está mal');
+}
+function confetti(n){for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.textContent=pick(['💜','⭐','🎉','👑','🎄']);
+  c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+start();
+</script>
+</body>
+</html>
