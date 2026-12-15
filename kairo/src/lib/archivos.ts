@@ -184,6 +184,18 @@ async function textoDelPdf(archivo: File): Promise<string | null> {
   }
 }
 
+/** El original y el texto leído, para abrirlos al pulsar (solo aquí). */
+function paraVer(archivo: File, texto?: string): { url?: string; textoUrl?: string } {
+  try {
+    return {
+      url: URL.createObjectURL(archivo),
+      ...(texto ? { textoUrl: URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" })) } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
 /** Deja el archivo listo para viajar, o dice por qué no puede. */
 export async function prepararArchivo(archivo: File): Promise<Preparado> {
   const tipo = tipoDe(archivo);
@@ -201,7 +213,7 @@ export async function prepararArchivo(archivo: File): Promise<Preparado> {
       if (datos.length > ADJUNTOS.bytesPorArchivo) {
         return { ok: false, motivo: "grande", nombre };
       }
-      return { ok: true, adjunto: { nombre, tipo, datos, bytes: archivo.size } };
+      return { ok: true, adjunto: { nombre, tipo, datos, bytes: archivo.size, ...paraVer(archivo, texto) } };
     }
 
     /* Word, Excel, PowerPoint, ODT: se saca el texto aquí (ver
@@ -211,7 +223,7 @@ export async function prepararArchivo(archivo: File): Promise<Preparado> {
       if (!texto) return { ok: false, motivo: "roto", nombre };
       const datos = base64De(new TextEncoder().encode(texto).buffer as ArrayBuffer);
       if (datos.length > ADJUNTOS.bytesPorArchivo) return { ok: false, motivo: "grande", nombre };
-      return { ok: true, adjunto: { nombre, tipo: "text/plain", datos, bytes: archivo.size } };
+      return { ok: true, adjunto: { nombre, tipo: "text/plain", datos, bytes: archivo.size, ...paraVer(archivo, texto) } };
     }
 
     /* Un PDF: primero se intenta por las letras. Si las suelta, viaja
@@ -222,7 +234,7 @@ export async function prepararArchivo(archivo: File): Promise<Preparado> {
         const datos = base64De(new TextEncoder().encode(texto).buffer as ArrayBuffer);
         return {
           ok: true,
-          adjunto: { nombre, tipo: "text/plain", datos, bytes: archivo.size },
+          adjunto: { nombre, tipo: "text/plain", datos, bytes: archivo.size, ...paraVer(archivo, texto) },
         };
       }
     }
@@ -238,7 +250,7 @@ export async function prepararArchivo(archivo: File): Promise<Preparado> {
 
     return {
       ok: true,
-      adjunto: { nombre, tipo: tipoFinal, datos, bytes: fuente.size },
+      adjunto: { nombre, tipo: tipoFinal, datos, bytes: fuente.size, ...paraVer(archivo) },
     };
   } catch {
     return { ok: false, motivo: "roto", nombre };

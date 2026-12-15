@@ -18,6 +18,7 @@ import { saludarA } from "@/lib/saludos";
 import { callar, hayVozParaLeer, leerEnVozAlta, prepararVoces } from "@/lib/voz";
 import { borrarDesde } from "@/app/(app)/actions";
 import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado } from "@/lib/tipos";
+import { sePuedeVer, VerAdjunto } from "@/components/VerAdjunto";
 import { tamano } from "@/lib/archivos";
 import { idDeYoutube, primerEnlaceDeYoutube } from "@/lib/fichas";
 import { Composer } from "@/components/Composer";
@@ -646,7 +647,7 @@ function Chat() {
             rol: m.role,
             texto: pick(m.content, lang),
             ...(i === lista.length - 1 && m.adjuntos?.length
-              ? { adjuntos: m.adjuntos }
+              ? { adjuntos: m.adjuntos.map(({ nombre, tipo, datos, bytes }) => ({ nombre, tipo, datos, bytes })) }
               : {}),
           })),
         }),
@@ -1362,6 +1363,7 @@ function UserMessage({
   const original = pick(m.content, lang);
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState(original);
+  const [viendo, setViendo] = useState<Adjunto | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
 
   /* Al abrir: el cursor al final (no al principio, que obliga a
@@ -1469,9 +1471,15 @@ function UserMessage({
         {Boolean(m.adjuntos?.length) && (
           <div className="flex flex-wrap justify-end gap-1.5">
             {m.adjuntos!.map((a, i) => (
-              <span
+              <button
+                type="button"
                 key={`${a.nombre}-${i}`}
-                className="inline-flex max-w-[200px] items-center gap-1.5 rounded-xl border border-line bg-bg-soft py-1 pl-1 pr-2"
+                onClick={() => sePuedeVer(a) && setViendo(a)}
+                title={sePuedeVer(a) ? t("adj.abrir") : t("adj.yaNo")}
+                aria-disabled={!sePuedeVer(a)}
+                className={`inline-flex max-w-[200px] items-center gap-1.5 rounded-xl border border-line bg-bg-soft py-1 pl-1 pr-2 text-left transition ${
+                  sePuedeVer(a) ? "cursor-pointer hover:border-line-hi hover:bg-panel-hi" : "cursor-default"
+                }`}
               >
                 {esImagen(a.tipo) && a.datos ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1491,10 +1499,11 @@ function UserMessage({
                     {tamano(a.bytes, lang)}
                   </span>
                 </span>
-              </span>
+              </button>
             ))}
           </div>
         )}
+        {viendo && <VerAdjunto adjunto={viendo} onClose={() => setViendo(null)} />}
 
         {Boolean(original) && (
           <p className="whitespace-pre-wrap rounded-2xl rounded-br-md bg-panel-hi px-4 py-2.5 text-[15px] leading-relaxed">

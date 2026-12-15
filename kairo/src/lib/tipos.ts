@@ -109,6 +109,11 @@ export type Adjunto = {
   datos: string;
   /** Tamaño del archivo original, solo para enseñarlo. */
   bytes: number;
+  /** (15-12) Solo en el navegador, nunca viaja: el archivo original
+   *  (blob:) para poder abrirlo al pulsarlo, y el texto que se sacó de
+   *  él (Word, Excel, PDF…). Se pierden al recargar la página. */
+  url?: string;
+  textoUrl?: string;
 };
 
 export const ADJUNTOS = {
