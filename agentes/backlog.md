@@ -92,6 +92,14 @@ cuenta solo puede bajar.
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
 
+  **Al día 2026-12-15: tercer día apagado, y nada ha cambiado.** Comprobado hoy
+  en `origin/main`, que no se mueve desde el **13-12 a la 01:00** (53 h): el
+  `schedule` del workflow sigue comentado y la salida temprana sigue en la
+  **línea 145**, con `avisarDePlazos` en la **172**. Última ejecución del reloj,
+  la **308**, el 12-12 a las 15:50: **62,4 h** sin un solo toque. Van **tres
+  tandas** de avisos de plazos que no se han mandado, y los hitos de 7, 3, 1 y 0
+  días se mandan **una sola vez**: no llegan tarde, no llegan.
+
 - **🟡 El resumen por capítulos vuelve a fallar: lo de ayer no era un arreglo, era suerte.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno nuevo. Lo nuestro está hecho y es el
   apartado 7 de `conocimiento/limites-y-cuotas.md`, que explica la aritmética.
@@ -111,6 +119,14 @@ cuenta solo puede bajar.
   salió fue el día que lo cogió el modelo principal. Eso **confirma** lo del
   apartado 7 en vez de desmentirlo: no es el modelo, es el presupuesto de
   tiempo, y ahora hay un quinto punto en la serie para demostrarlo.
+
+  **Al día 2026-12-15: el examen del 14-12 vuelve a fallar, y van cinco de
+  seis.** Run **36** (14-12 00:50): **13 de 14**, y el único que cae es este
+  —`nvidia/nemotron-3.5-lightning:free` · **50.001 ms** · *"no dice lo que
+  debe"*—. La serie completa: 48.001 ❌ · 50.000 ❌ · 44.318 ❌ · **31.714 ✅** ·
+  44.347 ❌ · **50.001 ❌**. Cinco fallos, los cinco entre **44 y 50 segundos**,
+  con cuatro modelos distintos. El tiempo es el techo, no el modelo. (Del 15-12
+  todavía no hay examen: el último es el del 14-12.)
 
 - **🟡 Y el Gist de hoy no es que tardara: es que Vercel lo cortó. 504 FUNCTION_INVOCATION_TIMEOUT.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno: es `maxDuration` en tu ruta.
@@ -519,6 +535,29 @@ cuenta solo puede bajar.
   ventana de tres días ya pasó y el siguiente toca el 10-12, así que habrá un
   hueco de seis días entre el decimoctavo informe y el decimonoveno.
 
+  **Al día 2026-12-15: NOVENA AVERÍA, Y LA MÁS LARGA DE LAS NUEVE.** Se ha
+  perdido el **14-12 entero** —los cuatro turnos— y además el turno del **radar
+  del 13-12**:
+
+  | Día | Lo que corrió | Lo que no |
+  |---|---|---|
+  | 13-12 | guardián, entrenador, constructor | **radar** (disparó a las 08:38) |
+  | **14-12** | **nada** | guardián, entrenador, constructor y **crecimiento** |
+  | 15-12 | guardián (esto) | — |
+
+  **Los seis avisos llegaron juntos hoy a las 06:12**, con hasta **45,6 h** de
+  retraso el del radar. Las rutinas volvieron a disparar puntuales —cada aviso
+  trae su hora y es la correcta—, así que por novena vez lo que falla es la
+  entrega a esta sesión, no el reloj.
+
+  **Y esta vez el precio tiene nombre**: el radar lleva **cinco días** sin
+  informe (el último es del 10-12) con **dos** de sus turnos perdidos, y
+  crecimiento **cuatro** (el último, del 11-12). Son los dos agentes de ventana
+  de tres días: cuando se pierde su turno, no hay día siguiente que lo recupere.
+
+  Sigue esperando lo mismo desde el 10-11: **cron propios para los cinco
+  agentes**, en la pantalla de rutinas.
+
 - **🔴 Su examen diario está en rojo desde anoche, y el motivo no es Kairo: el examen se ha comido su propio límite de tiempo.** `[origen: guardian 2026-12-08]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno, y la mitad ya no está viva: el tope lo arreglaste el 08-12 —el run 31 cabe en el minuto—. Lo que sigue roto es el resumen por capítulos, que tiene su propia tarea arriba.
   Run **20** (07-12 22:48) falla con *"An error occurred with your deployment"*
@@ -621,6 +660,11 @@ cuenta solo puede bajar.
 
   Mientras no esté, **las comprobaciones 3 y 5 del guardián no valen** y las
   filas del checklist que dependían de ellas quedan en ⚪.
+
+  **Al día 2026-12-15: décimo día ciega.** `revisar.yml` **67** (06:15) repite
+  el cuarteto falso mientras el control diario de las 05:41 busca de verdad en
+  16 de sus 21 preguntas. Diez días de una comprobación que no puede detectar ya
+  ninguna pérdida de clave, porque siempre dice lo mismo.
 
 - **~~🟡 `motores.py` se queda sin la fuente que lo alimenta~~ — ARREGLADO el 08-12 cambiándole la prueba, y la nueva es mejor. Y al encenderla salió el dato del mes: en 63 respuestas medidas, Gemini no ha contestado ninguna.** `[origen: guardian 2026-12-06 · hecho 2026-12-08]`
   `motores.py` compara los nombres de motor que promete la web con los que
