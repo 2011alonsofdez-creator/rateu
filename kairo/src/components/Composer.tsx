@@ -10,7 +10,7 @@ import { escuchar, hayMicrofono } from "@/lib/voz";
 import { pitido } from "@/lib/sonido";
 import { ADJUNTOS, ADJUNTOS_ACEPTADOS, esImagen, type Adjunto, type Mente } from "@/lib/tipos";
 import { prepararArchivo, pesoTotal, tamano, tipoDe, tipoAceptado } from "@/lib/archivos";
-import { Brain, Chevron, Clip, Close, Mic, Send } from "./Icons";
+import { Brain, Chevron, Clip, Close, Image, Mic, Papel, Send } from "./Icons";
 import { IconoNivel } from "./IconoNivel";
 import { type ModoBusqueda } from "@/lib/buscar-modo";
 import Link from "next/link";
@@ -230,6 +230,61 @@ export function Composer({
     return () => document.removeEventListener("mousedown", close);
   }, [menu, menuMente]);
 
+  /* ARRASTRAR A CUALQUIER SITIO (15-12). Antes había que soltar el
+     archivo justo encima de la caja de escribir; si caía en otra parte,
+     el navegador lo abría en la pestaña y te sacaba del chat. Ahora, en
+     cuanto entra un archivo en la ventana, sale un aviso a pantalla
+     completa y se puede soltar donde sea. El contador es porque el
+     navegador avisa de "entra"/"sale" en cada elemento que se cruza. */
+  const [arrastrando, setArrastrando] = useState(false);
+  const anadirRef = useRef<(l: FileList | File[] | null) => void>(() => {});
+  useEffect(() => {
+    let dentro = 0;
+    const conArchivos = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes("Files"));
+    const entra = (e: DragEvent) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault();
+      dentro += 1;
+      setArrastrando(true);
+    };
+    const sobre = (e: DragEvent) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const sale = (e: DragEvent) => {
+      if (!conArchivos(e)) return;
+      dentro = Math.max(0, dentro - 1);
+      if (dentro === 0) setArrastrando(false);
+    };
+    const suelta = (e: DragEvent) => {
+      if (!conArchivos(e)) return;
+      e.preventDefault();
+      dentro = 0;
+      setArrastrando(false);
+      setEncima(false);
+      if (e.dataTransfer?.files.length) anadirRef.current(e.dataTransfer.files);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        dentro = 0;
+        setArrastrando(false);
+      }
+    };
+    window.addEventListener("dragenter", entra);
+    window.addEventListener("dragover", sobre);
+    window.addEventListener("dragleave", sale);
+    window.addEventListener("drop", suelta);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("dragenter", entra);
+      window.removeEventListener("dragover", sobre);
+      window.removeEventListener("dragleave", sale);
+      window.removeEventListener("drop", suelta);
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+
   /* Meter archivos. Da igual por dónde lleguen —el clip, arrastrarlos
      encima o pegar una captura—, acaban todos aquí. */
   const anadirArchivos = async (lista: FileList | File[] | null) => {
@@ -284,6 +339,9 @@ export function Composer({
     setLeyendo(false);
     box.current?.focus();
   };
+  useEffect(() => {
+    anadirRef.current = anadirArchivos;
+  });
 
   const quitarArchivo = (i: number) => {
     setAdjuntos((v) => v.filter((_, n) => n !== i));
@@ -333,19 +391,37 @@ export function Composer({
             if (e.currentTarget.contains(e.relatedTarget as Node)) return;
             setEncima(false);
           }}
-          onDrop={(e) => {
-            if (!e.dataTransfer.files.length) return;
-            e.preventDefault();
-            setEncima(false);
-            anadirArchivos(e.dataTransfer.files);
-          }}
+          // Soltar lo recoge la ventana entera (ver "ARRASTRAR A CUALQUIER SITIO").
           className={`relative rounded-2xl border bg-panel transition focus-within:border-line-hi ${
             encima ? "border-acento bg-acento/5" : "border-line"
           }`}
         >
-          {encima && (
-            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl bg-panel/80 text-[13.5px] font-medium text-acento">
-              {t("file.drop")}
+          {arrastrando && (
+            <div
+              aria-hidden
+              className="kairo-soltar pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-bg/85 p-4 backdrop-blur-sm sm:p-6"
+            >
+              <div
+                className={`grid h-full w-full place-items-center rounded-3xl border-2 border-dashed transition ${
+                  encima ? "border-acento bg-acento/10" : "border-acento/60 bg-acento/5"
+                }`}
+              >
+                <div className="flex flex-col items-center px-6 text-center">
+                  <div className="kairo-soltar-iconos relative mb-6 h-24 w-52">
+                    <span className="absolute left-2 top-4 grid h-20 w-16 -rotate-12 place-items-center rounded-xl border border-line-hi bg-panel shadow-lg">
+                      <Papel className="h-8 w-8 text-muted" />
+                    </span>
+                    <span className="absolute right-2 top-4 grid h-20 w-16 rotate-12 place-items-center rounded-xl border border-line-hi bg-panel shadow-lg">
+                      <Clip className="h-8 w-8 text-muted" />
+                    </span>
+                    <span className="absolute left-1/2 top-0 grid h-24 w-20 -translate-x-1/2 place-items-center rounded-2xl bg-acento text-on-accent shadow-xl">
+                      <Image className="h-10 w-10" />
+                    </span>
+                  </div>
+                  <p className="text-[22px] font-bold sm:text-[26px]">{t("file.drop")}</p>
+                  <p className="mt-2 max-w-sm text-[14.5px] text-muted">{t("file.dropHint")}</p>
+                </div>
+              </div>
             </div>
           )}
 

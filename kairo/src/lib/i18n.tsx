@@ -423,7 +423,8 @@ const dict = {
     "file.attach": "Adjuntar un archivo",
     "err.archivos":
       "Ninguno de los cerebros conectados sabe leer imágenes ni PDF. Quita el archivo y pregunta, o conecta la clave de Gemini.",
-    "file.drop": "Suelta aquí los archivos",
+    "file.drop": "Suelta aquí tu foto o archivo",
+    "file.dropHint": "Fotos, capturas de pantalla, PDF o texto. Kairo los lee y te contesta sobre ellos.",
     "file.reading": "Preparando el archivo…",
     "file.remove": "Quitar",
     "file.tooMany": "Como mucho {n} archivos por mensaje.",
@@ -1073,7 +1074,8 @@ const dict = {
     "file.attach": "Attach a file",
     "err.archivos":
       "None of the connected brains can read images or PDFs. Remove the file and ask, or set up the Gemini key.",
-    "file.drop": "Drop the files here",
+    "file.drop": "Drop your photo or file here",
+    "file.dropHint": "Photos, screenshots, PDFs or text. Kairo reads them and answers about them.",
     "file.reading": "Getting the file ready…",
     "file.remove": "Remove",
     "file.tooMany": "At most {n} files per message.",
