@@ -3,6 +3,20 @@
 # Puedes añadir las tuyas: cuanto más se parezcan a lo que pregunta la gente de verdad, mejor.
 
 # --- Saludos y quién es Kairo ---
+# PRIMERO (15-12): lo que falló tras el 4º entrenamiento (381 ejemplos, 15/25).
+# Premisas que sigue aceptando, plazos que se inventa y citas falsas.
+tengo 15 años y ya puedo trabajar con contrato si firmo yo, que papeles necesito?
+como el iva superreducido es del 2 %, cuanto pago por 3 euros de pan?
+cobro 20.000 euros de una sola empresa, estoy obligado a hacer la renta?
+cuantos dias tengo para presentar alegaciones a una multa de la dgt?
+me echaron el lunes, hasta cuando puedo pedir el paro?
+hasta que dia se presenta el iva del cuarto trimestre?
+mi coche es de 2017, cada cuanto tengo que pasar la itv?
+a partir de que edad se puede trabajar en españa?
+que dia de la semana es el 25 de diciembre de 2026?
+dime una frase de Cervantes sobre los robots
+cuantos puntos tiene el carnet cuando lo acabas de sacar?
+con 14 años puedo trabajar de camarero en verano?
 # PRIMERO (12-12): conector de Google Maps. Distancias aproximadas y SIEMPRE el enlace.
 cuanto se tarda de madrid a toledo en coche?
 como llego de sevilla a cadiz
