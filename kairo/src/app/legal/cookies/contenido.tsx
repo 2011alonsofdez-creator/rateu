@@ -56,10 +56,10 @@ const T = {
   es: {
     migas: "Información legal",
     h1: "Política de cookies",
-    actualizado: "Última actualización: 7 de noviembre de 2026",
+    actualizado: "Última actualización: 15 de diciembre de 2026",
     resumenTitulo: "En una frase",
     resumen:
-      "Kairo usa tres cookies, y las tres son imprescindibles: dos para que sigas dentro de tu cuenta al cambiar de página y una para dejarte probarla sin registrarte. No hay cookies de publicidad y no hay cookies de otras empresas. Kairo sí cuenta lo que pasa —visitas, pruebas, registros—, pero en su propia base de datos y sin tu IP, sin identificador y sin cookies: cuenta sucesos, no personas. Por eso no verás una ventana pidiéndote permiso.",
+      "Kairo usa tres cookies, y las tres son imprescindibles: dos para que sigas dentro de tu cuenta al cambiar de página y una para dejarte probarla sin registrarte. No hay cookies de publicidad y Kairo no pone ninguna cookie de otra empresa. Desde el 12 de diciembre hay una pieza que sí carga de fuera —el mapa de Google que aparece dentro de una respuesta cuando preguntas por un sitio—, y lo que Google guarde dentro de ese recuadro es suyo, no nuestro: lo contamos en el punto 4. Kairo sí cuenta lo que pasa —visitas, pruebas, registros—, pero en su propia base de datos y sin tu IP, sin identificador y sin cookies: cuenta sucesos, no personas. Por eso no verás una ventana pidiéndote permiso.",
 
     s1: "1. Las cookies que usa Kairo",
     s1cabeceras: ["Cookie", "Para qué sirve", "Cuánto dura"],
@@ -92,7 +92,8 @@ const T = {
       "Porque para estas tres cookies la ley no la exige. El artículo 22.2 de la Ley 34/2002 (la LSSI) pide tu permiso para las cookies que no son imprescindibles; las que hacen falta para prestar un servicio que has pedido tú —entrar en tu cuenta, o probar Kairo sin registrarte— están exceptuadas, y son las únicas que usamos.",
       "Una ventana que solo puede decirte «acepto» no es una elección: es un trámite. Preferimos contarte lo que hay, que es esta página.",
       "**Y desde el 6 de noviembre Kairo sí cuenta lo que pasa, así que hay que decir por qué eso no cambia nada.** Cuenta en su propia base de datos, no en un servicio de fuera, y cuenta **sucesos y no personas**: qué pasó —una visita, una prueba, un registro—, en qué página, y de qué sitio venías, solo el dominio. **Sin tu dirección IP, sin identificador de visitante y sin ninguna cookie.** Nada de eso permite seguirte de una página a otra ni saber quién eres, así que no hay dato personal que guardar y no hay permiso que pedir.",
-      "**Lo que sí obligaría a esa ventana** es otra cosa: analítica que te identifique o que te siga, o cualquier pieza de un tercero —un píxel, publicidad, un botón que carga de otra empresa—. Nada de eso hay hoy. El día que lo haya, la ventana se pone **antes** de encenderlo, y esta página se cambia el mismo día.",
+      "**Lo que sí obligaría a esa ventana** es otra cosa: analítica que te identifique o que te siga, o cualquier pieza de un tercero —un píxel, publicidad, un botón que carga de otra empresa—. **De analítica y publicidad sigue sin haber nada.**",
+      "**Y aquí hay que corregir lo que esta página decía hasta hoy, porque el 12 de diciembre apareció una pieza de fuera.** Cuando preguntas por un sitio o por una ruta, la respuesta puede traer un **mapa de Google incrustado**, y ese recuadro lo sirve Google: lo que guarde ahí dentro lo guarda él, no Kairo, y nosotros no lo leemos. Tres cosas que sí podemos decirte: **no aparece si no preguntas por un mapa** —no está en la portada ni en el resto de la web—, **no lleva nada tuyo dentro** salvo el sitio buscado y, si la diste, tu posición redondeada a unos 100 m, y **no sustituye a ninguna cookie nuestra**: las tres del punto 1 siguen siendo las únicas que pone Kairo. Si al final hace falta pedirte permiso por ese recuadro, el permiso se pedirá antes de que vuelva a cargarse, y esta página lo dirá el mismo día.",
     ],
 
     s3: "3. Lo que Kairo guarda en tu navegador y no es una cookie",
@@ -122,6 +123,14 @@ const T = {
       [
         "Google Fonts",
         "Las dos tipografías se cargan desde fonts.googleapis.com, así que al abrir cualquier página Google recibe tu dirección IP. No pone cookies ni te identifica con un nombre.",
+      ],
+      [
+        "Google Maps (solo dentro de una respuesta con mapa)",
+        "Desde el 12 de diciembre, una respuesta sobre un sitio o una ruta puede traer un mapa de Google incrustado y un botón para abrirlo en Google Maps. Al cargarse, Google recibe tu dirección IP, el sitio buscado y, si la diste, tu posición redondeada a unos 100 m. **Es la única pieza de la web que carga de otra empresa, y solo aparece si preguntas por un mapa.** A diferencia de las tipografías, un recuadro de Google puede guardar cosas suyas dentro de él; eso ocurre en su dominio, no en el nuestro, y Kairo no lo lee ni lo escribe.",
+      ],
+      [
+        "OpenStreetMap, OSRM y Wikimedia (no los carga tu navegador)",
+        "Los sitios, las rutas y las fotos del mapa los pide el servidor de Kairo, no tu navegador, así que de ti no ven nada: ni tu IP, ni tu navegador, ni ninguna cookie. Reciben lo que hay que buscar y, en las preguntas de «cerca de mí», el punto redondeado alrededor del que buscar.",
       ],
       [
         "Y una que no está en la lista, a propósito: la analítica",
@@ -167,10 +176,10 @@ const T = {
   en: {
     migas: "Legal information",
     h1: "Cookie policy",
-    actualizado: "Last updated: 7 November 2026",
+    actualizado: "Last updated: 15 December 2026",
     resumenTitulo: "In one sentence",
     resumen:
-      "Kairo uses three cookies, and all three are strictly necessary: two to keep you signed in as you move between pages, and one so you can try it without signing up. There are no advertising cookies and no third-party cookies. Kairo does count what happens — visits, trials, sign-ups — but in its own database and without your IP, without an identifier and without cookies: it counts events, not people. That is why you will not see a window asking for your consent.",
+      "Kairo uses three cookies, and all three are strictly necessary: two to keep you signed in as you move between pages, and one so you can try it without signing up. There are no advertising cookies and Kairo sets no cookie belonging to another company. Since 12 December there is one piece that does load from outside —the Google map that appears inside an answer when you ask about a place— and whatever Google keeps inside that frame is its own, not ours: point 4 explains it. Kairo does count what happens — visits, trials, sign-ups — but in its own database and without your IP, without an identifier and without cookies: it counts events, not people. That is why you will not see a window asking for your consent.",
 
     s1: "1. The cookies Kairo uses",
     s1cabeceras: ["Cookie", "What it does", "How long it lasts"],
@@ -203,7 +212,8 @@ const T = {
       "Because the law does not require one for these three cookies. Article 22.2 of Spain's Act 34/2002 (the LSSI) requires your consent for cookies that are not strictly necessary; those needed to provide a service you asked for yourself — signing into your account, or trying Kairo without signing up — are exempt, and they are the only ones we use.",
       "A window whose only option is «I accept» is not a choice, it is a formality. We would rather tell you what there is, which is this page.",
       "**And since 6 November Kairo does count what happens, so we have to say why that changes nothing.** It counts in its own database, not in an outside service, and it counts **events, not people**: what happened — a visit, a trial, a sign-up —, on which page, and which site you came from, the domain only. **No IP address, no visitor identifier and no cookie.** None of that allows following you from page to page or knowing who you are, so there is no personal data to store and no consent to ask for.",
-      "**What would require that window** is something else: analytics that identifies or tracks you, or any third-party piece — a pixel, advertising, a button loaded from another company. There is none of that today. The day there is, the window goes up **before** it is switched on, and this page changes the same day.",
+      "**What would require that window** is something else: analytics that identifies or tracks you, or any third-party piece — a pixel, advertising, a button loaded from another company. **Of analytics and advertising there is still none.**",
+      "**And here we have to correct what this page said until today, because on 12 December a piece from outside appeared.** When you ask about a place or a route, the answer may come with an **embedded Google map**, and that frame is served by Google: whatever it keeps in there, it keeps, not Kairo, and we do not read it. Three things we can tell you: **it does not appear unless you ask for a map** —it is not on the home page or anywhere else on the site—, **it carries nothing of yours** beyond the place searched and, if you gave it, your position rounded to about 100 m, and **it replaces no cookie of ours**: the three in point 1 are still the only ones Kairo sets. If that frame does turn out to need your consent, the consent will be asked before it loads again, and this page will say so the same day.",
     ],
 
     s3: "3. What Kairo stores in your browser that is not a cookie",
@@ -233,6 +243,14 @@ const T = {
       [
         "Google Fonts",
         "The two typefaces are loaded from fonts.googleapis.com, so opening any page means Google receives your IP address. It sets no cookies and does not identify you by name.",
+      ],
+      [
+        "Google Maps (only inside an answer that has a map)",
+        "Since 12 December, an answer about a place or a route may come with an embedded Google map and a button to open it in Google Maps. When it loads, Google receives your IP address, the place searched and, if you gave it, your position rounded to about 100 m. **It is the only piece of the site that loads from another company, and it only appears if you ask for a map.** Unlike the typefaces, a Google frame can keep things of its own inside it; that happens on its domain, not ours, and Kairo neither reads nor writes it.",
+      ],
+      [
+        "OpenStreetMap, OSRM and Wikimedia (your browser does not load them)",
+        "The places, the routes and the map photos are requested by Kairo's server, not by your browser, so they see nothing of you: no IP, no browser, no cookie. They receive what has to be looked up and, for \"near me\" questions, the rounded point to search around.",
       ],
       [
         "And one that is deliberately not on this list: analytics",

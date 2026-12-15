@@ -27,6 +27,60 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 El comentario dice que tu ubicación no se guarda en ningún sitio, y sí se guarda: va dentro del mensaje.** `[origen: constructor 2026-12-15]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy. La política de privacidad y el archivo de conocimiento ya lo cuentan como es, así que no hay nada publicado que mienta. Lo que queda —decidir si se quita o se queda— es tuyo, porque es tu código y es una decisión de producto.
+
+  **Dónde está, línea por línea:**
+
+  | Dónde | Qué dice o qué hace |
+  |---|---|
+  | `api/chat/route.ts:690-692` | el comentario: *"Se usa para esta respuesta y ya: **no se guarda en ningún sitio** ni va al registro"* |
+  | `api/chat/route.ts:772` | mete una fuente `tipo: "mapa"` con **`centro: deMapa.centro`**, que es tu punto redondeado |
+  | `api/chat/route.ts:1144` | guarda esas fuentes en `mensajes.fuentes` |
+  | `0007_fuentes.sql:20` | la columna existe: `add column if not exists fuentes jsonb` |
+
+  **La mitad del comentario es verdad**: no va a `rastro`, no hay tabla de
+  posiciones y la posición exacta no sale nunca del navegador —`chat/page.tsx:107`
+  la redondea a tres decimales, unos 100 m—. Lo que no es verdad es *"en ningún
+  sitio"*: el punto redondeado **vive dentro del mensaje mientras viva la
+  conversación**, y se puede volver a leer abriéndola.
+
+  **Dos arreglos, los dos pequeños, y la elección es de producto**:
+
+  1. **Que no se guarde**: quitar `centro` de la fuente que se escribe —solo de
+     la que se escribe, no de la que se manda al navegador—, y el mapa se sigue
+     pintando igual en el momento. Lo que se pierde: al reabrir la conversación
+     mañana, el mapa ya no sabe dónde estabas, así que una respuesta de *"cerca
+     de mí"* se vuelve a centrar en los sitios y no en ti.
+  2. **Que se guarde y lo diga el comentario**: cambiar esas tres líneas de
+     comentario por la verdad. Es lo que he supuesto hoy en los documentos, y es
+     defendible: es *tu* conversación y el punto es de barrio, no de portal.
+
+  **Lo contestas con una palabra: «quitar» o «dejar».**
+
+- **🟡 La política de cookies decía que no hay ninguna pieza de terceros, y desde el 12-12 la hay: el mapa de Google. ¿Hace falta ventana de consentimiento?** `[origen: constructor 2026-12-15]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy. La página ya no dice lo que no era: cuenta el mapa incrustado, en qué se diferencia de las tipografías, que solo aparece si preguntas por un mapa y que lo que Google guarde ahí dentro es suyo. O sea que **publicarla hoy ya no publicaría algo falso**.
+
+  Lo que queda es una decisión que no es de código y no es mía:
+  **si ese recuadro necesita pedir permiso antes de cargarse.** Los hechos que
+  hay para decidirlo, todos comprobados en el código:
+
+  - El mapa es un `iframe` de `maps.google.com/…&output=embed`
+    (`lib/ia/mapas.ts:320`), y el botón «abrir en Google Maps» es un enlace.
+  - **No está en la portada ni en el resto de la web**: solo aparece dentro de
+    una respuesta que trae mapa, o sea cuando la persona ha preguntado por un
+    sitio o una ruta.
+  - Lo que viaja en él: el sitio buscado y, si la dio, su posición redondeada a
+    unos 100 m.
+  - Kairo no lee ni escribe nada dentro de ese recuadro. Lo que Google guarde
+    ahí lo guarda en **su** dominio.
+
+  **Las dos salidas razonables**: (a) cargar el mapa solo después de un clic en
+  «ver el mapa» —un botón nuestro, que es el patrón que usa medio internet para
+  los vídeos incrustados—, o (b) dejarlo como está y decirlo en la página, que es
+  como está hoy. La (a) la puedo hacer yo en la rama si dices que sí; la (b) ya
+  está escrita.
+
 - **🔴 Los avisos de plazos de Paperwork han dejado de ejecutarse anoche, y el endpoint contesta `ok: true`.** `[origen: guardian 2026-12-13]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno en el código —es tu ruta y tu
   workflow—. Lo nuestro era verlo, y para eso estaba el guardián: esto no lo
@@ -163,7 +217,7 @@ cuenta solo puede bajar.
   Lo que lo cerraría de verdad: que la viñeta del sitio esté en producción —o
   sea, la fusión— y una pasada del banco de pruebas con esa pregunta dentro.
 
-- **🟡 El conector de Maps manda consultas a terceros y puede usar la ubicación del navegador, y el documento de privacidad no lo sabe.** `[origen: guardian 2026-12-13]` `[espera: nosotros]`
+- **~~🟡 El conector de Maps manda consultas a terceros y puede usar la ubicación del navegador, y el documento de privacidad no lo sabe.~~ — HECHA el 15-12.** Escrito en los tres sitios, leyendo el código antes de escribir: la política de privacidad (fila nueva *"Lugares y rutas"* en el apartado 1, tres terceros nuevos en el apartado 4 —OpenStreetMap/OSRM, Google Maps/Places y Wikidata/Wikimedia— y un bloque nuevo *"lo que pasa con tu ubicación, paso a paso"*), la política de cookies (el mapa incrustado es **la primera pieza de la web que carga de otra empresa**, y la página decía que no había ninguna) y `agentes/ia/conocimiento/datos-y-privacidad.md`. Los dos idiomas, 39 y 29 claves cada mitad, `tsc --noEmit` 0. **Y de paso salió un hallazgo que no estaba en la tarea**: el punto redondeado sí se guarda dentro del mensaje. Está justo debajo. `[origen: guardian 2026-12-13]` `[espera: nadie]`
   Anoche montaste un conector de mapas entero: sitios y rutas por
   **OpenStreetMap (Nominatim) y OSRM**, lugares por **Google Places** si hay
   clave, mapa de Google incrustado, y un **conector de ubicación** que usa la

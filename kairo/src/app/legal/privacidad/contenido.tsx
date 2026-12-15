@@ -26,6 +26,23 @@ import { Fuerte, Seccion, Tabla } from "../piezas";
  *     (`api/probar/route.ts`).
  *   - Google Fonts recibe la IP de quien abre cualquier página:
  *     `app/layout.tsx:73-77`.
+ *   - EL MAPA Y TU UBICACIÓN (añadido el 15-12, leyendo el conector que él
+ *     montó el 12-12):
+ *       · La ubicación sale del navegador **redondeada a unos 100 m**:
+ *         `app/(app)/chat/page.tsx:107`, un `Math.round(x * 1000) / 1000`.
+ *       · Solo se pide cuando la frase la necesita: `lib/ia/mapas.ts`,
+ *         `NECESITA_UBICACION`, que es lo que mira el navegador antes de
+ *         pedir el permiso.
+ *       · **Y sí queda guardada una cosa, aunque el comentario del código
+ *         diga que no**: `api/chat/route.ts:772` mete una fuente
+ *         `tipo: "mapa"` con `centro` —tu punto redondeado— y los lugares, y
+ *         la línea 1144 la guarda en `mensajes.fuentes` (columna de la
+ *         migración `0007`). O sea que dura lo que dure la conversación.
+ *         Por eso el apartado 1 lo dice en vez de copiar el comentario.
+ *       · Los terceros y el User-Agent genérico: `lib/ia/mapas.ts:20`
+ *         (`Kairo/1.0`), 229 y 266 (Nominatim), 240-241 (OSRM), 199-204
+ *         (Wikidata y Wikimedia Commons) y `lib/ia/google-places.ts:11,70`
+ *         (la clave se lee de `process.env` y la petición sale del servidor).
  *
  * Y lo que este documento NO hace, que es tan importante:
  *
@@ -46,10 +63,10 @@ const T = {
   es: {
     migas: "Información legal",
     h1: "Política de privacidad",
-    actualizado: "Última actualización: 13 de noviembre de 2026",
+    actualizado: "Última actualización: 15 de diciembre de 2026",
     resumenTitulo: "En una frase",
     resumen:
-      "De un papel que subes se guarda lo que Kairo ha leído y el nombre del archivo, pero no el archivo; las conversaciones se guardan para que puedas volver a ellas; la memoria solo guarda lo que le pides que recuerde; y hay cosas que todavía no podemos afirmarte —cuánto se conserva, si se cifra, y si el proveedor del modelo usa lo que le mandamos para mejorar el suyo—, así que en vez de prometerlas te las contamos como están.",
+      "De un papel que subes se guarda lo que Kairo ha leído y el nombre del archivo, pero no el archivo; las conversaciones se guardan para que puedas volver a ellas; la memoria solo guarda lo que le pides que recuerde; si preguntas por un sitio cerca de ti, tu ubicación sale del navegador redondeada a unos 100 m, se usa para esa respuesta y lo único que queda de ella es el punto del mapa que acompaña al mensaje; y hay cosas que todavía no podemos afirmarte —cuánto se conserva, si se cifra, y si el proveedor del modelo usa lo que le mandamos para mejorar el suyo—, así que en vez de prometerlas te las contamos como están.",
 
     s1: "1. Qué datos se guardan, y cuáles no",
     s1intro:
@@ -85,6 +102,11 @@ const T = {
         "Telegram",
         "Solo si lo enlazas tú: el identificador de tu chat, para poder avisarte de un plazo.",
         "Si no lo enlazas, no hay nada. Y se puede desenlazar.",
+      ],
+      [
+        "Lugares y rutas (mapas)",
+        "La ficha de mapa que acompaña a la respuesta: los sitios que salieron, con su nombre y sus coordenadas, y —si la pregunta usó tu ubicación— el punto redondeado desde el que se buscó. Se guarda dentro del propio mensaje, en su campo de fuentes, así que dura lo que dure la conversación y se va con ella cuando la borras.",
+        "Tu ubicación como dato aparte: no hay ninguna tabla de posiciones, no entra en la medición de uso y nunca se guarda la posición exacta, porque el navegador la redondea a unos 100 m antes de salir de tu dispositivo.",
       ],
       [
         "Medición de uso",
@@ -138,6 +160,25 @@ const T = {
         "Google Fonts",
         "Las dos tipografías se cargan desde sus servidores, así que al abrir cualquier página Google recibe tu dirección IP. No pone cookies.",
       ],
+      [
+        "OpenStreetMap (Nominatim y OSRM)",
+        "Son el buscador de sitios y el calculador de rutas del mapa, y funcionan sin ninguna clave. Reciben lo que hay que buscar —«farmacias», «la Plaza Mayor»— y, en las preguntas de «cerca de mí», el punto redondeado alrededor del que buscar. No reciben tu nombre, ni tu cuenta, ni tu pregunta entera, y Kairo se identifica ante ellos con un nombre genérico, sin nada tuyo dentro.",
+      ],
+      [
+        "Google Maps y Google Places",
+        "El mapa que ves incrustado y el botón de «abrir en Google Maps» los sirve Google, así que al cargarlos recibe tu dirección IP, y en el enlace va el sitio buscado y, si la usaste, tu posición redondeada. Las fichas de los sitios —foto, estrellas, si está abierto— solo se piden a Google Places cuando hay clave puesta, y esa petición sale del servidor de Kairo: la clave no llega nunca a tu navegador.",
+      ],
+      [
+        "Wikidata y Wikimedia Commons",
+        "De ahí salen las fotos de los sitios conocidos. Reciben el identificador del lugar, no nada tuyo; la foto la carga después tu navegador desde sus servidores, así que ven tu dirección IP como cualquier imagen alojada fuera.",
+      ],
+    ],
+    s4ubicTitulo: "Y lo que pasa con tu ubicación, paso a paso",
+    s4ubic: [
+      "**Solo se pide cuando la frase la necesita.** «Farmacias cerca de mí», «cómo llego desde aquí», «dónde estoy». Una pregunta normal no dispara el permiso del navegador: Kairo mira primero si la frase lo pide, y si no lo pide, no se pide nada.",
+      "**La das tú y la puedes negar.** El permiso lo pide el navegador, no Kairo. Si lo niegas, o si tarda más de seis segundos, la pregunta se contesta sin ubicación en vez de quedarse esperando.",
+      "**Sale redondeada a unos 100 m.** Antes de salir de tu dispositivo se recorta a tres decimales, así que lo que viaja es el barrio, no el portal.",
+      "**Se usa para esa respuesta y no se registra.** No hay tabla de posiciones ni histórico de por dónde has estado, y la ubicación no entra en la medición de uso. Lo único que queda es lo que dice el apartado 1: ese punto redondeado, dentro de la ficha de mapa de esa respuesta, mientras conserves la conversación.",
     ],
 
     s5: "5. Si lo que le mandas se usa para entrenar modelos",
@@ -212,10 +253,10 @@ const T = {
   en: {
     migas: "Legal information",
     h1: "Privacy policy",
-    actualizado: "Last updated: 13 November 2026",
+    actualizado: "Last updated: 15 December 2026",
     resumenTitulo: "In one sentence",
     resumen:
-      "From a document you upload we store what Kairo read and the file name, but not the file; conversations are stored so you can come back to them; memory only keeps what you ask it to keep; and there are things we cannot yet promise you —how long data is kept, whether it is encrypted, and whether the model provider uses what we send to improve theirs—, so instead of promising them we tell you how they stand.",
+      "From a document you upload we store what Kairo read and the file name, but not the file; conversations are stored so you can come back to them; memory only keeps what you ask it to keep; if you ask about a place near you, your location leaves the browser rounded to about 100 m, is used for that answer, and all that remains of it is the map point attached to the message; and there are things we cannot yet promise you —how long data is kept, whether it is encrypted, and whether the model provider uses what we send to improve theirs—, so instead of promising them we tell you how they stand.",
 
     s1: "1. What is stored, and what is not",
     s1intro:
@@ -251,6 +292,11 @@ const T = {
         "Telegram",
         "Only if you link it yourself: your chat identifier, so we can warn you about a deadline.",
         "If you do not link it, there is nothing. And it can be unlinked.",
+      ],
+      [
+        "Places and routes (maps)",
+        "The map card that comes with the answer: the places it found, with their names and coordinates, and —if the question used your location— the rounded point it searched around. It is stored inside the message itself, in its sources field, so it lasts as long as the conversation and goes away with it.",
+        "Your location as a separate record: there is no table of positions, it never enters usage measurement, and the exact position is never stored, because the browser rounds it to about 100 m before it leaves your device.",
       ],
       [
         "Usage measurement",
@@ -304,6 +350,25 @@ const T = {
         "Google Fonts",
         "The two typefaces load from their servers, so opening any page gives Google your IP address. It sets no cookies.",
       ],
+      [
+        "OpenStreetMap (Nominatim and OSRM)",
+        "They are the map's place search and route calculator, and they work without any key. They receive what has to be looked up —\"pharmacies\", \"Plaza Mayor\"— and, for \"near me\" questions, the rounded point to search around. They do not receive your name, your account or your full question, and Kairo identifies itself to them with a generic name that carries nothing of yours.",
+      ],
+      [
+        "Google Maps and Google Places",
+        "The embedded map and the \"open in Google Maps\" button are served by Google, so loading them gives Google your IP address, and the link carries the place searched and, if you used it, your rounded position. Place details —photo, stars, open now— are only requested from Google Places when a key is set, and that request leaves from Kairo's server: the key never reaches your browser.",
+      ],
+      [
+        "Wikidata and Wikimedia Commons",
+        "That is where photos of well-known places come from. They receive the place's identifier, nothing of yours; your browser then loads the photo from their servers, so they see your IP address like any image hosted elsewhere.",
+      ],
+    ],
+    s4ubicTitulo: "And what happens with your location, step by step",
+    s4ubic: [
+      "**It is only asked for when the sentence needs it.** \"Pharmacies near me\", \"how do I get there from here\", \"where am I\". An ordinary question does not trigger the browser prompt: Kairo first checks whether the sentence calls for it, and if it does not, nothing is asked.",
+      "**You give it and you can refuse it.** The browser asks for the permission, not Kairo. If you refuse, or if it takes more than six seconds, the question is answered without a location instead of waiting.",
+      "**It leaves rounded to about 100 m.** Before it leaves your device it is cut to three decimals, so what travels is the neighbourhood, not the doorway.",
+      "**It is used for that answer and not logged.** There is no table of positions and no history of where you have been, and the location never enters usage measurement. The only thing that remains is what section 1 says: that rounded point, inside the map card of that answer, for as long as you keep the conversation.",
     ],
 
     s5: "5. Whether what you send is used to train models",
@@ -432,6 +497,14 @@ export function PrivacidadContenido() {
                   <h3 className="text-[14px] font-semibold">{quien}</h3>
                   <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{que}</p>
                 </div>
+              ))}
+            </div>
+            <h3 className="mt-6 text-[14px] font-semibold">{t.s4ubicTitulo}</h3>
+            <div className="mt-3 space-y-3">
+              {t.s4ubic.map((p) => (
+                <p key={p} className="text-[14.5px] leading-relaxed text-muted">
+                  <Fuerte texto={p} />
+                </p>
               ))}
             </div>
           </Seccion>

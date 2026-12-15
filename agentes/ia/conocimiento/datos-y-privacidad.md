@@ -55,6 +55,39 @@ Verificado en `kairo/src/app/api/chat/route.ts`.
   lo que la persona ha pedido que se recuerde. Kairo no va apuntando cosas por
   su cuenta.
 
+## Los mapas y tu ubicación (15-12)
+
+Verificado leyendo el conector que montó el dueño el 12-12: `lib/ia/mapas.ts`,
+`app/(app)/chat/page.tsx` y `api/chat/route.ts`.
+
+- **La ubicación solo se pide cuando la frase la necesita.** `NECESITA_UBICACION`
+  (`mapas.ts`) es la expresión que mira el navegador antes de pedir el permiso:
+  *"cerca de mí"*, *"desde aquí"*, *"dónde estoy"*, *"el más cercano"*. Una
+  pregunta normal no dispara nada.
+- **Sale del navegador redondeada a unos 100 metros.**
+  `chat/page.tsx:107`: `Math.round(p.coords.latitude * 1000) / 1000`. Tres
+  decimales. La posición exacta no llega ni al servidor de Kairo.
+- **Si la niegas o tarda más de 6 s, se contesta sin ella** (el `setTimeout` de
+  6.500 ms de la misma función).
+- **Y una cosa sí queda guardada, aunque un comentario del código diga que no.**
+  El comentario de `api/chat/route.ts:690-692` dice *"se usa para esta respuesta
+  y ya: no se guarda en ningún sitio ni va al registro"*. Lo segundo es cierto
+  —no entra en `rastro`—, pero la línea **772** mete una fuente
+  `tipo: "mapa"` con `centro` (tu punto redondeado) y los lugares, y la **1144**
+  guarda esas fuentes en `mensajes.fuentes`, la columna `jsonb` de la migración
+  `0007`. O sea: **el punto redondeado vive dentro del mensaje mientras viva la
+  conversación**. Así está dicho en el apartado 1 de la política de privacidad,
+  y así hay que decirlo si alguien pregunta.
+- **Los terceros del mapa**: OpenStreetMap (Nominatim, `mapas.ts:229` y `266`),
+  OSRM (`240-241`), Wikidata y Wikimedia Commons para las fotos (`199-204`), y
+  Google Places **solo si hay clave** (`google-places.ts:11` y `70`). El mapa
+  incrustado y el botón de Google Maps los carga el navegador, así que Google ve
+  la IP de quien los abre.
+- **La clave de Google no sale al navegador**: `google-places.ts:11` la lee de
+  `process.env` y las peticiones salen del servidor (`/api/mapa` y
+  `/api/lugar-foto`). Y el `User-Agent` del conector es genérico —`Kairo/1.0
+  (asistente en espanol; contacto via web)`, `mapas.ts:20`—, sin nada personal.
+
 ## Qué puede decir Kairo si le preguntan
 
 En este orden, y sin adornarlo:
