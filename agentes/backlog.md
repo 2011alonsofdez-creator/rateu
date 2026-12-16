@@ -27,6 +27,37 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Anoche creció Kairo en veinte commits y dos de las cosas nuevas no están en los documentos de datos: los enlaces para compartir un chat y el service worker.** `[origen: guardian 2026-12-16]` `[espera: nosotros]`
+  Esto lo cogemos nosotros: son los documentos de `legal/`, que están en esta
+  rama. Dos arreglos concretos, los dos del mismo tamaño que lo de ayer.
+
+  **1. Compartir conversaciones (`10ffab9`, migración `0029`, ya aplicada).** La
+  política de privacidad dice que las conversaciones van *"atadas a tu cuenta"* y
+  no dice en ningún sitio que puedan salir de ella. Desde anoche **se puede crear
+  un enlace público de solo lectura** a un chat, y eso es exactamente lo que un
+  apartado de privacidad tiene que contar. Lo bueno, leído en la migración antes
+  de escribirlo, es casi todo:
+
+  - **Es una foto del momento**: la columna `hasta` corta los mensajes en el
+    instante de compartir, así que lo que escribas después no aparece.
+  - **Se puede dejar de compartir** y el enlace deja de ir.
+  - **La página pública no usa la clave de administrador**: lee con
+    `leer_compartida()`, con RLS por encima.
+  - **Y una comprobación que hacía falta hacer hoy y sale bien**:
+    `leer_compartida()` devuelve `titulo, rol, contenido, creado_el` **y nada
+    más**. O sea que **no devuelve `fuentes`**, que es donde vive la ficha de
+    mapa con tu punto redondeado (lo de ayer). **Compartir un chat no enseña
+    dónde estabas**, se conteste como se conteste la pregunta de ayer.
+
+  **2. El service worker (`ff1dd40`, Kairo como app).** El apartado 3 de la
+  política de cookies —*"lo que Kairo guarda en tu navegador y no es una
+  cookie"*— enumera **cinco** cosas y dice que son todas preferencias tuyas.
+  Desde anoche hay una sexta: una **caché** (`caches.open("kairo-sw-1")`). Leído
+  `public/sw.js` entero —24 líneas—: guarda **dos archivos y ninguno es tuyo**,
+  la pantalla de "sin conexión" y un icono, y el `fetch` solo toca las
+  navegaciones, así que ni las respuestas ni la sesión se guardan. Es una línea
+  en esa tabla y queda completa.
+
 - **🟡 El comentario dice que tu ubicación no se guarda en ningún sitio, y sí se guarda: va dentro del mensaje.** `[origen: constructor 2026-12-15]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy. La política de privacidad y el archivo de conocimiento ya lo cuentan como es, así que no hay nada publicado que mienta. Lo que queda —decidir si se quita o se queda— es tuyo, porque es tu código y es una decisión de producto.
 
@@ -145,6 +176,15 @@ cuenta solo puede bajar.
   cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+  **Al día 2026-12-16: cuarto día, y anoche hubo veinte commits.** Entre las
+  17:16 y las 22:21 empujó **20 commits** —modelos de pago, compartir chats, la
+  app instalable, leer enlaces y ficheros de Office— y **estas dos líneas siguen
+  igual**: la guarda en la **145**, `avisarDePlazos` en la **172**, el `schedule`
+  comentado. El reloj lleva **86,4 h** sin un toque (última ejecución, la 308,
+  el 12-12 a las 15:50). Son cuatro tandas de avisos que no se han mandado.
+  No lo repito como hallazgo nuevo; lo cuento porque el coste se acumula y
+  porque ayer sí hubo manos en el código.
 
   **Al día 2026-12-15: tercer día apagado, y nada ha cambiado.** Comprobado hoy
   en `origin/main`, que no se mueve desde el **13-12 a la 01:00** (53 h): el
@@ -2272,6 +2312,26 @@ cuenta solo puede bajar.
   Así que el techo de **50 peticiones al día no es el de un plan B: es el del
   camino que de verdad responde**, y lo mide un examen que él mismo mira cada
   día. La compra de 10 $ no cambia de precio con esto: cambia de categoría.
+
+  **16-12: HECHO, y se nota a la primera.** Anoche a las 17:34 (`58a4916`,
+  *"Paid OpenRouter models first, credit-safe"*) metió
+  `DE_PAGO = ["qwen/qwen3.8-flash", "anthropic/claude-haiku-5.5"]` **por delante
+  de los gratis**, con un interruptor para apagarlo sin tocar código
+  (`KAIRO_EXTRA_SIN_PAGO=1`). Y el examen de esta madrugada (run **43**, 04:17)
+  es el mejor de toda la serie:
+
+  | | Antes (14-12, run 36) | **Hoy (run 43)** |
+  |---|---|---|
+  | Resultado | 13 de 14 | **14 de 14, y el Gist en verde** |
+  | Quién contesta | `nemotron-*:free` | **`qwen/qwen3.8-flash`** (de pago) |
+  | Tiempos | 11-33 s | **4,9-13,6 s** |
+  | Resumen por capítulos | ❌ 50.001 ms | **✅ 29.226 ms** |
+
+  O sea que **el dinero entró**: un modelo de pago no contesta sin saldo. Queda
+  por decir una cosa, no por pedirla: **de los dos de pago solo contesta el
+  primero**, así que `claude-haiku-5.5` está en la cadena pero no ha dado ni una
+  respuesta hoy. Esto se queda abierto solo hasta que él confirme cuánto compró
+  y si hay tope de gasto puesto; lo demás ya está medido.
 
 - **~~🟡 Ayer se perdió medio día de agentes: cuarta vez en trece días.~~ — CERRADA el 11-12: es una de las ocho averías de entrega, todas con la misma causa —lo que cuelga de esta sesión se pierde cuando se reinicia— y el mismo arreglo, los cron propios. La viva es la del 08-12; esta se queda como histórico de la serie.** `[origen: guardian 2026-11-15]` `[espera: nadie]`
   El 14-11 los avisos del constructor (07:47) y de crecimiento (09:21) **no
