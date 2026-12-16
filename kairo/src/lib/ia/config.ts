@@ -1,6 +1,6 @@
 import type { Level } from "@/lib/mock";
 import type { ModoEdad } from "@/lib/planes";
-import { modelosExtra, partir, proveedorActivo, type Esfuerzo } from "./proveedores";
+import { modelosExtra, pagoPermitido, partir, proveedorActivo, type Esfuerzo } from "./proveedores";
 
 import { CREDITOS_NIVEL } from "@/lib/planes";
 export { NIVELES_POR_PLAN } from "@/lib/planes";
@@ -139,7 +139,9 @@ const FORZADO: Partial<Record<Level, string | undefined>> = {
  *     para que un crío quede menos protegido que ayer.
  */
 export function cadenaDe(nivel: Level, modoEdad: ModoEdad | null): string[] {
-  const forzado = FORZADO[nivel]?.trim();
+  const forzadoCrudo = FORZADO[nivel]?.trim();
+  // Un forzado caro de OpenRouter tampoco pasa el tope de gasto (16-12).
+  const forzado = forzadoCrudo && pagoPermitido(forzadoCrudo) ? forzadoCrudo : undefined;
   /* El proveedor de repuesto va al final de todas las cadenas: es la red
      por si el resto está saturado, no la primera opción. */
   const base = [...CADENAS[nivel], ...modelosExtra()];

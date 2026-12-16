@@ -169,7 +169,20 @@ export function modelosExtra(): string[] {
   if (!tuyos.length) return [];
   const pago = process.env.KAIRO_EXTRA_SIN_PAGO === "1" ? [] : DE_PAGO;
   const todos = [...new Set([...pago, ...(process.env.KAIRO_EXTRA_SOLO === "1" ? tuyos : [...PREFERIDOS, ...tuyos])])];
-  return todos.map((m) => `extra:${m}`);
+  return todos.filter((m) => pagoPermitido(`extra:${m}`)).map((m) => `extra:${m}`);
+}
+
+/* TOPE DE GASTO (16-12). Por OpenRouter solo se usan los gratis (":free")
+   y los de pago BARATOS de DE_PAGO (~0,1 céntimos por respuesta). Uno
+   caro puesto en Vercel (Claude Sonnet, Opus, GPT grande…) se ignora:
+   con Forja contestaba Claude Sonnet, unas 20 veces más caro. Para
+   permitir otros a propósito: KAIRO_EXTRA_CAROS=modelo1,modelo2 en Vercel. */
+export function pagoPermitido(id: string): boolean {
+  const { proveedor, modelo } = partir(id);
+  if (proveedor !== "extra" || modelo.endsWith(":free")) return true;
+  if (DE_PAGO.includes(modelo)) return true;
+  const caros = (process.env.KAIRO_EXTRA_CAROS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return caros.includes(modelo);
 }
 
 /** Un proveedor sin clave puesta no existe: se cae de la cadena y ya está.
