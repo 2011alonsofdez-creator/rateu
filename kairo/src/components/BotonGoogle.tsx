@@ -42,6 +42,10 @@ export function BotonGoogle({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth/callback?volver=${encodeURIComponent(volver)}`,
+        /* Sin esto Google entra solo con la última cuenta que usaste en
+           el navegador, y quien quería entrar con otra acababa en la
+           cuenta de antes. Así siempre pregunta con cuál. */
+        queryParams: { prompt: "select_account" },
       },
     });
 

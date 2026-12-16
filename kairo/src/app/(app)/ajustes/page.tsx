@@ -7,6 +7,7 @@ import { usePerfil } from "@/lib/perfil-cliente";
 import { useCredits } from "@/lib/credits";
 import { NOMBRE_PLAN } from "@/lib/planes";
 import { cerrarSesion, guardarAjustes } from "../actions";
+import { olvidarCuentaLocal } from "@/lib/cuenta-local";
 import { haySonido, ponerSonido, pitido } from "@/lib/sonido";
 import { Bolt, Check, Settings, Shield } from "@/components/Icons";
 import { Telegram } from "@/components/Telegram";
@@ -141,16 +142,10 @@ export default function AjustesPage() {
             {!perfil.demo && (
               <form
                 action={cerrarSesion}
-                /* El borrador sin enviar se guarda en este navegador: al
-                   salir se borra, para que quien entre después con otra
-                   cuenta no vea lo que estabas escribiendo. */
-                onSubmit={() => {
-                  try {
-                    localStorage.removeItem("kairo.borrador");
-                  } catch {
-                    /* sin almacenamiento: no había nada que borrar */
-                  }
-                }}
+                /* Lo que esta cuenta dejó guardado en el navegador (borrador,
+                   votos, búsqueda…) se borra al salir, para que quien entre
+                   después con otra cuenta vea un Kairo nuevo. */
+                onSubmit={olvidarCuentaLocal}
               >
                 <button
                   type="submit"

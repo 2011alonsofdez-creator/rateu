@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { clienteNavegador } from "@/lib/supabase/client";
@@ -13,13 +13,14 @@ import { ModoDemo } from "@/components/ModoDemo";
 
 function Formulario() {
   const { t } = useUi();
-  const router = useRouter();
   const params = useSearchParams();
   /* Solo páginas de Kairo. Sin esto, un enlace con
      ?volver=https://web-falsa.com te mandaba ahí justo después de entrar
      (y esa web te pedía la contraseña "otra vez"). */
   const pedido = params.get("volver") || "/chat";
-  const volver = /^\/(?![\/\\])/.test(pedido) ? pedido : "/chat";
+  /* Y sin la conversación que hubiera abierta (`?c=`): puede ser de la
+     cuenta de antes, y quien entra con otra debe empezar en limpio. */
+  const volver = /^\/(?![\/\\])/.test(pedido) ? pedido.replace(/([?&])c=[^&]*&?/, "$1").replace(/[?&]$/, "") : "/chat";
 
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
@@ -60,8 +61,9 @@ function Formulario() {
     }
 
     // refresh() hace que el layout de servidor vuelva a leer el perfil.
-    router.push(volver);
-    router.refresh();
+    /* Recarga entera, no navegación suave: así no queda nada en memoria
+       de la cuenta que hubiera antes en este navegador. */
+    window.location.assign(volver);
   };
 
   /* Falta confirmar el correo: el enlace se le manda otra vez sin que

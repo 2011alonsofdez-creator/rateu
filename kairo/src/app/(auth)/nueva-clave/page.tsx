@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { clienteNavegador } from "@/lib/supabase/client";
@@ -20,7 +19,6 @@ import { ModoDemo } from "@/components/ModoDemo";
 
 function Formulario() {
   const { t } = useUi();
-  const router = useRouter();
 
   const [pass, setPass] = useState("");
   const [razon, setRazon] = useState<Razon | null>(null);
@@ -61,8 +59,7 @@ function Formulario() {
       return;
     }
 
-    router.push("/chat");
-    router.refresh();
+    window.location.assign("/chat");
   };
 
   if (conEnlace === null) return null;

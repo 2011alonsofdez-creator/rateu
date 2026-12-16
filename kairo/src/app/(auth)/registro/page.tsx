@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { CREDITOS_PLAN } from "@/lib/planes";
@@ -29,7 +28,6 @@ export function edadEn(fecha: string): number | null {
 
 function Formulario() {
   const { t } = useUi();
-  const router = useRouter();
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -101,8 +99,7 @@ function Formulario() {
     apuntar("registro");
 
     if (data.session) {
-      router.push("/chat");
-      router.refresh();
+      window.location.assign("/chat"); // recarga entera: cuenta nueva, Kairo nuevo
       return;
     }
 

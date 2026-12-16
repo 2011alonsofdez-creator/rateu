@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { completarPerfil } from "@/app/(app)/actions";
@@ -12,7 +11,6 @@ import { edadEn } from "../registro/page";
    se deja pasar sin contestar. */
 export default function BienvenidaPage() {
   const { t } = useUi();
-  const router = useRouter();
 
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState("");
@@ -41,8 +39,7 @@ export default function BienvenidaPage() {
       return;
     }
 
-    router.push("/chat");
-    router.refresh();
+    window.location.assign("/chat");
   };
 
   return (

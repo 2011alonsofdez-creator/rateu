@@ -13,6 +13,7 @@ import { gastarCreditos } from "@/app/(app)/actions";
 import { Sidebar } from "@/components/Sidebar";
 import { Logo } from "@/components/Logo";
 import { Menu } from "@/components/Icons";
+import { comprobarCuentaLocal } from "@/lib/cuenta-local";
 
 export function AppShell({
   perfil,
@@ -30,8 +31,18 @@ export function AppShell({
   const { t } = useUi();
   const [open, setOpen] = useState(false);
 
+  /* Si en este navegador estuvo antes otra cuenta, se borra lo que dejó
+     guardado. Va aquí, al pintar y no en un efecto, porque los efectos de
+     los hijos (el Composer lee el borrador) corren antes que los del padre. */
+  useState(() => {
+    if (typeof window !== "undefined" && !perfil.demo) comprobarCuentaLocal(perfil.id);
+  });
+
+  /* La `key` con el id de la cuenta: si cambia de cuenta sin recargar la
+     página, todo lo de dentro (créditos, historial, chat abierto) se
+     monta de cero en vez de arrastrar lo de la cuenta anterior. */
   return (
-    <PerfilProvider perfil={perfil}>
+    <PerfilProvider key={perfil.id} perfil={perfil}>
       {!perfil.demo && <MantenerSesion />}
       <HistorialProvider conversaciones={conversaciones}>
       <CreditsProvider
