@@ -189,10 +189,18 @@ async function buscarHechosAhora(
   // es un seguimiento, si no de la propia pregunta.
   const clave = palabrasClave(seguimiento ? anterior : pregunta);
 
+  /* EL TEMA, SIN LO QUE SE PIDE HACER CON ÉL (16-12). En Wikipedia y en
+     las noticias, "resumen del principito por capítulos" no encuentra
+     nada en español (y saltaba a "The Little Prince" en inglés), y
+     "situación actual de anas andaloussi" tampoco. Se busca "el
+     principito" y "anas andaloussi". */
+  const tema = temaDe(consulta) || consulta;
+  const claveTema = palabrasClave(tema).length ? palabrasClave(tema) : clave;
+
   const antes = Date.now();
-  const quiereWiki = conWiki || corta || seguimiento;
+  const quiereWiki = conWiki || corta || seguimiento || tema !== consulta;
   const sobreAlguien =
-    /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de)/i.test(consulta) ||
+    /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de|situaci[oó]n actual|estado actual|qu[eé] (ha pasado|pasa|le pasa|le ha pasado) con|qu[eé] es de|[uú]ltimas noticias de|qu[eé] hace ahora|ya no sube|dej[oó] de subir|inactiv)/i.test(consulta) ||
     (corta && Boolean(clave.length));
   /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS (6-12): su ficha de Wikidata
      (fundación, sede, empleados, edad, pareja, equipo…). Va en paralelo
@@ -222,16 +230,16 @@ async function buscarHechosAhora(
           .catch(() => null)
       : Promise.resolve(null);
   const libres = Promise.all([
-    noticiasDe(consulta, 5000, sobreAlguien ? 30 : 3).catch(() => []),
+    noticiasDe(tema, 5000, sobreAlguien ? 30 : 3).catch(() => []),
     /* Wikipedia en español y, si no tiene nada, en inglés: de muchos
        youtubers, juegos y productos solo hay artículo en inglés. */
     quiereWiki
-      ? articulosDe(consulta, "es", 5000)
+      ? articulosDe(tema, "es", 5000)
           .catch(() => [])
           .then(async (es) =>
-            es.some((a) => habla(`${a.titulo} ${a.extracto}`, clave))
+            es.some((a) => habla(`${a.titulo} ${a.extracto}`, claveTema))
               ? es
-              : [...es, ...(await articulosDe(consulta, "en", 4000).catch(() => []))],
+              : [...es, ...(await articulosDe(tema, "en", 4000).catch(() => []))],
           )
       : Promise.resolve([]),
     // Buscadores web (DuckDuckGo sin clave; Tavily/Brave si hay) + leer las mejores páginas.
@@ -240,8 +248,8 @@ async function buscarHechosAhora(
        suscriptores y de qué va, que es lo que más se pregunta. */
     sobreAlguien
       ? Promise.all([
-          canalesDe(clave.join(" ") || consulta, clave, 5000).catch(() => []),
-          wikiDeYoutubers(clave, 5000).catch(() => []),
+          canalesDe(claveTema.join(" ") || tema, claveTema, 5000).catch(() => []),
+          wikiDeYoutubers(claveTema, 5000).catch(() => []),
         ]).then(([c, w]) => [...w, ...c])
       : Promise.resolve([]),
   ]);
@@ -1141,4 +1149,22 @@ function leerLoDeClaude(respuesta: unknown): {
   for (const b of bloques) meter(b);
 
   return { texto: texto.trim(), fuentes: fuentes.slice(0, 12), busquedas };
+}
+
+
+/* Lo que se pide hacer con el tema, fuera: "resumen de…", "por capítulos",
+   "situación actual de…", "reseña de…". Queda el tema para buscar. */
+export function temaDe(pregunta: string): string {
+  let t = ` ${pregunta.toLowerCase().replace(/[¿?¡!.,;:"«»]/g, " ")} `;
+  const FUERA = [
+    /\b(hazme|dame|haz|quiero|necesito|me haces|me das|puedes hacer(me)?)\b/g,
+    /\b(un |el |la )?(resumen|res[uú]meme|sinopsis|argumento|rese[nñ]a|cr[ií]tica|an[aá]lisis|opini[oó]n|explicaci[oó]n)( corto| breve| completo| detallado)?( de| del| sobre)?\b/g,
+    /\b(por|cap[ií]tulo a) (cap[ií]tulos?|actos?|tratados?|partes|episodios|temporadas)\b/g,
+    /\b(cu[aá]l es |c[oó]mo est[aá] )?(la )?(situaci[oó]n|estado) actual (de|del)\b/g,
+    /\b(qu[eé] (ha pasado|pasa|le pasa|le ha pasado) con|qu[eé] es de|[uú]ltimas noticias (de|sobre)|qu[eé] hace ahora)\b/g,
+    /\b(para (un |el )?examen|para clase|para estudiar|sin spoilers?|con spoilers?)\b/g,
+  ];
+  for (const re of FUERA) t = t.replace(re, " ");
+  t = t.replace(/^\s*(de|del|sobre)\s+/, " ").replace(/\s+/g, " ").trim();
+  return t.split(" ").length >= 1 && t.length >= 3 ? t : "";
 }
