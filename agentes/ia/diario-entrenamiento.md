@@ -96,6 +96,84 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-16 — Recorte (área 7): una viñeta que sobraba en dos sitios y además mentía cuando Kairo no tiene buscador
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`, **dos líneas menos y nada más**.
+Fuera la viñeta suelta que cerraba `LA FORMA DE UNA BUENA RESPUESTA`:
+
+```
+- Si no sabes algo, dilo. Pero "no sé" no vale para lo que SÍ puedes
+  averiguar: primero miras, y si de verdad no hay forma, entonces lo dices.
+```
+
+**Por qué, y son tres motivos que apuntan al mismo sitio.**
+
+**1. Está en la sección equivocada.** `LA FORMA DE UNA BUENA RESPUESTA` son
+cinco reglas numeradas sobre **la forma**: dónde va la respuesta, cómo se
+ordena la explicación, cuándo es lista y cuándo párrafo, las fuentes, el
+cierre. Y después de la nota de la lectura en voz alta aparecía, suelta y sin
+numerar, una regla que no es de forma sino de **honestidad**. Era la única
+viñeta con guion de una sección de números.
+
+**2. Las dos mitades están dichas en su sitio, y mejor.**
+
+| La mitad | Dónde vive de verdad |
+|---|---|
+| *"si no sabes algo, dilo"* | `NO TE INVENTAS NADA. NUNCA.`: *"una respuesta que suena redonda y es falsa hace más daño que un «no lo sé»"* y *"ante la duda entre callar o inventar, callas"* |
+| *"«no sé» no vale para lo que puedes averiguar: primero miras"* | `BUSCAS ANTES DE CONTESTAR`: *"si lo que te preguntan es de después de tu entrenamiento, o no te suena, **búscalo en vez de suponer: para eso tienes buscador**"* |
+| *"si de verdad no hay forma, entonces lo dices"* | la misma sección: *"si buscas y no encuentras nada sólido, dilo"* |
+
+**3. Y el motivo que la condena: sin buscador, era falsa.** La viñeta estaba en
+el bloque que se manda **siempre**, y `BUSCAS ANTES DE CONTESTAR` **solo se
+manda cuando hay buscador**. O sea que en una respuesta sin buscador Kairo leía
+*"«no sé» no vale para lo que SÍ puedes averiguar: primero miras"* **justo
+encima** de un bloque que dice lo contrario:
+
+```
+SIN INTERNET
+- No tienes forma de consultar internet en esta respuesta.
+```
+
+Mirar, en esa configuración, no se puede. Y lo que esa situación necesita ya
+está escrito, con más cuidado, en la última viñeta de `SIN INTERNET`: *"no te
+escondas detrás del entrenamiento: cuenta lo que sepas, di de cuándo es y dónde
+comprobarlo hoy"*. Eso es la versión correcta de lo mismo para cuando no hay red.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Renderizado con el arnés local, **las dos configuraciones**:
+  **con buscador 369 → 367 líneas**, **sin buscador 348 → 346**, y **145
+  caracteres menos** en las dos (21.748 → 21.603 y 20.293 → 20.148).
+- Y la parte que de verdad importa de un recorte, **que no se haya ido nada**:
+  comprobado frase a frase que siguen apareciendo `NO TE INVENTAS NADA. NUNCA.`,
+  *"ante la duda entre callar o inventar, callas"*, *"hace más daño que un «no lo
+  sé»"* y la nota de la voz alta en **las dos** configuraciones; *"búscalo en vez
+  de suponer"* y *"si buscas y no encuentras nada sólido, dilo"* **solo con
+  buscador**; y *"no te escondas detrás del entrenamiento"* **solo sin él**. Ocho
+  comprobaciones por configuración, dieciséis en total, todas en verde.
+- **Lo que no he comprobado**: que una respuesta real no cambie. Un recorte se
+  defiende midiendo que el texto retirado está dicho en otro sitio, que es lo que
+  he hecho; el banco de pruebas es del área 5 y toca otro día.
+
+**Qué necesito del dueño**: nada. Y el aviso de siempre, medido: esta viñeta
+**existe igual en `main`** (línea 78), así que retirarla añade un choque al único
+archivo en conflicto. Es quitar dos líneas que él no ha tocado desde que se
+escribieron; quedándose con esta rama no pierde nada suyo.
+
+**Lo que vi de paso**:
+- **Dos recetas de `SEGÚN LO QUE TE PIDAN` son casi la misma**: *"Explicar algo
+  para estudiar"* y *"Ayúdame a estudiar / un examen"*, y la segunda empieza
+  literalmente por *"Explica como arriba"*. Se pueden fundir en una con una
+  viñeta extra, pero **no lo he hecho hoy** porque el encabezado de cada receta
+  es también lo que la dispara, y fundirlas sin pensarlo puede dejar sin recetario
+  a quien escriba *"ponme un examen"*. Queda apuntado para el próximo recorte,
+  que es como se encuentran estas cosas.
+- **Y una de anoche que es buena para esta área**: él metió en `IDENTIDAD` el
+  español de España (*"nada de voseo"*, con los ejemplos) y dos viñetas de
+  gráficas en `ARCHIVOS`. Son 18 líneas más en `main`, así que el prompt fusionado
+  va a crecer; que el recorte de hoy vaya en la dirección contraria no es casualidad:
+  es para lo que está el área.
+
 ### 2026-12-15 — Tono (área 6): la regla contra el uniforme existe, producción no la cumple, y se ve en que repite el dato en negrita debajo del dato
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`, una línea de
