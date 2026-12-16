@@ -5,6 +5,7 @@ import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
+import { sinBuscadorDePago } from "@/lib/ia/web-libre";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
 import { hayGoogleMaps } from "@/lib/ia/google-places";
@@ -75,7 +76,7 @@ export async function GET(req: Request) {
       let intentos: Diario["intentos"] = [];
       if (busca && c.busca) {
         const diario: Diario = { modelos: [], intentos: [] };
-        const h = await buscarHechos(c.pregunta, "", "adulto", diario).catch(() => null);
+        const h = await sinBuscadorDePago(() => buscarHechos(c.pregunta, "", "adulto", diario)).catch(() => null);
         encontrado = Boolean(h && c.debe?.test(h.hechos));
         fuentes = (h?.fuentes ?? []).map((f) => f.dominio).slice(0, 8);
         modelo = h?.modelo ?? "";

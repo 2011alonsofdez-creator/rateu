@@ -1,3 +1,4 @@
+import { sinBuscadorDePago } from "@/lib/ia/web-libre";
 import { bloqueSiglas, conSiglasParaBuscar } from "@/lib/ia/siglas";
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
@@ -96,7 +97,7 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
   let hechos: string | undefined;
   let fuentes: string[] = [];
   if (busca) {
-    const h = await buscarHechos(conSiglasParaBuscar(pregunta), contexto, "adulto", { modelos: [], intentos: [] }).catch(() => null);
+    const h = await sinBuscadorDePago(() => buscarHechos(conSiglasParaBuscar(pregunta), contexto, "adulto", { modelos: [], intentos: [] })).catch(() => null);
     hechos = h?.hechos ?? "";
     fuentes = (h?.fuentes ?? []).slice(0, 5).map((f) => f.dominio);
   }

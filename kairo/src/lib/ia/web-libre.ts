@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { Fuente } from "@/lib/tipos";
 import { traerPublica } from "@/lib/red-segura";
 
@@ -84,9 +85,16 @@ const DE_TRAMITES =
   /(tr[aá]mite|\bley\b|multa|hacienda|renta|irpf|\biva\b|aut[oó]nomo|seguridad social|\bparo\b|sepe|\bdgt\b|\bitv\b|\bdni\b|\bnie\b|pasaporte|empadron|cita previa|ayuda|subvenci|\bbono\b|pensi[oó]n|impuesto|\bboe\b|deducci|baja (laboral|por)|n[oó]mina|despido|finiquito|contrato|alquiler|herencia|vacaciones)/i;
 const WEBS_OFICIALES = ["boe.es", "agenciatributaria.gob.es", "seg-social.es", "sepe.es", "dgt.es", "administracion.gob.es", "mites.gob.es", "lamoncloa.gob.es", "ine.es", "bde.es"];
 
+/* LAS PRUEBAS NO GASTAN LA CUOTA DE TAVILY (16-12). Tavily da ~1.000
+   búsquedas gratis al mes, y el control (21) y el examen (17) de cada
+   noche se las comían solos: el 16-12 ya contestaba 432 (cuota agotada).
+   Lo que corre dentro de sinBuscadorDePago() busca solo con lo gratis. */
+const pruebas = new AsyncLocalStorage<boolean>();
+export const sinBuscadorDePago = <T>(fn: () => Promise<T>): Promise<T> => pruebas.run(true, fn);
+
 async function tavily(consulta: string, plazo: number, soloOficial = false): Promise<Resultado[]> {
   const clave = process.env.TAVILY_API_KEY?.trim();
-  if (!clave) return [];
+  if (!clave || pruebas.getStore()) return [];
   try {
     const r = await fetch("https://api.tavily.com/search", {
       method: "POST",
