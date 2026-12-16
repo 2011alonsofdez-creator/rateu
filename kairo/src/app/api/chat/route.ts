@@ -42,6 +42,7 @@ import { tituloDesde } from "@/lib/conversaciones";
 import { tituloChat } from "@/lib/titulo-chat";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { agendaPara, PIDE_AGENDA } from "@/lib/google/calendar";
+import { datosAlDia, esDeDatosAlDia, PIDE_TIEMPO } from "@/lib/ia/al-dia";
 import { recortar } from "@/lib/texto";
 import { faltaColumna } from "@/lib/supabase/compat";
 import type { Level } from "@/lib/mock";
@@ -705,11 +706,8 @@ export async function POST(req: Request) {
         if (esAgenda) {
           enviar({ t: "paso", v: "agenda" });
           const agenda = await agendaPara(supabase, zonaHoraria).catch(() => null);
-          agendaHechos =
-            agenda?.hechos ||
-            (agenda && !agenda.conectado
-              ? "AGENDA: no tiene Google Calendar conectado. Si pregunta por SU agenda, dile en una línea que puede conectarlo en Conectores (menú de la izquierda) para que lo mires tú, y contesta lo que puedas sin inventar eventos."
-              : "");
+          // Sin Calendar conectado no se dice nada: la sección está escondida (16-12).
+          agendaHechos = agenda?.conectado ? agenda.hechos : "";
         }
 
         const anteriorPregunta =
@@ -738,7 +736,13 @@ export async function POST(req: Request) {
           Math.abs(u.lat) <= 90 && Math.abs(u.lon) <= 180
             ? { lat: u.lat, lon: u.lon }
             : null;
-        const mapa = conArchivos || conEnlaces || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
+        /* EL TIEMPO Y EL CAMBIO DE MONEDA (16-12), puestos por defecto como
+           el mapa: datos de verdad de Open-Meteo y del Banco Central Europeo. */
+        const esAlDia = !conArchivos && !conEnlaces && modoBusqueda !== "nunca" && esDeDatosAlDia(ultima);
+        const alDia = esAlDia ? datosAlDia(ultima, ubicacion) : null;
+        if (esAlDia) enviar({ t: "paso", v: PIDE_TIEMPO.test(ultima) ? "tiempo" : "cambio" });
+
+        const mapa = conArchivos || conEnlaces || esAlDia || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
         // "Mirando el mapa…" mientras se sitúa, como hace Gemini.
         const esDeMapa = Boolean(mapa && (pideMapa(ultima, Boolean(ubicacion)) || NECESITA_UBICACION.test(ultima)));
         if (esDeMapa) enviar({ t: "paso", v: "mapa" });
@@ -747,7 +751,7 @@ export async function POST(req: Request) {
            buscando "gimnasios cerca de mí" en la web salían directorios
            de relleno (cercademi24h.com…) y precios genéricos. Solo se busca
            en la web si lo has pedido con "buscar: siempre". */
-        if (hayQueBuscar(modoBusqueda, esDeMapa && modoBusqueda !== "siempre" ? false : pinta, conArchivos)) {
+        if (hayQueBuscar(modoBusqueda, (esDeMapa || esAlDia) && modoBusqueda !== "siempre" ? false : pinta, conArchivos)) {
           enviar({ t: "buscando" });
 
           /* El diario no es para depurar: es para poder DECIR por qué no
@@ -807,6 +811,13 @@ export async function POST(req: Request) {
         }
 
         if (agendaHechos) hechos = [hechos, agendaHechos].filter(Boolean).join("\n\n");
+
+        const deAlDia = alDia ? await alDia : null;
+        if (deAlDia) {
+          hechos = [hechos, deAlDia.hechos].filter(Boolean).join("\n\n");
+          busquedaFallida = false;
+          if (deAlDia.fuentes.length) anadirFuentes(deAlDia.fuentes, []);
+        }
 
         const deMapa = mapa ? await mapa : null;
         if (deMapa) {

@@ -5,6 +5,7 @@ import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
+import { datosAlDia } from "@/lib/ia/al-dia";
 import { sinBuscadorDePago } from "@/lib/ia/web-libre";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
@@ -178,5 +179,14 @@ export async function GET(req: Request) {
       tituloConIA(q).catch(() => null),
     ),
   );
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, resultados });
+  // El tiempo y el cambio de moneda, puestos por defecto (16-12).
+  const [tiempo, cambio] = await Promise.all([
+    datosAlDia("va a llover mañana en Sevilla?", null),
+    datosAlDia("cuantos dolares son 50 euros", null),
+  ]);
+  const alDia = {
+    tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
+    cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
+  };
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, alDia, resultados });
 }

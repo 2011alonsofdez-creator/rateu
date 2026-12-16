@@ -7,6 +7,7 @@ import { apuntar } from "@/lib/rastro";
 import { detectarEncargo } from "@/lib/coworks/detectar";
 import { Suspense, memo, useEffect, useRef, useState } from "react";
 import { NECESITA_UBICACION } from "@/lib/ia/mapas";
+import { PIDE_TIEMPO, lugarDelTiempo } from "@/lib/ia/al-dia";
 import { MapaLugares } from "@/components/MapaLugares";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUi, type Lang, type TKey } from "@/lib/i18n";
@@ -193,7 +194,7 @@ function Chat() {
   const [buscando, setBuscando] = useState(false);
   /* En qué va el Mega-Prompt: preguntando a varios o comparando lo que
      han dicho. Lo manda el servidor, porque es el único que lo sabe. */
-  const [paso, setPaso] = useState<"consultando" | "comparando" | "mapa" | "web" | "agenda" | null>(null);
+  const [paso, setPaso] = useState<"consultando" | "comparando" | "mapa" | "web" | "agenda" | "tiempo" | "cambio" | null>(null);
   const [mente, setMente] = useState<Mente | null>(null);
   /* Id del mensaje que se está escribiendo ahora mismo. Hace falta aparte
      de `busy`, porque `busy` se apaga con la primera palabra y el logo
@@ -619,7 +620,11 @@ function Chat() {
        "cómo llego desde aquí"). El navegador te pide permiso la primera
        vez y luego lo recuerda. No se guarda: va con esta pregunta y ya. */
     const ultimaPregunta = pick([...lista].reverse().find((x) => x.role === "user")?.content ?? { es: "", en: "" }, lang);
-    const ubicacion = NECESITA_UBICACION.test(ultimaPregunta) ? await miUbicacion() : null;
+    // También "¿va a llover?" sin decir dónde: el tiempo de donde estás (16-12).
+    const ubicacion =
+      NECESITA_UBICACION.test(ultimaPregunta) || (PIDE_TIEMPO.test(ultimaPregunta) && !lugarDelTiempo(ultimaPregunta))
+        ? await miUbicacion()
+        : null;
 
     try {
       const pedir = () => fetch("/api/chat", {
@@ -775,6 +780,9 @@ function Chat() {
               enMapa = true;
               setBuscando(false);
               setPaso("mapa");
+            } else if (v === "tiempo" || v === "cambio") {
+              setBuscando(false);
+              setPaso(v);
             } else if (v === "agenda") {
               setBuscando(false);
               setPaso("agenda");

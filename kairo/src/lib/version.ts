@@ -15,7 +15,9 @@
  *   NEXT_PUBLIC_KAIRO_SECCIONES = coworks,team,mentes
  * (las que se pongan ahí, se enseñan) y volver a desplegar. */
 
-export type SeccionExtra = "coworks" | "team" | "mentes";
+/* (16-12) Conectores también, escondida: Maps, ubicación, el tiempo y el
+   cambio de moneda van puestos por defecto, sin que haya que conectar nada. */
+export type SeccionExtra = "coworks" | "team" | "mentes" | "conectores";
 
 const ENCENDIDAS = new Set(
   (process.env.NEXT_PUBLIC_KAIRO_SECCIONES ?? "")
@@ -29,6 +31,6 @@ export const seccionVisible = (s: SeccionExtra): boolean => ENCENDIDAS.has(s);
 
 /** La sección escondida a la que pertenece una ruta, si alguna. */
 export function seccionDeRuta(path: string): SeccionExtra | null {
-  const m = /^\/(coworks|team|mentes)(\/|$)/.exec(path);
+  const m = /^\/(coworks|team|mentes|conectores)(\/|$)/.exec(path);
   return m ? (m[1] as SeccionExtra) : null;
 }
