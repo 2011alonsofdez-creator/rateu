@@ -27,6 +27,22 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔧 El registro de motores lleva seis días sin alimentarse, justo cuando el dato que mide acaba de cambiar de categoría.** `[origen: radar 2026-12-16]` `[espera: nosotros]`
+  `agentes/comprobar/motores-vistos.txt` tiene su último apunte el **10-12** (run
+  32). Desde entonces han pasado los runs 33 a 43, y el 43 —el de esta
+  madrugada— es el que más importa de toda la serie: **las quince respuestas las
+  dio `qwen/qwen3.8-flash`, un modelo DE PAGO**, después de 123 respuestas
+  seguidas dadas por gratuitos con techo de 50 al día.
+
+  El registro existe para contestar una pregunta que ningún otro sitio contesta:
+  **quién contesta de verdad**, que no es lo mismo que qué claves hay. Con seis
+  días de hueco, la respuesta que da hoy es de la época anterior.
+
+  **Qué hay que hacer, y es pequeño**: leer los logs de los runs 33-43 con
+  `gh api`, apuntar una línea por run y nivel —fecha, run, nivel, modelo,
+  de dónde sale, cuántas respuestas— y dejar el total actualizado. Lo recoge el
+  guardián en su comprobación 3, que es quien lo alimenta.
+
 - **~~🟡 Anoche creció Kairo en veinte commits y dos de las cosas nuevas no están en los documentos de datos: los enlaces para compartir un chat y el service worker.~~ — HECHA el 16-12, el mismo día que se abrió.** En la política de privacidad, bloque nuevo al final del apartado 1: *«Y una cosa que puede salir de tu cuenta, pero solo si tú lo pides: compartir un chat»*, cinco puntos, todos leídos antes en el código —qué devuelve `leer_compartida()` (cuatro columnas y ni una más), la foto del momento (`hasta`), los 22 caracteres al azar del `token` (`randomBytes(16).toString("base64url")`), el `robots: { index: false }` de `/c/[token]`, y el `DELETE` que mata el enlace—. En la de cookies, el apartado 3 pasa de **cinco a seis** filas con la caché `kairo-sw-1`, diciendo lo que guarda: dos archivos y ninguno tuyo. Los dos idiomas: 41 claves por mitad en privacidad y 29 en cookies, 8/8 y 9/9 filas en sus tablas, 6/6 en la de cookies. `tsc --noEmit` 0. `[origen: guardian 2026-12-16]` `[espera: nadie]`
   Esto lo cogemos nosotros: son los documentos de `legal/`, que están en esta
   rama. Dos arreglos concretos, los dos del mismo tamaño que lo de ayer.
