@@ -98,7 +98,7 @@ const T = {
 
     s3: "3. Lo que Kairo guarda en tu navegador y no es una cookie",
     s3intro:
-      "La ley trata igual a las cookies y a cualquier otro almacenamiento parecido, así que lo contamos también. Son cinco cosas, todas preferencias tuyas, y **ninguna sale de tu navegador**: no se envían a Kairo ni a nadie.",
+      "La ley trata igual a las cookies y a cualquier otro almacenamiento parecido, así que lo contamos también. Son seis cosas y **ninguna sale de tu navegador**: no se envían a Kairo ni a nadie. Las cinco primeras son preferencias tuyas; la sexta apareció el 15 de diciembre, con Kairo instalable como aplicación, y no guarda nada tuyo.",
     s3cabeceras: ["Qué se guarda", "Para qué", "Cuánto dura"],
     s3filas: [
       ["kairo.theme", "Si prefieres el tema claro u oscuro", "Hasta que borres los datos del navegador"],
@@ -106,6 +106,7 @@ const T = {
       ["kairo.buscar", "Si quieres que Kairo busque en internet", "Hasta que borres los datos del navegador"],
       ["kairo.sonido", "Si los avisos suenan o no", "Hasta que borres los datos del navegador"],
       ["kairo.borrador", "El mensaje que estabas escribiendo, para no perderlo al cambiar de pantalla", "Se borra al cerrar la pestaña"],
+      ["La caché «kairo-sw-1» (solo si instalas la app)", "Guarda DOS archivos, y ninguno es tuyo: la pantalla de «sin conexión» y un icono. Es lo que hace que, al abrir Kairo sin internet, salga un aviso de Kairo en vez de la pantalla del dinosaurio. Ni las respuestas ni tu sesión se guardan ahí: se piden siempre al servidor", "Hasta que desinstales la aplicación o borres los datos del navegador"],
     ],
 
     s4: "4. Lo que ven otras empresas cuando abres Kairo",
@@ -218,7 +219,7 @@ const T = {
 
     s3: "3. What Kairo stores in your browser that is not a cookie",
     s3intro:
-      "The law treats cookies and any similar storage the same way, so we list those too. There are five, all of them your own preferences, and **none of them leaves your browser**: they are not sent to Kairo or to anyone else.",
+      "The law treats cookies and any similar storage the same way, so we list those too. There are six, and **none of them leaves your browser**: they are not sent to Kairo or to anyone else. The first five are your own preferences; the sixth appeared on 15 December, when Kairo became installable as an app, and it holds nothing of yours.",
     s3cabeceras: ["What is stored", "What for", "How long it lasts"],
     s3filas: [
       ["kairo.theme", "Whether you prefer the light or dark theme", "Until you clear your browser data"],
@@ -226,6 +227,7 @@ const T = {
       ["kairo.buscar", "Whether you want Kairo to search the web", "Until you clear your browser data"],
       ["kairo.sonido", "Whether notifications make a sound", "Until you clear your browser data"],
       ["kairo.borrador", "The message you were writing, so you do not lose it when changing screen", "Deleted when you close the tab"],
+      ["The \"kairo-sw-1\" cache (only if you install the app)", "It holds TWO files, neither of them yours: the \"no connection\" screen and an icon. It is what makes Kairo show its own notice instead of the dinosaur page when you open it with no internet. Neither answers nor your session are kept there: they are always requested from the server", "Until you uninstall the app or clear the browser data"],
     ],
 
     s4: "4. What other companies see when you open Kairo",

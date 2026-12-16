@@ -115,6 +115,15 @@ const T = {
       ],
     ],
 
+    s1compartirTitulo: "Y una cosa que puede salir de tu cuenta, pero solo si tú lo pides: compartir un chat",
+    s1compartir: [
+      "**Desde el 15 de diciembre puedes crear un enlace de solo lectura** a una conversación y pasárselo a quien quieras. Mientras no lo crees, no existe: una conversación no sale de tu cuenta por su cuenta.",
+      "**Quien abra el enlace ve el título y los mensajes, y nada más**: ni tu nombre, ni tu correo, ni tus archivos, ni ninguna otra conversación tuya. Y esto no es una promesa de redacción: la página pública lee con una función de la base de datos que **solo devuelve cuatro cosas** —el título, quién habla, el texto y la fecha—, así que no se le puede pedir más aunque se quiera. Por eso tampoco viaja el mapa de una respuesta de «cerca de mí»: el punto del que habla la fila de los mapas se queda fuera.",
+      "**Es una foto del momento en que pulsas Compartir.** Lo que escribas después no aparece en el enlace. Si vuelves a pulsar, ese mismo enlace pasa a enseñar también lo nuevo.",
+      "**La dirección no se puede adivinar** —veintidós caracteres al azar— y la página **pide a los buscadores que no la indexen**, así que no aparece en Google. Aun así, es un enlace público y no un permiso por persona: quien lo tenga puede pasarlo.",
+      "**Puedes dejar de compartir cuando quieras**, y el enlace deja de funcionar en ese momento.",
+    ],
+
     s2: "2. Para qué se usa cada cosa",
     s2cuerpo: [
       "**Para prestarte el servicio que has pedido.** Guardar la conversación es lo que te deja volver a ella; guardar lo leído de un papel es lo que te deja consultarlo sin volver a subirlo; guardar un Co-Work es lo que permite que se ejecute mañana a su hora sin que estés delante.",
@@ -305,6 +314,15 @@ const T = {
       ],
     ],
 
+    s1compartirTitulo: "And one thing that can leave your account, but only if you ask for it: sharing a chat",
+    s1compartir: [
+      "**Since 15 December you can create a read-only link** to a conversation and pass it to whoever you want. Until you create it, it does not exist: a conversation never leaves your account on its own.",
+      "**Whoever opens the link sees the title and the messages, and nothing else**: not your name, not your email, not your files, not any other conversation of yours. And this is not a drafting promise: the public page reads through a database function that **returns only four things** —the title, who is speaking, the text and the date— so it cannot be asked for more even if someone wanted to. That is also why the map of a \"near me\" answer does not travel: the point described in the maps row stays behind.",
+      "**It is a snapshot of the moment you press Share.** What you write afterwards does not appear in the link. If you press again, that same link then also shows the newer messages.",
+      "**The address cannot be guessed** —twenty-two random characters— and the page **asks search engines not to index it**, so it does not show up in Google. Even so, it is a public link and not a per-person permission: whoever has it can pass it on.",
+      "**You can stop sharing whenever you want**, and the link stops working at that moment.",
+    ],
+
     s2: "2. What each thing is used for",
     s2cuerpo: [
       "**To provide the service you asked for.** Storing the conversation is what lets you return to it; storing what was read from a document is what lets you consult it without uploading it again; storing a Co-Work is what lets it run tomorrow at its hour without you being there.",
@@ -467,6 +485,14 @@ export function PrivacidadContenido() {
           <Seccion titulo={t.s1}>
             <p className="mt-3 text-[14.5px] leading-relaxed text-muted">{t.s1intro}</p>
             <Tabla cabeceras={t.s1cabeceras} filas={t.s1filas} />
+            <h3 className="mt-6 text-[14px] font-semibold">{t.s1compartirTitulo}</h3>
+            <div className="mt-3 space-y-3">
+              {t.s1compartir.map((p) => (
+                <p key={p} className="text-[14.5px] leading-relaxed text-muted">
+                  <Fuerte texto={p} />
+                </p>
+              ))}
+            </div>
           </Seccion>
 
           <Seccion titulo={t.s2}>
