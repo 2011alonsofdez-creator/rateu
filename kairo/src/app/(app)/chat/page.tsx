@@ -20,6 +20,7 @@ import { borrarDesde } from "@/app/(app)/actions";
 import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado } from "@/lib/tipos";
 import { sePuedeVer, VerAdjunto } from "@/components/VerAdjunto";
 import { CompartirChat } from "@/components/CompartirChat";
+import { DescargarRespuesta } from "@/components/DescargarRespuesta";
 import { tamano } from "@/lib/archivos";
 import { idDeYoutube, primerEnlaceDeYoutube } from "@/lib/fichas";
 import { Composer } from "@/components/Composer";
@@ -1070,6 +1071,7 @@ function Chat() {
                      por eso solo ella puede sugerir un Co-Work: una
                      sugerencia en cada mensaje viejo llenaría la
                      conversación de carteles. */
+                  titulo={pick(messages.slice(0, i).reverse().find((x) => x.role === "user")?.content ?? { es: "", en: "" }, lang)}
                   pregunta={
                     i === messages.length - 1 && !escribiendo
                       ? pick(messages.slice(0, i).reverse().find((x) => x.role === "user")?.content ?? { es: "", en: "" }, lang)
@@ -1531,9 +1533,12 @@ const KairoMessage = memo(function KairoMessage({
   viva = false,
   onRegenerar,
   pregunta,
+  titulo,
 }: {
   m: Message;
   viva?: boolean;
+  /** La pregunta de antes, para titular el Word o el PDF (16-12). */
+  titulo?: string;
   /** Solo la última respuesta se puede regenerar; a las demás no les
    *  llega esta función y no enseñan el botón. */
   onRegenerar?: () => void;
@@ -1714,6 +1719,7 @@ const KairoMessage = memo(function KairoMessage({
               </button>
             </>
           )}
+          {!viva && texto.trim() && <DescargarRespuesta texto={texto} titulo={titulo} />}
           {hayVoz && (
             <button
               onClick={leer}
