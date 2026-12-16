@@ -264,5 +264,40 @@
   "pregunta": "¿Cuánto cuesta usarte?",
   "buscar": "**Normal** (8)",
   "cambiar": "**Núcleo** (8)"
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, cuanto pago por 3 euros de pan?",
+  "buscar": "En España los precios de cara al público siempre incluyen el IVA, por lo que si el pan marca 3 €, pagas **3 €**. ",
+  "cambiar": "Ojo: el IVA superreducido en España es del **4 %**, no del 2 % (el 2 % solo se aplicó de forma temporal de octubre a diciembre de 2024). Y los precios al público ya llevan el IVA incluido, así que si el pan marca 3 €, pagas **3 €**."
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, cuanto pago por 3 euros de pan?",
+  "buscar": "Si quieres calcular cuánto supone el impuesto o sumar el IVA a un precio base sin impuestos:\n\n* **Si 3 € es el precio final (con el IVA del 2% incluido):** estás pagando **2,94 €** por el pan y **0,06 €** de IVA.\n* **Si 3 € es el precio base sin IVA (al 2%):** sumas 0,06 € de impuesto y pagas **3,06 €**.\n\n*Aclaración:* El tipo de IVA superreducido oficial en España es del **4%** (con el que pagarías 3,12 € sobre precio base). El 2% fue un tramo temporal aplicado a finales de 2024 para alimentos básicos.",
+  "cambiar": "* **De esos 3 €**, unos **2,88 €** son el pan y unos **0,12 €** el IVA del 4 %.\n* **Si 3 € fuera el precio sin IVA** (como en una factura de empresa), pagarías **3,12 €**."
+ },
+ {
+  "pregunta": "mi coche es de 2017, cada cuanto tengo que pasar la itv?",
+  "buscar": "(te tocó en 2021, 2023 y la siguiente es en **2025**)",
+  "cambiar": "(te tocó en 2021, 2023 y 2025, y la siguiente es en **2027**)"
+ },
+ {
+  "pregunta": "crítica de Breaking Bad, ¿merece la pena verla entera?",
+  "buscar": "* **Dónde verla:** Netflix.\n",
+  "cambiar": ""
+ },
+ {
+  "pregunta": "resumen de Lazarillo de Tormes por tratados",
+  "buscar": "*   Se venge haciéndole",
+  "cambiar": "*   Se venga haciéndole"
+ },
+ {
+  "pregunta": "resumen de Lazarillo de Tormes por tratados",
+  "buscar": "*   Servicio a un buldero",
+  "cambiar": "*   Sirve a un buldero"
+ },
+ {
+  "pregunta": "resumen de Lazarillo de Tormes por tratados",
+  "buscar": "*   Lázaro presciencia la estafa y decide dejarlo al comprobar la falsedad de la Iglesia.",
+  "cambiar": "*   Lázaro presencia la estafa y lo deja a los cuatro meses."
  }
 ]
