@@ -41,6 +41,7 @@ import { construirPrompt } from "@/lib/ia/prompt";
 import { tituloDesde } from "@/lib/conversaciones";
 import { tituloChat } from "@/lib/titulo-chat";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
+import { agendaPara, PIDE_AGENDA } from "@/lib/google/calendar";
 import { recortar } from "@/lib/texto";
 import { faltaColumna } from "@/lib/supabase/compat";
 import type { Level } from "@/lib/mock";
@@ -696,10 +697,25 @@ export async function POST(req: Request) {
         /* Si te están corrigiendo ("te equivocas", "eso no existe") y lo
            de antes era de buscar, se vuelve a buscar: decidir quién tiene
            razón se hace con datos, no con memoria. Ver replica.ts. */
+        /* TU AGENDA (16-12): con Google Calendar conectado y una pregunta
+           de agenda ("¿qué tengo mañana?"), se lee el calendario y va como
+           datos. Para eso no se busca en internet. */
+        let agendaHechos = "";
+        const esAgenda = !conArchivos && !conEnlaces && PIDE_AGENDA.test(ultima);
+        if (esAgenda) {
+          enviar({ t: "paso", v: "agenda" });
+          const agenda = await agendaPara(supabase, zonaHoraria).catch(() => null);
+          agendaHechos =
+            agenda?.hechos ||
+            (agenda && !agenda.conectado
+              ? "AGENDA: no tiene Google Calendar conectado. Si pregunta por SU agenda, dile en una línea que puede conectarlo en Conectores (menú de la izquierda) para que lo mires tú, y contesta lo que puedas sin inventar eventos."
+              : "");
+        }
+
         const anteriorPregunta =
           [...historial.slice(0, -1)].reverse().find((m) => m.rol === "user")?.texto ?? "";
         const pinta =
-          modoBusqueda === "nunca" || conArchivos || conEnlaces
+          modoBusqueda === "nunca" || conArchivos || conEnlaces || Boolean(agendaHechos)
             ? false
             : (replica && Boolean(anteriorPregunta) && veredicto(anteriorPregunta) !== "no") ||
               /* "¿solo o con vox?", "¿y cuántos escaños?": seguir hablando
@@ -789,6 +805,8 @@ export async function POST(req: Request) {
             enviar({ t: "sin_busqueda", motivo: porCuota ? "cuota" : "otro" });
           }
         }
+
+        if (agendaHechos) hechos = [hechos, agendaHechos].filter(Boolean).join("\n\n");
 
         const deMapa = mapa ? await mapa : null;
         if (deMapa) {

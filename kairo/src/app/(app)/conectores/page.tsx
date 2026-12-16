@@ -4,6 +4,8 @@ import { useUi } from "@/lib/i18n";
 import { Section } from "@/components/Section";
 import { Plug } from "@/components/Icons";
 import { BotonAunNo } from "@/components/AunNo";
+import { ConectarGoogle } from "@/components/ConectarGoogle";
+import { Suspense } from "react";
 
 /* Los que ya funcionan. No piden permiso ni cuenta: Kairo los usa solo
    cuando la pregunta lo necesita (12-12). */
@@ -25,7 +27,6 @@ const ACTIVOS = [
 const SERVICES = [
   { e: "📁", n: "Google Drive", es: "Leer y crear documentos", en: "Read and create documents" },
   { e: "✉️", n: "Gmail", es: "Buscar y redactar correos", en: "Search and draft emails" },
-  { e: "📅", n: "Google Calendar", es: "Ver la agenda y crear eventos", en: "See your agenda and create events" },
   { e: "🐙", n: "GitHub", es: "Leer repositorios y proponer cambios", en: "Read repos and propose changes" },
 ];
 
@@ -59,6 +60,12 @@ export default function ConectoresPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-2">
+        <Suspense fallback={null}>
+          <ConectarGoogle es={es} />
+        </Suspense>
       </div>
 
       <h3 className="mb-3 mt-6 text-[13px] font-semibold text-faint">{es ? "Próximamente" : "Coming soon"}</h3>

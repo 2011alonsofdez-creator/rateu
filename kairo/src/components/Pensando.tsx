@@ -51,7 +51,8 @@ const BUSCANDO: TKey[] = [
    clavado en la última frase (parece colgado), van rotando estas. */
 const ESPERA_LARGA: TKey[] = ["pensar.unaVuelta", "pensar.afinando", "pensar.casi"];
 
-const PASOS: Record<"consultando" | "comparando" | "mapa" | "web", TKey[]> = {
+const PASOS: Record<"consultando" | "comparando" | "mapa" | "web" | "agenda", TKey[]> = {
+  agenda: ["pensar.mirandoAgenda"],
   /* Leyendo un enlace que has pegado (15-12). */
   web: ["pensar.abriendoWeb", "pensar.leyendoWeb"],
   /* Conector de mapas (12-12): lo que de verdad hace, en orden. */
@@ -228,7 +229,7 @@ export function Pensando({
   /** Está buscando en internet antes de contestar. */
   buscando?: boolean;
   /** En qué punto va el Mega-Prompt, si es un Mega-Prompt. */
-  paso?: "consultando" | "comparando" | "mapa" | "web" | null;
+  paso?: "consultando" | "comparando" | "mapa" | "web" | "agenda" | null;
   /** El nivel que ha elegido Kairo solo. Sin esto, no se enseña nada:
    *  decirte "Normal" cuando lo has puesto tú es ruido. */
   elegido?: Level;
