@@ -163,9 +163,17 @@ export async function cambioDeMoneda(pregunta: string): Promise<{ hechos: string
   const monedas = monedasDe(pregunta);
   if (!pideCambio(pregunta, monedas.length)) return null;
   // Con una sola moneda: contra el euro (o, si es el euro, contra el dólar).
-  const [de, a] =
+  const numero = pregunta.match(/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/);
+  const cantidadTxt = numero?.[1];
+  /* La moneda de la cantidad es la que va justo detrás del número:
+     "¿cuántos dólares son 50 euros?" → 50 EUR a USD, no al revés. */
+  let [de, a] =
     monedas.length >= 2 ? [monedas[0], monedas[1]] : monedas[0] === "EUR" ? ["EUR", "USD"] : [monedas[0], "EUR"];
-  const cantidadTxt = pregunta.match(/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/)?.[1];
+  if (numero && monedas.length >= 2) {
+    const detras = pregunta.slice((numero.index ?? 0) + numero[0].length, (numero.index ?? 0) + numero[0].length + 25);
+    const suya = monedasDe(detras)[0];
+    if (suya && monedas.includes(suya)) [de, a] = [suya, monedas.find((m) => m !== suya)!];
+  }
   const cantidad = cantidadTxt ? Number(cantidadTxt.replace(/[.\s](?=\d{3}\b)/g, "").replace(",", ".")) : 1;
 
   const pedir = async (base: string) => {
