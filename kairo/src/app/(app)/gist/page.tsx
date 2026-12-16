@@ -125,6 +125,7 @@ debajo.`,
    afirmar lo que no sabe. */
 const POR_QUE: Record<string, string> = {
   enlace_no_valido: "gist.badUrl",
+  red_social: "gist.redSocial",
   sin_clave: "gist.noKey",
   sin_creditos: "gist.noCredits",
   demo: "app.sinIa",

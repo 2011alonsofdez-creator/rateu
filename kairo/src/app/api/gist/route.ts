@@ -60,6 +60,17 @@ export async function POST(req: Request) {
 
   const tipo = tipoDeUrl(url);
   if (!tipo) return fallo(400, "enlace_no_valido");
+  /* (16-12) Vídeos de TikTok, Instagram, Facebook o X: ningún modelo los
+     puede ver desde el enlace (solo YouTube, con Gemini), y la página
+     sin sesión no trae nada útil. Se dice claro, sin gastar créditos. */
+  try {
+    const host = new URL(url).hostname.replace(/^(www|m|vm|vt)\./, "");
+    if (/^(tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/i.test(host)) {
+      return fallo(400, "red_social");
+    }
+  } catch {
+    /* lo valida tipoDeUrl */
+  }
 
   /* El enlace de un vídeo, en limpio antes de nada. Lo que se pega lleva
      el minuto por el que iba y de dónde salió el clic, y eso estropea
