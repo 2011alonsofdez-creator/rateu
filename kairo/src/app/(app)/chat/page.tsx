@@ -816,6 +816,9 @@ function Chat() {
               router.replace(`/chat?c=${id}`, { scroll: false });
               router.refresh(); // que salga ya en la barra lateral
             }
+          } else if (ev.t === "titulo") {
+            // El título corto de la conversación (16-12): que salga ya en la barra.
+            router.refresh();
           } else if (ev.t === "creditos") {
             sincronizar(Number(ev.creditos ?? 0), Number(ev.creditosExtra ?? 0));
           } else if (ev.t === "texto") {

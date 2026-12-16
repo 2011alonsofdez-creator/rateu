@@ -4,6 +4,7 @@ import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
+import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
 import { hayGoogleMaps } from "@/lib/ia/google-places";
@@ -170,5 +171,11 @@ export async function GET(req: Request) {
     const { data: filas, error } = await anonimo.rpc("leer_compartida", { p_token: "enlace-de-prueba-que-no-existe" });
     compartir = error ? `ERROR: ${error.code ?? ""} ${error.message.slice(0, 120)}` : `ok (${Array.isArray(filas) ? filas.length : "?"} filas)`;
   }
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, resultados });
+  // El título corto de los chats (16-12).
+  const titulos = await Promise.all(
+    ["cuantos fps necesito pa jugar bien al fortnite", "me ha llegado una multa de la dgt por ir a 70 en una via de 50 q hago", "resumen del principito por capitulos"].map((q) =>
+      tituloConIA(q).catch(() => null),
+    ),
+  );
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, resultados });
 }

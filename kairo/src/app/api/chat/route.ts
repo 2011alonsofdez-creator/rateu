@@ -40,6 +40,7 @@ import { apartar, disponible } from "@/lib/ia/cuarentena";
 import { construirPrompt } from "@/lib/ia/prompt";
 import { tituloDesde } from "@/lib/conversaciones";
 import { tituloChat } from "@/lib/titulo-chat";
+import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { recortar } from "@/lib/texto";
 import { faltaColumna } from "@/lib/supabase/compat";
 import type { Level } from "@/lib/mock";
@@ -614,6 +615,12 @@ export async function POST(req: Request) {
       /* Lo que pide Code no es una conversación: va a su propio historial
          ("Tus apps"). Guardarlo aquí llenaba la lista de chats de
          "Hazme una app web de…" y "Estabas escribiendo un…". */
+      /* El título de tres palabras (16-12): se pide a la vez que la
+         respuesta, solo en un chat nuevo, y se pone al acabar. */
+      const tituloNuevo =
+        cuerpo?.para !== "code" && !conversacionPedida
+          ? tituloConIA(String(entradas[entradas.length - 1]?.texto ?? "")).catch(() => null)
+          : null;
       const abriendo = cuerpo?.para === "code"
         ? Promise.resolve(null)
         : abrirConversacion(
@@ -1193,6 +1200,16 @@ export async function POST(req: Request) {
           }
         } catch (e) {
           console.error("[kairo] fallo al guardar:", e instanceof Error ? e.message : e);
+        }
+
+        try {
+          const titulo = tituloNuevo ? await tituloNuevo : null;
+          if (titulo && conversacion?.nueva) {
+            const { error } = await supabase.from("conversaciones").update({ titulo }).eq("id", conversacion.id);
+            if (!error) enviar({ t: "titulo", id: conversacion.id, v: titulo });
+          }
+        } catch {
+          /* se queda el título de las reglas */
         }
 
         try {
