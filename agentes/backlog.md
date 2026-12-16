@@ -942,6 +942,13 @@ cuenta solo puede bajar.
   "Kairo está contestando con el repuesto".
 
 - **🟡 La fusión estuvo lista y sin conflictos ayer a las 07:54. Duró menos de doce horas, y parte del conflicto de hoy lo puse yo.** `[origen: guardian 2026-12-05]` `[espera: dueño]`
+  **Al día 2026-12-16: los archivos en conflicto suben de uno a dos.** Medido
+  después de empujar lo de hoy: `prompt.ts` sigue con **cuatro** choques y se le
+  une **`kairo/src/app/precios/page.tsx`**, que tocó él anoche en los 20 commits.
+  Llevaba desde el 10-12 en un solo archivo. Y el prompt fusionado va a crecer:
+  sus cambios de anoche en `prompt.ts` son **18 líneas más** (el español de
+  España en `IDENTIDAD` y dos viñetas de gráficas en `ARCHIVOS`).
+
   **El trozo que no te espera**: sí lo hay, y es lo que llevamos haciendo: no tocar texto de producto en la rama, y resolver por adelantado los choques de texto del prompt (las citas el 08-12, la regla duplicada el 09-12). Fusionar es tuyo.
   Ayer el constructor fusionó `main` en la rama a mano y dejó `origin/main`
   como **antepasado** de ella: avance directo, cero conflictos, nada que

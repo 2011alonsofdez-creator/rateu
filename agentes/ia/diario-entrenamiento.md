@@ -155,10 +155,17 @@ comprobarlo hoy"*. Eso es la versión correcta de lo mismo para cuando no hay re
   defiende midiendo que el texto retirado está dicho en otro sitio, que es lo que
   he hecho; el banco de pruebas es del área 5 y toca otro día.
 
-**Qué necesito del dueño**: nada. Y el aviso de siempre, medido: esta viñeta
-**existe igual en `main`** (línea 78), así que retirarla añade un choque al único
-archivo en conflicto. Es quitar dos líneas que él no ha tocado desde que se
-escribieron; quedándose con esta rama no pierde nada suyo.
+**Qué necesito del dueño**: nada. Y el aviso de siempre, **medido después de
+empujar, que es como manda contarlo el protocolo, y me corrijo a mí mismo**: esta
+viñeta existe igual en `main` (línea 78), así que al escribir esto di por hecho
+que retirarla añadía un choque. **No lo añade**: cae dentro de uno que ya existía
+y `prompt.ts` sigue con **cuatro**. Es quitar dos líneas que él no ha tocado desde
+que se escribieron; quedándose con esta rama no pierde nada suyo.
+
+**Y la cuenta de después del push trae una cosa que no es mía y hay que decir:
+los archivos en conflicto han pasado de UNO a DOS.** Se une
+`kairo/src/app/precios/page.tsx`, porque anoche lo tocó él. Lo apunto en la tarea
+de la fusión; aquí queda por si alguien lee esta entrada buscando por qué subió.
 
 **Lo que vi de paso**:
 - **Dos recetas de `SEGÚN LO QUE TE PIDAN` son casi la misma**: *"Explicar algo
