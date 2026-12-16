@@ -27,6 +27,7 @@ import { esReplica } from "@/lib/ia/replica";
 import { esSeguimiento } from "@/lib/ia/buscar";
 import { NECESITA_UBICACION, datosDeMapa, pideMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
+import { bloqueSiglas, conSiglasParaBuscar } from "@/lib/ia/siglas";
 import { veredicto } from "@/lib/ia/ahora";
 import { hayQueBuscar, modoValido } from "@/lib/buscar-modo";
 import { detectarRecuerdo, RECUERDOS_EN_PROMPT, mismoRecuerdo } from "@/lib/memoria";
@@ -731,7 +732,8 @@ export async function POST(req: Request) {
              nada" se leen igual en pantalla. */
           const diario: Diario = { modelos: [], intentos: [] };
           const hallazgo = await buscarHechos(
-            ultima,
+            // (16-12) Con las siglas explicadas: "fps" → fotogramas por segundo.
+            conSiglasParaBuscar(ultima),
             contexto,
             perfil.modo_edad,
             diario,
@@ -796,6 +798,7 @@ export async function POST(req: Request) {
            todos los modelos de la cadena pueden buscar en internet, y
            decirle a uno que no puede que tiene buscador es pedirle que
            se invente lo que no ha consultado. */
+        const siglas = bloqueSiglas(String(pregunta?.texto ?? ""));
         const promptPara = (candidato: string) =>
           construirPrompt({
             modoEdad: perfil.modo_edad,
@@ -810,7 +813,7 @@ export async function POST(req: Request) {
             busquedaFallida,
             recuerdos,
             replica,
-          });
+          }) + siglas;
 
         /* El Mega-Prompt: varios cerebros a la vez.
          *

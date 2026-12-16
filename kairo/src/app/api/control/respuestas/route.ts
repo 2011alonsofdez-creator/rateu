@@ -1,3 +1,4 @@
+import { bloqueSiglas, conSiglasParaBuscar } from "@/lib/ia/siglas";
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
 import { resumir } from "@/lib/ia/gist";
@@ -63,6 +64,11 @@ const EXAMEN: Pregunta[] = [
     debe: /\bseto\b/i,
     noDebe: /^[^.\n]*\bnogal/i,
   },
+  // Abreviaturas (16-12): "fps" se contestó con una lista de modelos de IA.
+  { p: "q son los fps", debe: /(fotogramas|im[aá]genes|frames) por segundo/i, noDebe: /modelos? de (IA|inteligencia artificial)/i },
+  { p: "cuanta ram necesito pa jugar", debe: /\b(8|16|32)\s?GB\b/i },
+  // Comparar dos cosas (16-12): tiene que salir una tabla.
+  { p: "diferencias entre ps5 y xbox series x", debe: /\n\s*\|.*\|.*\n\s*\|[\s:|-]+\|/ },
   { p: "qn gano las elecciones generales de 2026 en españa", debe: /\b(PP|Partido Popular)\b/, noDebe: /(mayor[ií]a absoluta (él solo|en solitario|por s[ií] solo)|\bPP\b (obtuvo|logr[oó]|consigui[oó]|sac[oó]|gan[oó] con)[^.\n]{0,20}\b1[89]\d escaños)/i },
 ];
 
@@ -90,11 +96,11 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
   let hechos: string | undefined;
   let fuentes: string[] = [];
   if (busca) {
-    const h = await buscarHechos(pregunta, contexto, "adulto", { modelos: [], intentos: [] }).catch(() => null);
+    const h = await buscarHechos(conSiglasParaBuscar(pregunta), contexto, "adulto", { modelos: [], intentos: [] }).catch(() => null);
     hechos = h?.hechos ?? "";
     fuentes = (h?.fuentes ?? []).slice(0, 5).map((f) => f.dominio);
   }
-  const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" });
+  const sistema = construirPrompt({ modoEdad: "adulto", tono: "cercano", nivel, hechos, zonaHoraria: "Europe/Madrid" }) + bloqueSiglas(pregunta);
   /* Con ?modelo=… se examina UN modelo de OpenRouter concreto, para
      probar los gratis nuevos antes de meterlos en Kairo. */
   const encargo = encargoDe(pregunta);
