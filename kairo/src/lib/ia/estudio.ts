@@ -174,11 +174,12 @@ export async function estudiar(
         sistema: SISTEMAS[tipo],
         mensajes: [{ rol: "user", texto: pedido, adjuntos: adjuntos.length ? adjuntos : undefined }],
         maxSalida: tipo === "esquema" ? 3500 : 4000,
-        esfuerzo: "medio",
+        esfuerzo: partir(id).proveedor === "gemini" ? "medio" : "bajo",
         modoEdad,
-        /* Un poco de tiempo para pensar en el test: es lo que hace que la
-           respuesta marcada como buena lo sea de verdad. */
-        pensar: tipo === "test" ? 1536 : 512,
+        /* Un poco de tiempo para pensar en el test, SOLO en Gemini: a los de
+           repuesto (Qwen, Haiku) pensar les retrasa la primera palabra más
+           de 20 s y se daban por caídos (17-12). */
+        pensar: partir(id).proveedor === "gemini" ? (tipo === "test" ? 1536 : 512) : 0,
         temperatura: 0.4,
       });
       let salida = primero && "texto" in primero ? primero.texto : "";
