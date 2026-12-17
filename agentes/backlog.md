@@ -59,7 +59,7 @@ cuenta solo puede bajar.
   servicio, los permisos guardados **dejan de poder descifrarse** y todo el mundo
   tiene que volver a conectar. Poner `KAIRO_CIFRADO` a propósito lo evita.
 
-- **🟡 Tercera noche seguida con flujos de datos nuevos, y los documentos de datos vuelven a ir un día por detrás.** `[origen: guardian 2026-12-17]` `[espera: nosotros]`
+- **~~🟡 Tercera noche seguida con flujos de datos nuevos, y los documentos de datos vuelven a ir un día por detrás.~~ — HECHA el 17-12, el mismo día.** En la política de privacidad: fila nueva en el apartado 1 (*«Tu cuenta de Google, solo si la conectas»*: correo y permiso **cifrado**, los eventos **no** se guardan, y desconectar revoca en Google), **tres terceros nuevos** en el apartado 4 (Google Calendar, Open-Meteo y Frankfurter/BCE), **un punto más** en el bloque de la ubicación —quién recibe el punto redondeado, que desde el 16-12 incluye a Open-Meteo— y, lo que más importa, **un párrafo en el apartado 5**: tu agenda entra en el prompt, así que la ve el proveedor del modelo igual que un papel. Y la misma información en `agentes/ia/conocimiento/datos-y-privacidad.md`, con la línea de código de cada afirmación. Los dos idiomas: 41 claves por mitad, 9/9 y 12/12 filas, 5/5 y 6/6 párrafos. `tsc --noEmit` 0. **Lo que queda abierto no es nuestro**: el permiso ancho (`calendar.events`) y la línea del checklist, que es una pregunta del parte. `[origen: guardian 2026-12-17]` `[espera: nadie]`
   Lo escribimos nosotros, como las dos veces anteriores. Lo nuevo de anoche, leído en el código:
 
   | Qué | Qué dato nuevo aparece |

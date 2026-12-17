@@ -63,7 +63,7 @@ const T = {
   es: {
     migas: "Información legal",
     h1: "Política de privacidad",
-    actualizado: "Última actualización: 15 de diciembre de 2026",
+    actualizado: "Última actualización: 17 de diciembre de 2026",
     resumenTitulo: "En una frase",
     resumen:
       "De un papel que subes se guarda lo que Kairo ha leído y el nombre del archivo, pero no el archivo; las conversaciones se guardan para que puedas volver a ellas; la memoria solo guarda lo que le pides que recuerde; si preguntas por un sitio cerca de ti, tu ubicación sale del navegador redondeada a unos 100 m, se usa para esa respuesta y lo único que queda de ella es el punto del mapa que acompaña al mensaje; y hay cosas que todavía no podemos afirmarte —cuánto se conserva, si se cifra, y si el proveedor del modelo usa lo que le mandamos para mejorar el suyo—, así que en vez de prometerlas te las contamos como están.",
@@ -102,6 +102,11 @@ const T = {
         "Telegram",
         "Solo si lo enlazas tú: el identificador de tu chat, para poder avisarte de un plazo.",
         "Si no lo enlazas, no hay nada. Y se puede desenlazar.",
+      ],
+      [
+        "Tu cuenta de Google (solo si la conectas)",
+        "Tu correo de Google y el permiso que das para leer tu agenda, **cifrado** con una clave que solo tiene el servidor. La fila es solo tuya: nadie más puede leerla, ni siquiera otra cuenta de Kairo.",
+        "Tus eventos. La agenda no se guarda en ninguna tabla: se lee en el momento de preguntar. Y al desconectar, Kairo borra la fila **y le dice a Google que retire el permiso**.",
       ],
       [
         "Lugares y rutas (mapas)",
@@ -181,12 +186,25 @@ const T = {
         "Wikidata y Wikimedia Commons",
         "De ahí salen las fotos de los sitios conocidos. Reciben el identificador del lugar, no nada tuyo; la foto la carga después tu navegador desde sus servidores, así que ven tu dirección IP como cualquier imagen alojada fuera.",
       ],
+      [
+        "Google Calendar (solo si conectas tu cuenta)",
+        "Cuando preguntas por tu agenda, Kairo pide a Google tus eventos de los próximos 14 días. El permiso que lo autoriza se guarda cifrado y desconectar lo retira en Google. **Y hay una consecuencia que conviene leer dos veces**: esos eventos entran en la pregunta que se le manda al motor, así que **los ve el proveedor del modelo** igual que cualquier otro dato de la conversación. Está en el apartado 5.",
+      ],
+      [
+        "Open-Meteo (el tiempo)",
+        "Cuando preguntas qué tiempo hace, recibe el nombre del sitio que has dicho —para convertirlo en coordenadas— y después las coordenadas de ese sitio. **Y si no dices ningún sitio pero has dado tu ubicación, recibe tu punto redondeado**, igual que el mapa. No recibe tu nombre ni tu cuenta. Es gratis y sin clave.",
+      ],
+      [
+        "Frankfurter (cambio de divisa, con datos del Banco Central Europeo)",
+        "Cuando preguntas cuánto son X euros en otra moneda, recibe las dos monedas. Nada más: ni el importe hace falta, porque la multiplicación la hace Kairo con el cambio del día.",
+      ],
     ],
     s4ubicTitulo: "Y lo que pasa con tu ubicación, paso a paso",
     s4ubic: [
       "**Solo se pide cuando la frase la necesita.** «Farmacias cerca de mí», «cómo llego desde aquí», «dónde estoy». Una pregunta normal no dispara el permiso del navegador: Kairo mira primero si la frase lo pide, y si no lo pide, no se pide nada.",
       "**La das tú y la puedes negar.** El permiso lo pide el navegador, no Kairo. Si lo niegas, o si tarda más de seis segundos, la pregunta se contesta sin ubicación en vez de quedarse esperando.",
       "**Sale redondeada a unos 100 m.** Antes de salir de tu dispositivo se recorta a tres decimales, así que lo que viaja es el barrio, no el portal.",
+      "**Quién recibe ese punto**: el buscador de sitios y el de rutas del mapa, el enlace de Google Maps y, desde el 16 de diciembre, **Open-Meteo**, si preguntas qué tiempo hace sin decir de dónde. Si no dices el sitio y tampoco das la ubicación, Kairo **te lo pregunta** en vez de inventarse una previsión.",
       "**Se usa para esa respuesta y no se registra.** No hay tabla de posiciones ni histórico de por dónde has estado, y la ubicación no entra en la medición de uso. Lo único que queda es lo que dice el apartado 1: ese punto redondeado, dentro de la ficha de mapa de esa respuesta, mientras conserves la conversación.",
     ],
 
@@ -195,6 +213,7 @@ const T = {
       "**Esta es la pregunta que más se hace, y la contestamos como está, no como nos gustaría.**",
       "Kairo funciona hoy sobre la **capa gratuita** de la API de Gemini. En la tabla de precios del propio proveedor, esa capa figura con la fila *«usado para mejorar nuestros productos»* marcada como **sí**, mientras que en la capa de pago figura como **no**. Así que, mientras Kairo siga en esa capa, **no podemos afirmarte que lo que le mandas no se use para mejorar los modelos de Google**.",
       "**Qué significa en la práctica**: si vas a subir un papel con tu nombre, tu dirección o tu DNI, esa es la información que necesitas para decidir, y preferimos dártela antes que después.",
+      "**Y desde el 16 de diciembre esto alcanza a una cosa más, así que se dice aquí y no escondido en una tabla: tu agenda.** Si conectas Google Calendar y preguntas qué tienes mañana, **tus eventos de los próximos 14 días entran en la pregunta que se le manda al motor** —es la única forma de que pueda contestarte sobre ellos—, así que les aplica todo lo de este apartado, igual que a un papel. En ninguna tabla de Kairo se guardan, pero por el proveedor del modelo sí pasan. Si en tu agenda hay cosas que prefieres que no salgan de ahí, esa es la información que necesitas antes de conectarla.",
       "**Qué lo cambiaría**: pasar la cuenta a la capa de pago de esa API. Es una decisión de quien lleva Kairo, no un cambio de código, y el día que se tome este apartado se reescribe con la fecha.",
       "**Y lo que sí podemos decirte hoy**: Kairo no vende tus datos, no los cede con fines comerciales y no los usa para entrenar ningún modelo propio. Lo que no controlamos es lo que el proveedor del motor haga bajo las condiciones de la capa contratada, y por eso lo decimos en vez de callarlo.",
     ],
@@ -262,7 +281,7 @@ const T = {
   en: {
     migas: "Legal information",
     h1: "Privacy policy",
-    actualizado: "Last updated: 15 December 2026",
+    actualizado: "Last updated: 17 December 2026",
     resumenTitulo: "In one sentence",
     resumen:
       "From a document you upload we store what Kairo read and the file name, but not the file; conversations are stored so you can come back to them; memory only keeps what you ask it to keep; if you ask about a place near you, your location leaves the browser rounded to about 100 m, is used for that answer, and all that remains of it is the map point attached to the message; and there are things we cannot yet promise you —how long data is kept, whether it is encrypted, and whether the model provider uses what we send to improve theirs—, so instead of promising them we tell you how they stand.",
@@ -301,6 +320,11 @@ const T = {
         "Telegram",
         "Only if you link it yourself: your chat identifier, so we can warn you about a deadline.",
         "If you do not link it, there is nothing. And it can be unlinked.",
+      ],
+      [
+        "Your Google account (only if you connect it)",
+        "Your Google email and the permission you grant to read your calendar, **encrypted** with a key only the server has. The row is yours alone: nobody else can read it, not even another Kairo account.",
+        "Your events. The agenda is not stored in any table: it is read at the moment you ask. And on disconnect, Kairo deletes the row **and tells Google to revoke the permission**.",
       ],
       [
         "Places and routes (maps)",
@@ -380,12 +404,25 @@ const T = {
         "Wikidata and Wikimedia Commons",
         "That is where photos of well-known places come from. They receive the place's identifier, nothing of yours; your browser then loads the photo from their servers, so they see your IP address like any image hosted elsewhere.",
       ],
+      [
+        "Google Calendar (only if you connect your account)",
+        "When you ask about your agenda, Kairo asks Google for your events over the next 14 days. The permission that allows this is stored encrypted, and disconnecting revokes it at Google. **And there is one consequence worth reading twice**: those events go into the question sent to the engine, so **the model provider sees them** like any other piece of the conversation. Section 5 covers it.",
+      ],
+      [
+        "Open-Meteo (the weather)",
+        "When you ask what the weather is like, it receives the name of the place you mentioned —to turn it into coordinates— and then that place's coordinates. **And if you name no place but have given your location, it receives your rounded point**, just like the map. It receives neither your name nor your account. It is free and needs no key.",
+      ],
+      [
+        "Frankfurter (currency exchange, with European Central Bank data)",
+        "When you ask how much X euros are in another currency, it receives the two currencies. Nothing else: not even the amount is needed, because Kairo does the multiplication itself with the day's rate.",
+      ],
     ],
     s4ubicTitulo: "And what happens with your location, step by step",
     s4ubic: [
       "**It is only asked for when the sentence needs it.** \"Pharmacies near me\", \"how do I get there from here\", \"where am I\". An ordinary question does not trigger the browser prompt: Kairo first checks whether the sentence calls for it, and if it does not, nothing is asked.",
       "**You give it and you can refuse it.** The browser asks for the permission, not Kairo. If you refuse, or if it takes more than six seconds, the question is answered without a location instead of waiting.",
       "**It leaves rounded to about 100 m.** Before it leaves your device it is cut to three decimals, so what travels is the neighbourhood, not the doorway.",
+      "**Who receives that point**: the map's place search and route calculator, the Google Maps link and, since 16 December, **Open-Meteo**, if you ask what the weather is like without saying where. If you name no place and give no location, Kairo **asks you** instead of inventing a forecast.",
       "**It is used for that answer and not logged.** There is no table of positions and no history of where you have been, and the location never enters usage measurement. The only thing that remains is what section 1 says: that rounded point, inside the map card of that answer, for as long as you keep the conversation.",
     ],
 
@@ -394,6 +431,7 @@ const T = {
       "**This is the most asked question, and we answer it as it stands, not as we would like it to stand.**",
       "Kairo currently runs on the **free tier** of the Gemini API. In the provider's own pricing table, that tier shows the row *“used to improve our products”* marked **yes**, while the paid tier shows **no**. So, while Kairo stays on that tier, **we cannot tell you that what you send is not used to improve Google's models**.",
       "**What that means in practice**: if you are about to upload a document with your name, your address or your ID number, that is the information you need in order to decide, and we would rather give it to you beforehand.",
+      "**And since 16 December this reaches one more thing, so it is said here and not hidden in a table: your calendar.** If you connect Google Calendar and ask what you have tomorrow, **your events for the next 14 days go into the question sent to the engine** —that is the only way it can answer about them— so everything in this section applies to them, just as it does to a document. They are stored in no Kairo table, but they do pass through the model provider. If your calendar holds things you would rather did not leave it, that is the information you need before connecting it.",
       "**What would change it**: moving the account to the paid tier of that API. That is a decision for whoever runs Kairo, not a code change, and the day it is taken this section will be rewritten with the date.",
       "**And what we can tell you today**: Kairo does not sell your data, does not share it for commercial purposes and does not use it to train any model of its own. What we do not control is what the engine provider does under the terms of the tier in use, which is why we say so rather than keep quiet.",
     ],

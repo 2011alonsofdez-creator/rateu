@@ -88,6 +88,34 @@ Verificado leyendo el conector que montó el dueño el 12-12: `lib/ia/mapas.ts`,
   `/api/lugar-foto`). Y el `User-Agent` del conector es genérico —`Kairo/1.0
   (asistente en espanol; contacto via web)`, `mapas.ts:20`—, sin nada personal.
 
+## Tu cuenta de Google, el tiempo y el cambio (17-12)
+
+Verificado en `lib/google/oauth.ts`, `lib/google/calendar.ts`, `lib/ia/al-dia.ts`
+y la migración `0030`, que son de él y viven en `main`.
+
+- **Lo que se guarda al conectar Google**: tu correo y el permiso duradero
+  (refresh token) **cifrado con AES-256-GCM**, en `conexiones_google`, con RLS de
+  solo el dueño. Desconectar **borra la fila y revoca el permiso en Google**.
+- **Lo que NO se guarda**: tus eventos. La agenda se lee en el momento de
+  preguntar (`agendaPara`, una llamada GET a los próximos 14 días) y no se
+  escribe en ninguna tabla.
+- **Y lo que sí viaja, que es lo que hay que decir si alguien pregunta**: esos
+  eventos entran en `hechos`, o sea **en el prompt**, así que **los ve el
+  proveedor del modelo** igual que la pregunta o un papel. No se puede contestar
+  sobre la agenda sin mandársela.
+- **El permiso que se pide es más ancho de lo que se usa**: `calendar.events`
+  (leer **y escribir**) para hacer una sola lectura. Está en el backlog como
+  🟡 del 17-12 con el arreglo —`calendar.events.readonly`—; **mientras no se
+  cambie, si alguien pregunta qué permisos da, la respuesta honesta es que la
+  pantalla de Google le va a pedir también permiso de edición y que Kairo no
+  edita nada**.
+- **El tiempo (Open-Meteo)**: recibe el nombre del sitio y después sus
+  coordenadas; **si no se dice el sitio y hay ubicación del navegador, recibe el
+  punto redondeado**. Si no hay ni sitio ni ubicación, Kairo pregunta en vez de
+  inventarse la previsión (`al-dia.ts:73-79`).
+- **El cambio de divisa (Frankfurter, datos del BCE)**: recibe las dos monedas.
+  La multiplicación la hace Kairo.
+
 ## Qué puede decir Kairo si le preguntan
 
 En este orden, y sin adornarlo:
