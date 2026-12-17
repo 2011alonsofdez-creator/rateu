@@ -96,6 +96,85 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-17 — Prompt maestro (área 1): las cinco reglas de la forma, ya fusionadas, para que el merge de esa sección sea copiar y pegar
+
+**Qué cambié**: `kairo/src/lib/ia/prompt.ts`, la sección
+`LA FORMA DE UNA BUENA RESPUESTA`. **La regla 3 pasa a ser la suya, literal**, y
+la 5 recoge su *«**En resumen:** …»*. Diez líneas más en el render (367 → 377 con
+buscador, 346 → 356 sin él).
+
+**Por qué, y el motivo no es que mi versión fuera peor.** Anoche
+(`a3beb9a`, *"Answers: Gemini-like structure"*) él reescribió en `main` las
+reglas **3** y **5** de **esta misma sección**, que es la que esta rama lleva
+tres días afinando: el 15-12 la excepción del dato único, el 16-12 el recorte de
+la viñeta suelta. Dos personas editando cinco reglas a la vez es exactamente
+cómo se encarece un merge que ya lleva 66 días. Así que hoy el área 1 no inventa
+nada: **deja la sección ya resuelta**, con su texto donde su texto es mejor.
+
+**Qué se ha traído de `main`, literal:**
+
+- La regla 3 entera: `###` en cuanto pase de 2-3 párrafos, **numerar** lo que
+  tiene orden o cantidad, **TABLA SIEMPRE** que se comparen 2 cosas en 2
+  aspectos, la negrita con mesura, y el razonamiento en párrafo.
+- De la regla 5, el *«**En resumen:** …»* de las respuestas largas.
+
+**Qué se ha conservado de la rama, y por qué cada cosa:**
+
+| Qué | Por qué no lo tira su versión |
+|---|---|
+| *"Lista a partir de tres cosas del mismo tipo"* | Su regla dice **cuándo numerar y cuándo usar viñetas**, pero no **a partir de cuántas cosas hay lista**. Sin el umbral vuelve la lista de dos guiones, que es lo que la viñeta impedía |
+| La excepción del **dato único** (15-12) | Su versión dice *"una pregunta sencilla sigue siendo 1-3 frases, sin títulos"* —misma idea—, pero no dice lo otro: **nada de apartados que repitan el dato ni línea de cierre**, que es justo lo que midieron las cuatro preguntas de su examen del 14-12 |
+| La nota de la **lectura en voz alta** | No está en su versión, y es de las pocas reglas que piensa en quien **escucha** a Kairo en vez de leerla |
+
+**Y una cosa que he añadido, en una línea, porque su cambio la pedía.** Su regla
+5 pone *"En resumen"* en las respuestas largas. Correcto, y la acotación es
+suya. Pero escrita **solo en una dirección**, esa regla se come a la del dato
+único: el modelo que lee *"cierra con una línea En resumen"* la pone también
+debajo de *"Rosalía tiene 34 años"*, que es el tic que esta área tiene
+encargado perseguir —**resumir lo que acabas de decir**—. Así que la acotación
+queda escrita en las dos: *"En una respuesta corta, no: repetir en dos líneas lo
+que cabe en una es el tic que más delata a una IA"*.
+
+**Lo que NO he traído, a propósito**: su *"Sin «¿quieres que te explique algo
+más?»"* al final de la regla 5. No está mal —es la misma regla—, pero en esta
+rama **el cierre vive en `QUÉ NO HACES NUNCA` con su excepción** (un siguiente
+paso concreto sí vale), y el recorte del **05-12** se hizo precisamente para que
+la versión mutilada no se leyera ochenta líneas antes que la completa. Volver a
+meterla aquí deshace ese arreglo. Queda escrito en un comentario del código —de
+los que **no** entran en el prompt— para que quien resuelva el merge lo vea sin
+tener que buscar esta entrada.
+
+**Cómo lo comprobé**:
+- `npx tsc --noEmit` → **0**.
+- Render con el arnés en las dos configuraciones: **367 → 377** líneas con
+  buscador y **346 → 356** sin él.
+- **Once comprobaciones frase a frase**: aparecen una sola vez *"ORDENADA Y
+  FÁCIL DE OJEAR"*, *"TABLA SIEMPRE que compares…"*, *"Lista a partir de tres
+  cosas"*, *"una línea final «En resumen»"*, su acotación nueva, la excepción del
+  dato único y la nota de la voz alta; y aparecen **cero** veces la regla 3 vieja
+  (*"Tablas SOLO con celdas cortas"*), el *"Sin «¿quieres que te explique algo
+  más?»"* y **el comentario del merge** —comprobado a propósito: un comentario de
+  código que se colara en el prompt sería basura en cada llamada—.
+- **Lo que no he comprobado**: que una respuesta real cambie. Lo que sí se puede
+  decir es que esta sección, en producción, **ya se comporta así desde anoche**:
+  su examen de las 19:25 pasó 17 de 17 con la regla nueva puesta, incluida una
+  comparativa que exige tabla (*"ps5 vs xbox"*, en forja).
+
+**Qué necesito del dueño**: nada. Y una cosa que no es petición: al fusionar,
+esta sección **ya no obliga a elegir**. Lo único que tiene que decidir es si
+quiere su *"Sin «¿quieres…»"* de vuelta en la regla 5, sabiendo que la regla ya
+está —con su excepción— en `QUÉ NO HACES NUNCA`.
+
+**Lo que vi de paso**:
+- Su examen ha crecido a **17 preguntas** y tres de las nuevas son de jerga y
+  comparativas (*"q son los fps"*, *"cuanta ram necesito pa jugar"*,
+  *"ps5 vs xbox"*). Dos de ellas prueban la regla que acabo de traer, así que a
+  partir de hoy **su examen vigila una regla nuestra**, no solo suya.
+- Metió también un glosario de abreviaturas (`siglas.ts`) y una viñeta en
+  `NO TE INVENTAS NADA` sobre jerga. Eso no choca con nada de la rama.
+- Y queda apuntado del recorte de ayer: las dos recetas de estudiar de
+  `SEGÚN LO QUE TE PIDAN` siguen siendo casi la misma. Sigue sin ser urgente.
+
 ### 2026-12-16 — Recorte (área 7): una viñeta que sobraba en dos sitios y además mentía cuando Kairo no tiene buscador
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`, **dos líneas menos y nada más**.

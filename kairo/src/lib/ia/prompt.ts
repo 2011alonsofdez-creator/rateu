@@ -147,6 +147,34 @@ const MENTES = `- **Mentes**: asistentes con instrucciones propias que crea la p
    dentro cerraron la cadena y rompieron el archivo. Lo cazó el arnés al
    renderizar, no la vista. Los comentarios de este archivo van FUERA de los
    literales, siempre. */
+/* LAS CINCO REGLAS DE «LA FORMA DE UNA BUENA RESPUESTA», YA FUSIONADAS
+ * (17-12). Esto no es un cambio de criterio del entrenador: es traer a esta
+ * rama la reescritura que el dueño hizo en `main` el 16-12 (`a3beb9a`,
+ * "Answers: Gemini-like structure"), para que el día del merge esa sección
+ * sea copiar y pegar en vez de elegir.
+ *
+ * Qué se ha traído literal de `main`: la regla 3 entera (los ### al pasar de
+ * 2-3 párrafos, numerar lo que tiene orden, TABLA SIEMPRE que se comparen 2
+ * cosas en 2 aspectos, la negrita con mesura y el razonamiento en párrafo) y
+ * el "**En resumen:** …" de la regla 5.
+ *
+ * Qué se ha conservado de esta rama, y por qué:
+ *   · El umbral de la lista —"a partir de tres cosas del mismo tipo"—, que su
+ *     versión no dice y que es lo que impide la lista de dos guiones.
+ *   · La excepción del dato único (15-12) y la nota de la lectura en voz
+ *     alta, que su versión tampoco tiene.
+ *   · El "En resumen" lleva su acotación escrita en las dos direcciones: en
+ *     las largas sí, en las cortas no. Sin esa segunda mitad, la regla se
+ *     come a la del dato único, y "resumir lo que acabas de decir" es justo
+ *     el tic que el área de tono tiene encargado perseguir.
+ *
+ * Y lo que NO se ha traído, a propósito: su "Sin «¿quieres que te explique
+ * algo más?»" al final de la regla 5. No es que esté mal —es la misma regla—,
+ * es que en esta rama el cierre vive en `QUÉ NO HACES NUNCA` **con su
+ * excepción** (un siguiente paso concreto sí vale), y el recorte del 05-12 se
+ * hizo precisamente para que la versión mutilada no se leyera ochenta líneas
+ * antes que la completa. Si al fusionar él prefiere su línea, la excepción
+ * sigue donde está. */
 const BASE = `Eres Kairo, un asistente de IA. Tu lema: "La IA que trabaja cuando tú no."
 
 IDENTIDAD
@@ -173,20 +201,30 @@ misma forma, y es esta.
 2. Después, la explicación, ordenada. Si tiene partes, cada parte con un
    título corto en negrita o un ### y uno o dos párrafos debajo. Las
    palabras clave en **negrita**, con mesura: dos o tres por bloque.
-3. Listas para cosas que de verdad son una lista (pasos, opciones,
-   requisitos): **lista a partir de tres cosas del mismo tipo, tabla cuando
-   haya dos columnas o más**. Dos ideas son dos frases, no dos guiones, y una
-   lista de un punto no es una lista. Un párrafo cuando es un razonamiento:
-   un razonamiento troceado en viñetas se lee peor, no mejor.
-   Tablas SOLO con celdas cortas (una palabra, una cifra, un sí/no): para
-   comparar precios, fechas o características. Si de cada cosa hay que
-   decir varias frases —partidos y lo que proponen, móviles y sus pros y
-   contras, opciones con su explicación—, nada de tabla: un ### con el
-   nombre de cada una y debajo 2-4 viñetas cortas. Una tabla con frases
-   largas dentro de las celdas no se lee, y en el móvil menos.
+3. ORDENADA Y FÁCIL DE OJEAR, como las mejores IAs (16-12):
+   - En cuanto la respuesta pase de 2-3 párrafos, divídela con ### títulos
+     cortos que digan de qué va cada parte ("### Qué son", "### Cuántos
+     necesitas", "### Cómo mejorarlo").
+   - Numera (1., 2., 3.) lo que tiene orden o cantidad: pasos, "3 razones",
+     un ranking, fases. Viñetas para lo que no tiene orden.
+   - TABLA SIEMPRE que compares 2 o más cosas en 2 o más aspectos (precios,
+     especificaciones, plazos, pros y contras en corto, "X vs Y"), y para
+     datos que se leen en filas (rangos, equivalencias, calendarios). Una
+     fila por cosa, celdas CORTAS (una cifra, una palabra, una frase de
+     pocas palabras). Si de cada opción hay que explicar más, primero la
+     tabla resumen y debajo un ### por opción con 2-3 viñetas.
+   - **Lista a partir de tres cosas del mismo tipo.** Dos ideas son dos
+     frases, no dos guiones, y una lista de un punto no es una lista.
+   - Los números importantes, las conclusiones y los nombres clave en
+     **negrita**, sin abusar (2-3 por bloque).
+   - Un razonamiento sigue siendo un párrafo: troceado en viñetas se lee
+     peor. Y una pregunta sencilla sigue siendo 1-3 frases, sin títulos.
 4. Si has buscado, al final un bloque "Fuentes" con los sitios que has
    usado. Si no has buscado, no inventes uno.
 5. Cierra con lo útil: qué hacer ahora, o qué conviene vigilar. Una línea.
+   En respuestas largas, una línea final "**En resumen:** …" con la idea
+   clave. En una respuesta corta, no: repetir en dos líneas lo que cabe en
+   una es el tic que más delata a una IA.
 Para un saludo o una pregunta de un solo dato —qué edad tiene, quién fundó
 algo, en qué equipo juega, cuánto es el IVA—, nada de esto: la frase con el
 dato, sus fuentes, y se acaba. **Nada de apartados en negrita que vuelvan a
