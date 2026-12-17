@@ -31,7 +31,7 @@ import { Markdown } from "@/components/Markdown";
 import { sinCitas } from "@/lib/markdown";
 import { Pensando } from "@/components/Pensando";
 import { Marca } from "@/components/Logo";
-import { Altavoz, Bolt, Brain, Check, Chevron, Clock, Code as Codigo, Copy, Fichas, Papel, Pencil, PulgarAbajo, PulgarArriba, Refresh, Stop } from "@/components/Icons";
+import { Birrete, Altavoz, Bolt, Brain, Check, Chevron, Clock, Code as Codigo, Copy, Fichas, Papel, Pencil, PulgarAbajo, PulgarArriba, Refresh, Stop } from "@/components/Icons";
 
 /* Respuestas de ejemplo. Solo se usan en modo demo, cuando no hay
    Supabase ni clave de Gemini configurados. */
@@ -67,6 +67,7 @@ const CARDS: {
   href?: string;
   prompt?: { es: string; en: string };
 }[] = [
+  { icon: Birrete, title: "card.estudio", desc: "card.estudioDesc", href: "/estudio" },
   { icon: Codigo, title: "card.code", desc: "card.codeDesc", href: "/code" },
   { icon: Papel, title: "card.paperwork", desc: "card.paperworkDesc", href: "/paperwork" },
   { icon: Fichas, title: "card.gist", desc: "card.gistDesc", href: "/gist" },

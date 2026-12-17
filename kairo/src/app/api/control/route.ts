@@ -5,6 +5,7 @@ import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { leerEvento } from "@/lib/google/evento";
+import { estudiar } from "@/lib/ia/estudio";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { datosAlDia } from "@/lib/ia/al-dia";
 import { sinBuscadorDePago } from "@/lib/ia/web-libre";
@@ -174,6 +175,15 @@ export async function GET(req: Request) {
     const { data: filas, error } = await anonimo.rpc("leer_compartida", { p_token: "enlace-de-prueba-que-no-existe" });
     compartir = error ? `ERROR: ${error.code ?? ""} ${error.message.slice(0, 120)}` : `ok (${Array.isArray(filas) ? filas.length : "?"} filas)`;
   }
+  // Modo estudio (17-12): un test de unos apuntes cortos, a la vez que lo demás.
+  const estudioP = estudiar(
+    "test",
+    "La fotosíntesis es el proceso por el que las plantas fabrican su alimento (glucosa) a partir de dióxido de carbono y agua, usando la energía de la luz. Ocurre en los cloroplastos, gracias a la clorofila. Tiene dos fases: la luminosa, en los tilacoides, donde se libera oxígeno, y la oscura o ciclo de Calvin, en el estroma, donde se fija el CO2.",
+    [],
+    "adolescente",
+    30_000,
+  );
+  estudioP.catch(() => {});
   // El título corto de los chats (16-12).
   const titulos = await Promise.all(
     ["cuantos fps necesito pa jugar bien al fortnite", "me ha llegado una multa de la dgt por ir a 70 en una via de 50 q hago", "resumen del principito por capitulos"].map((q) =>
@@ -191,9 +201,16 @@ export async function GET(req: Request) {
     const ev = await leerEvento(q, "Europe/Madrid").catch(() => null);
     apuntar.push(ev ? `${ev.titulo} · ${ev.fecha}${ev.hora ? ` ${ev.hora} (${ev.duracion} min)` : " todo el día"}` : "null");
   }
+  let estudio = "null";
+  try {
+    const { resultado, modelo } = await estudioP;
+    estudio = resultado.tipo === "test" ? `${resultado.preguntas.length} preguntas (${modelo}) · 1ª: ${resultado.preguntas[0].p} → ${resultado.preguntas[0].opciones[resultado.preguntas[0].correcta]}` : "tipo raro";
+  } catch (e) {
+    estudio = `ERROR ${e instanceof Error ? e.message : ""}`;
+  }
   const alDia = {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, alDia, resultados });
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, alDia, resultados });
 }

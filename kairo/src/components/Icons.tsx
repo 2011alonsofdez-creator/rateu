@@ -336,3 +336,12 @@ export const PulgarAbajo = ({ className, style }: P) => (
     <path d="M17 14V3M17 14l-4 7a2.5 2.5 0 01-2.5-2.8L11 14H5.4a2 2 0 01-2-2.3l1.3-7A2 2 0 016.7 3H17M17 14h2.5a1 1 0 001-1V4a1 1 0 00-1-1H17" />
   </svg>
 );
+
+/* El birrete: Estudio (17-12). */
+export const Birrete = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z" />
+    <path d="M6.5 11.5v4c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4" />
+    <path d="M21.5 9.5v5" />
+  </svg>
+);

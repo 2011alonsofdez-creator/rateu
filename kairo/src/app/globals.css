@@ -519,3 +519,11 @@ body {
   body { -webkit-tap-highlight-color: transparent; }
   .kairo-app-abajo { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 }
+
+/* Estudio (17-12): la tarjeta "gira" al darle la vuelta. */
+@keyframes kairo-girar {
+  from { transform: rotateX(80deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.kairo-tarjeta { animation: kairo-girar 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) { .kairo-tarjeta { animation: none; } }

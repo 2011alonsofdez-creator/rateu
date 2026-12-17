@@ -16,7 +16,7 @@ import { Logo } from "./Logo";
 import { LangToggle } from "./Toggles";
 import { InstalarApp } from "./InstalarApp";
 import { seccionDeRuta, seccionVisible } from "@/lib/version";
-import { Bolt, Brain, Chat, Clock, Close, Code, Credito, Fichas, Papel, Pencil, Plug, Plus, Settings, Team, Trash } from "./Icons";
+import { Birrete, Bolt, Brain, Chat, Clock, Close, Code, Credito, Fichas, Papel, Pencil, Plug, Plus, Settings, Team, Trash } from "./Icons";
 
 const NAV: { href: string; label: TKey; icon: typeof Chat }[] = [
   /* EL ORDEN NO ES ALFABÉTICO NI ES EL DE CUÁNDO SE HIZO CADA UNO.
@@ -31,6 +31,7 @@ const NAV: { href: string; label: TKey; icon: typeof Chat }[] = [
      llega, el encargo que se hace solo y el equipo que contratas.
      Mentes y Gist siguen ahí, al final, para quien las use. */
   { href: "/chat", label: "app.chats", icon: Chat },
+  { href: "/estudio", label: "app.estudio", icon: Birrete },
   { href: "/paperwork", label: "app.paperwork", icon: Papel },
   { href: "/coworks", label: "app.coworks", icon: Clock },
   { href: "/team", label: "app.team", icon: Team },
