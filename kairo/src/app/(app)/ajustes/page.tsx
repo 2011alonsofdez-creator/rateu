@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import { useUi } from "@/lib/i18n";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { useCredits } from "@/lib/credits";
@@ -11,6 +11,7 @@ import { olvidarCuentaLocal } from "@/lib/cuenta-local";
 import { haySonido, ponerSonido, pitido } from "@/lib/sonido";
 import { Bolt, Check, Settings, Shield } from "@/components/Icons";
 import { Telegram } from "@/components/Telegram";
+import { ConectarGoogle } from "@/components/ConectarGoogle";
 
 /* El tono elegido aquí se inyecta en el system prompt ({TONO_ELEGIDO})
    cuando se conecte la IA en el Paso 3. */
@@ -372,6 +373,16 @@ export default function AjustesPage() {
             la barra del navegador. Un botón en Ajustes es donde lo busca
             cualquiera. */}
         {/* El brief de la mañana, donde se lee: en el móvil. */}
+        {/* Google Calendar (17-12): la sección Conectores está escondida,
+            así que se conecta desde aquí. */}
+        {!perfil.demo && perfil.modoEdad !== "nino" && (
+          <Card title={es ? "Tu calendario" : "Your calendar"}>
+            <Suspense>
+              <ConectarGoogle es={es} />
+            </Suspense>
+          </Card>
+        )}
+
         <Card title={es ? "Recibir en Telegram" : "Get it on Telegram"}>
           <Telegram />
         </Card>

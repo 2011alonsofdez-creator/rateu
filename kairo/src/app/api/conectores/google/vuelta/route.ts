@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const origen = url.origin;
   const ir = (q: string) => {
-    const r = NextResponse.redirect(`${origen}/conectores?google=${q}`);
+    const r = NextResponse.redirect(`${origen}/ajustes?google=${q}`);
     r.cookies.set("kairo_g_estado", "", { path: "/api/conectores/google", maxAge: 0 });
     return r;
   };
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const supabase = await clienteServidor();
   if (!supabase) return ir("demo");
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return NextResponse.redirect(`${origen}/entrar?volver=/conectores`);
+  if (!data?.claims?.sub) return NextResponse.redirect(`${origen}/entrar?volver=/ajustes`);
   const { perfil } = await miPerfil<{ id: string; modo_edad: string | null }>(supabase, "id, modo_edad");
   if (!perfil) return ir("error");
   if (perfil.modo_edad === "nino") return ir("nino");

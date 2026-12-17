@@ -42,6 +42,7 @@ import { tituloDesde } from "@/lib/conversaciones";
 import { tituloChat } from "@/lib/titulo-chat";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { agendaPara, PIDE_AGENDA } from "@/lib/google/calendar";
+import { calendarioConectado, leerEvento, pideApuntar } from "@/lib/google/evento";
 import { datosAlDia, esDeDatosAlDia, PIDE_TIEMPO } from "@/lib/ia/al-dia";
 import { recortar } from "@/lib/texto";
 import { faltaColumna } from "@/lib/supabase/compat";
@@ -702,7 +703,24 @@ export async function POST(req: Request) {
            de agenda ("¿qué tengo mañana?"), se lee el calendario y va como
            datos. Para eso no se busca en internet. */
         let agendaHechos = "";
-        const esAgenda = !conArchivos && !conEnlaces && PIDE_AGENDA.test(ultima);
+        /* APUNTAR (17-12): "apúntame el examen el jueves a las 10". Se saca
+           el evento y va al chat como tarjeta con botón: no se escribe en
+           tu calendario hasta que tú lo pulsas. */
+        const esApuntar = !conArchivos && !conEnlaces && pideApuntar(ultima) && (await calendarioConectado(supabase).catch(() => false));
+        if (esApuntar) {
+          enviar({ t: "paso", v: "agenda" });
+          const ev = await leerEvento(ultima, zonaHoraria).catch(() => null);
+          if (ev) {
+            enviar({ t: "evento", v: ev });
+            agendaHechos =
+              `EVENTO PREPARADO PARA SU GOOGLE CALENDAR (todavía NO está apuntado): ${JSON.stringify(ev)}.\n` +
+              "Debajo de tu respuesta sale una tarjeta con el evento y un botón «Añadir al calendario». Contesta en 1-2 frases: di qué evento has preparado (título, día de la semana y fecha, hora si la hay) y que lo revise y pulse «Añadir al calendario». NO digas que ya está apuntado ni guardado.";
+          } else {
+            agendaHechos =
+              "Quiere apuntar algo en su Google Calendar pero no queda claro qué día. Pregúntale en una frase el día (y la hora, si la hay) para poder prepararlo. No digas que lo has apuntado.";
+          }
+        }
+        const esAgenda = !esApuntar && !conArchivos && !conEnlaces && PIDE_AGENDA.test(ultima);
         if (esAgenda) {
           enviar({ t: "paso", v: "agenda" });
           const agenda = await agendaPara(supabase, zonaHoraria).catch(() => null);

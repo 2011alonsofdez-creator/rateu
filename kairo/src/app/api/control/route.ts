@@ -4,6 +4,7 @@ import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
+import { leerEvento } from "@/lib/google/evento";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { datosAlDia } from "@/lib/ia/al-dia";
 import { sinBuscadorDePago } from "@/lib/ia/web-libre";
@@ -184,9 +185,15 @@ export async function GET(req: Request) {
     datosAlDia("va a llover mañana en Sevilla?", null),
     datosAlDia("cuantos dolares son 50 euros", null),
   ]);
+  // Apuntar en el calendario (17-12): solo se lee el evento, no se apunta nada.
+  const apuntar: string[] = [];
+  for (const q of ["apúntame el examen de mates el jueves a las 10", "mete en mi agenda el cumple de Lucía el 3 de enero", "apunta el dentista de 5 a 6 de la tarde pasado mañana"]) {
+    const ev = await leerEvento(q, "Europe/Madrid").catch(() => null);
+    apuntar.push(ev ? `${ev.titulo} · ${ev.fecha}${ev.hora ? ` ${ev.hora} (${ev.duracion} min)` : " todo el día"}` : "null");
+  }
   const alDia = {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, alDia, resultados });
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, alDia, resultados });
 }

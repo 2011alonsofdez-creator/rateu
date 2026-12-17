@@ -32,15 +32,20 @@ function limpiar(crudo: string): string | null {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-export async function tituloConIA(pregunta: string): Promise<string | null> {
-  const texto = pregunta.trim().slice(0, 600);
-  if (texto.length < 3) return null;
+/** Una respuesta corta de un modelo rápido y barato: primero los Gemini
+ *  Lite (gratis) y luego Qwen 3.8 Flash. Lo usan el título del chat y
+ *  la lectura de eventos para el calendario. `null` si nadie contesta. */
+export async function respuestaCorta(
+  sistema: string,
+  texto: string,
+  { plazo = 7000, maxSalida = 60, tope = 120, valida }: { plazo?: number; maxSalida?: number; tope?: number; valida: (crudo: string) => boolean },
+): Promise<string | null> {
   const ids = [
     ...cadenaDe("fast", "adulto").filter((id) => partir(id).proveedor === "gemini" && /lite/.test(id)).slice(0, 2),
     "extra:qwen/qwen3.8-flash",
   ].filter((id) => disponible(id) && proveedorActivo(partir(id).proveedor));
 
-  const fin = Date.now() + 7000;
+  const fin = Date.now() + plazo;
   for (const id of ids) {
     const queda = fin - Date.now();
     if (queda < 1000) break;
@@ -48,9 +53,9 @@ export async function tituloConIA(pregunta: string): Promise<string | null> {
       const { primero, resto } = await arrancar({
         id,
         plazoInicio: Math.min(4000, queda),
-        sistema: SISTEMA,
+        sistema,
         mensajes: [{ rol: "user", texto }],
-        maxSalida: 60,
+        maxSalida,
         esfuerzo: "bajo",
         modoEdad: "adulto",
         pensar: 0,
@@ -64,14 +69,20 @@ export async function tituloConIA(pregunta: string): Promise<string | null> {
         ]);
         if (!r || r.done) break;
         if ("texto" in r.value) salida += r.value.texto;
-        if (salida.length > 120) break;
+        if (salida.length > tope) break;
       }
       void resto.return?.(undefined).catch(() => {});
-      const t = limpiar(salida);
-      if (t) return t;
+      if (valida(salida)) return salida;
     } catch {
       /* el siguiente */
     }
   }
   return null;
+}
+
+export async function tituloConIA(pregunta: string): Promise<string | null> {
+  const texto = pregunta.trim().slice(0, 600);
+  if (texto.length < 3) return null;
+  const crudo = await respuestaCorta(SISTEMA, texto, { valida: (c) => Boolean(limpiar(c)) });
+  return crudo ? limpiar(crudo) : null;
 }

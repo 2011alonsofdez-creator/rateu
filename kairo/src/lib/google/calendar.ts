@@ -3,7 +3,7 @@ import { descifrar, hayGoogle, paseDeAcceso } from "./oauth";
 
 /* TU AGENDA DE GOOGLE CALENDAR EN EL CHAT (16-12).
  *
- * Solo si has conectado Google Calendar (Conectores) y la pregunta va de
+ * Solo si has conectado Google Calendar (Ajustes) y la pregunta va de
  * tu agenda. Se leen los próximos 14 días del calendario principal y se
  * le pasan al modelo como datos, igual que una búsqueda. No se guarda
  * nada: se lee para contestar y ya. */
@@ -22,7 +22,7 @@ export async function agendaPara(supabase: Cliente, zona = "Europe/Madrid"): Pro
   const refresh = descifrar(data.token_cifrado);
   const pase = refresh ? await paseDeAcceso(refresh) : null;
   if (!pase) {
-    return { hechos: "AGENDA: Google Calendar está conectado pero el permiso ya no vale (quizá se quitó en la cuenta de Google). Dile que lo vuelva a conectar en Conectores.", conectado: true };
+    return { hechos: "AGENDA: Google Calendar está conectado pero el permiso ya no vale (quizá se quitó en la cuenta de Google). Dile que lo vuelva a conectar en Ajustes → Tu calendario.", conectado: true };
   }
 
   const desde = new Date();

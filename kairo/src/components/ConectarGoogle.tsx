@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-/* La tarjeta de Google Calendar en Conectores (16-12). */
+/* La tarjeta de Google Calendar (16-12), en Ajustes desde el 17-12. */
 
 type Estado = { configurado: boolean; conectado: boolean; email?: string; sinMigracion?: boolean } | null;
 
 const AVISOS: Record<string, { es: string; en: string; bien?: boolean }> = {
-  ok: { es: "¡Conectado! Pregúntale a Kairo «¿qué tengo mañana?».", en: "Connected! Ask Kairo “what do I have tomorrow?”.", bien: true },
+  ok: { es: "¡Conectado! Prueba en el chat: «¿qué tengo mañana?» o «apúntame el examen de mates el jueves a las 10».", en: "Connected! Try “what do I have tomorrow?” or “add my maths exam on Thursday at 10”.", bien: true },
   cancelado: { es: "Has cancelado el permiso en Google. No se ha conectado nada.", en: "You cancelled in Google. Nothing was connected." },
   sin_permiso: { es: "Falta marcar la casilla del calendario en la pantalla de Google. Vuelve a darle a Conectar y márcala.", en: "The calendar box was not ticked in Google. Connect again and tick it." },
   sin_configurar: { es: "Google Calendar aún no está activado en el servidor (faltan las claves de Google en Vercel).", en: "Google Calendar is not set up on the server yet." },
@@ -52,8 +52,8 @@ export function ConectarGoogle({ es }: { es: boolean }) {
         </h2>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">
           {es
-            ? "Kairo mira tu agenda cuando le preguntas por ella: «¿qué tengo mañana?», «¿estoy libre el viernes?», «¿cuándo es mi examen?». Solo lee los próximos 14 días y no guarda nada."
-            : "Kairo checks your calendar when you ask about it: “what do I have tomorrow?”, “am I free on Friday?”. It only reads the next 14 days and stores nothing."}
+            ? "Kairo mira tu agenda cuando le preguntas («¿qué tengo mañana?», «¿estoy libre el viernes?») y te prepara eventos cuando se lo pides («apúntame el dentista el lunes a las 5»). Solo apunta algo cuando tú pulsas «Añadir al calendario»."
+            : "Kairo checks your calendar when you ask (“what do I have tomorrow?”) and prepares events when you ask (“add the dentist on Monday at 5”). It only adds something when you press “Add to calendar”."}
           {conectado && estado?.email ? (es ? ` Cuenta: ${estado.email}.` : ` Account: ${estado.email}.`) : ""}
         </p>
         {aviso && <p className={`mt-2 text-[13px] ${aviso.bien ? "text-green" : "text-gold"}`}>{es ? aviso.es : aviso.en}</p>}

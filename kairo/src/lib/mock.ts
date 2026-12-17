@@ -55,6 +55,8 @@ export type Message = {
   sinBusqueda?: "cuota" | "otro";
   /** Lo que acaba de guardar en su memoria por este mensaje. */
   recordado?: string;
+  /** Un evento listo para apuntar en Google Calendar (tarjeta con botón). */
+  evento?: import("@/lib/google/evento").EventoPropuesto;
 };
 
 export const thread: Message[] = [

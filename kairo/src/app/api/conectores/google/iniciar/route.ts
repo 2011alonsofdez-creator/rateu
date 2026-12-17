@@ -7,12 +7,12 @@ import { hayGoogle, urlDePermiso } from "@/lib/google/oauth";
 /* Te manda a Google para dar permiso (16-12). Ver lib/google/oauth.ts. */
 export async function GET(req: Request) {
   const origen = new URL(req.url).origin;
-  const ir = (q: string) => NextResponse.redirect(`${origen}/conectores?google=${q}`);
+  const ir = (q: string) => NextResponse.redirect(`${origen}/ajustes?google=${q}`);
   if (!hayGoogle()) return ir("sin_configurar");
   const supabase = await clienteServidor();
   if (!supabase) return ir("demo");
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return NextResponse.redirect(`${origen}/entrar?volver=/conectores`);
+  if (!data?.claims?.sub) return NextResponse.redirect(`${origen}/entrar?volver=/ajustes`);
   const { perfil } = await miPerfil<{ modo_edad: string | null }>(supabase, "modo_edad");
   if (perfil?.modo_edad === "nino") return ir("nino");
 

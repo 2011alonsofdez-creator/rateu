@@ -22,6 +22,7 @@ import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado }
 import { sePuedeVer, VerAdjunto } from "@/components/VerAdjunto";
 import { CompartirChat } from "@/components/CompartirChat";
 import { DescargarRespuesta } from "@/components/DescargarRespuesta";
+import { TarjetaEvento } from "@/components/TarjetaEvento";
 import { tamano } from "@/lib/archivos";
 import { idDeYoutube, primerEnlaceDeYoutube } from "@/lib/fichas";
 import { Composer } from "@/components/Composer";
@@ -696,9 +697,9 @@ function Chat() {
          cuelgan a la brava del mensaje se pierden: el mensaje todavía no
          existe, `map` no encuentra nada y no hay segundo aviso. Es la
          misma trampa de las fuentes, y la misma solución. */
-      let marcasEnEspera: { recordado?: string; sinBusqueda?: "cuota" | "otro" } = {};
+      let marcasEnEspera: Pick<Message, "recordado" | "sinBusqueda" | "evento"> = {};
 
-      const marcar = (marca: { recordado?: string; sinBusqueda?: "cuota" | "otro" }) => {
+      const marcar = (marca: Pick<Message, "recordado" | "sinBusqueda" | "evento">) => {
         if (!abierto) {
           marcasEnEspera = { ...marcasEnEspera, ...marca };
           return;
@@ -771,6 +772,9 @@ function Chat() {
                entiende al lado. */
             setBuscando(false);
             marcar({ sinBusqueda: ev.motivo === "cuota" ? "cuota" : "otro" });
+          } else if (ev.t === "evento") {
+            // El evento para Google Calendar: tarjeta con botón debajo.
+            if (ev.v && typeof ev.v === "object") marcar({ evento: ev.v as Message["evento"] });
           } else if (ev.t === "recordado") {
             const v = String(ev.v ?? "");
             if (v) marcar({ recordado: v });
@@ -854,7 +858,7 @@ function Chat() {
                 colgarFuentes(fuentesEnEspera.lista, fuentesEnEspera.buscado, fuentesEnEspera.n);
                 fuentesEnEspera = null;
               }
-              if (marcasEnEspera.recordado || marcasEnEspera.sinBusqueda) {
+              if (marcasEnEspera.recordado || marcasEnEspera.sinBusqueda || marcasEnEspera.evento) {
                 const pendientes = marcasEnEspera;
                 marcasEnEspera = {};
                 setMessages((m) => m.map((x) => (x.id === idK ? { ...x, ...pendientes } : x)));
@@ -1662,6 +1666,7 @@ const KairoMessage = memo(function KairoMessage({
 
         {/* Conector de mapas: tarjetas de los sitios y el mapa. */}
         {!viva && <MapaLugares fuentes={m.fuentes} />}
+        {!viva && m.evento && <TarjetaEvento evento={m.evento} />}
 
         {/* Lo que se acaba de guardar, con su enlace para verlo o
             quitarlo. Una memoria en la que no sabes si algo entró no
