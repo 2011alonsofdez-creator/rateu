@@ -90,7 +90,7 @@ function json(texto: string): Record<string, unknown> | null {
 const corto = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** Comprueba lo que ha salido y lo deja limpio. `null` si no vale. */
-export function leerResultado(tipo: Tipo, texto: string): Resultado | null {
+export function leerResultado(tipo: Tipo, texto: string, { sinBarajar = false }: { sinBarajar?: boolean } = {}): Resultado | null {
   if (tipo === "esquema") {
     const esquema = texto.replace(/^```(markdown|md)?\s*|```\s*$/gi, "").trim();
     if (esquema.length < 80) return null;
@@ -111,7 +111,8 @@ export function leerResultado(tipo: Tipo, texto: string): Resultado | null {
         if (!p || opciones.length < 2 || opciones.length > 5 || !Number.isInteger(correcta) || correcta < 0 || correcta >= opciones.length) return null;
         // Dos opciones iguales = una pregunta mal hecha.
         if (new Set(opciones.map((x) => x.toLowerCase())).size !== opciones.length) return null;
-        return barajar({ p, opciones, correcta, explica: corto(o?.explica, 500) });
+        const pregunta = { p, opciones, correcta, explica: corto(o?.explica, 500) };
+        return sinBarajar ? pregunta : barajar(pregunta);
       })
       .filter((x): x is Pregunta => x !== null)
       .slice(0, 15);

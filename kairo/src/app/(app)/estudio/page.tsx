@@ -7,11 +7,13 @@ import { useCredits } from "@/lib/credits";
 import { CREDITOS_NIVEL } from "@/lib/planes";
 import { prepararArchivo, tamano } from "@/lib/archivos";
 import { ADJUNTOS, ADJUNTOS_ACEPTADOS, type Adjunto } from "@/lib/tipos";
-import type { Pregunta, Resultado, Tarjeta, Tipo } from "@/lib/ia/estudio";
+import type { Resultado, Tipo } from "@/lib/ia/estudio";
 import { Markdown } from "@/components/Markdown";
 import { DescargarRespuesta } from "@/components/DescargarRespuesta";
 import { RepasosCalendario } from "@/components/RepasosCalendario";
-import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo, Refresh, Trofeo } from "@/components/Icons";
+import { Tarjetas, Test } from "@/components/estudio/Juego";
+import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
+import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
  *
@@ -66,6 +68,7 @@ export default function EstudioPage() {
   const [guardados, setGuardados] = useState<Guardado[]>([]);
   const [idActual, setIdActual] = useState<string | null>(null);
   const [abriendo, setAbriendo] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
 
   const ponerEnDireccion = (id: string | null) => {
     try {
@@ -83,6 +86,7 @@ export default function EstudioPage() {
     setAbriendo(false);
     if (j?.estudio?.contenido) {
       setResultado(j.estudio.contenido);
+      setCompartiendo(false);
       setIdActual(id);
       ponerEnDireccion(id);
       window.scrollTo({ top: 0 });
@@ -161,6 +165,7 @@ export default function EstudioPage() {
     if (r?.ok && j?.resultado) {
       if (j.saldo) sincronizar(Number(j.saldo.creditos ?? 0), Number(j.saldo.creditosExtra ?? 0));
       setResultado(j.resultado);
+      setCompartiendo(false);
       setIdActual(j.id ?? null);
       ponerEnDireccion(j.id ?? null);
       if (j.id) {
@@ -182,6 +187,7 @@ export default function EstudioPage() {
           onClick={() => {
             setResultado(null);
             setIdActual(null);
+            setCompartiendo(false);
             ponerEnDireccion(null);
           }}
           className="rounded-lg px-2 py-1 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg"
@@ -201,16 +207,21 @@ export default function EstudioPage() {
               >
                 <a.Icono className="h-[22px] w-[22px]" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: a.color }}>
                   {es ? a.es[0] : a.en[0]}
                   {n ? ` · ${n} ${resultado.tipo === "test" ? (es ? "preguntas" : "questions") : es ? "tarjetas" : "cards"}` : ""}
                 </p>
                 <h1 className="truncate text-[22px] font-semibold tracking-tight">{resultado.titulo}</h1>
               </div>
+              {idActual && !perfil.demo && !compartiendo && <BotonCompartir es={es} onClick={() => setCompartiendo(true)} />}
             </div>
           );
         })()}
+        {/* El panel de compartir, a todo el ancho debajo del título */}
+        {idActual && compartiendo && (
+          <PanelCompartir key={idActual} id={idActual} titulo={resultado.titulo} tipo={resultado.tipo} es={es} onCerrar={() => setCompartiendo(false)} />
+        )}
         <div className="mt-6">
           {resultado.tipo === "test" && <Test preguntas={resultado.preguntas} es={es} />}
           {resultado.tipo === "tarjetas" && <Tarjetas tarjetas={resultado.tarjetas} es={es} />}
@@ -463,175 +474,5 @@ function FraseQueCambia({ frases }: { frases: string[] }) {
     <p key={i} className="kairo-tarjeta mt-1 text-[13.5px] text-muted">
       {frases[i]}
     </p>
-  );
-}
-
-/* ---------- Test ---------- */
-
-function Test({ preguntas, es }: { preguntas: Pregunta[]; es: boolean }) {
-  const [lista, setLista] = useState(preguntas);
-  const [elegidas, setElegidas] = useState<(number | null)[]>(() => preguntas.map(() => null));
-  const contestadas = elegidas.filter((e) => e !== null).length;
-  const bien = elegidas.filter((e, i) => e === lista[i]?.correcta).length;
-  const acabado = contestadas === lista.length;
-  const falladas = lista.filter((p, i) => elegidas[i] !== p.correcta);
-
-  const empezar = (nuevas: Pregunta[]) => {
-    setLista(nuevas);
-    setElegidas(nuevas.map(() => null));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="sticky top-0 z-10 -mx-1 bg-[var(--bg)]/90 px-1 py-2 backdrop-blur">
-        <div className="flex items-center justify-between text-[13px]">
-          <span className="text-muted">{es ? `${contestadas} de ${lista.length} contestadas` : `${contestadas} of ${lista.length} answered`}</span>
-          <span className="font-medium text-green">{es ? `${bien} bien` : `${bien} right`}</span>
-        </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-[var(--blue)] transition-all" style={{ width: `${(contestadas / lista.length) * 100}%` }} />
-        </div>
-      </div>
-      {lista.map((p, i) => {
-        const elegida = elegidas[i];
-        return (
-          <div key={`${i}-${p.p}`} className="rounded-2xl border border-line bg-panel p-4">
-            <p className="text-[15px] font-medium leading-relaxed">
-              <span className="text-faint">{i + 1}.</span> {p.p}
-            </p>
-            <div className="mt-3 grid gap-2">
-              {p.opciones.map((o, k) => {
-                const esta = elegida === k;
-                const buena = k === p.correcta;
-                const color =
-                  elegida === null
-                    ? "border-line hover:border-line-hi hover:bg-panel-hi"
-                    : buena
-                      ? "border-green bg-[color-mix(in_oklab,var(--green)_12%,transparent)]"
-                      : esta
-                        ? "border-red bg-[color-mix(in_oklab,var(--red)_12%,transparent)]"
-                        : "border-line opacity-60";
-                return (
-                  <button
-                    key={k}
-                    disabled={elegida !== null}
-                    onClick={() => setElegidas((e) => e.map((x, j) => (j === i ? k : x)))}
-                    className={`rounded-xl border px-3 py-2 text-left text-[14px] transition ${color}`}
-                  >
-                    <span className="mr-2 font-semibold text-faint">{"ABCDE"[k]}</span>
-                    {o}
-                    {elegida !== null && buena && <Check className="ml-2 inline h-4 w-4 align-[-3px] text-green" />}
-                    {esta && !buena && <Close className="ml-2 inline h-4 w-4 align-[-3px] text-red" />}
-                  </button>
-                );
-              })}
-            </div>
-            {elegida !== null && p.explica && (
-              <p className={`mt-3 text-[13.5px] leading-relaxed ${elegida === p.correcta ? "text-muted" : "text-fg"}`}>
-                {elegida === p.correcta ? (es ? "¡Bien! " : "Right! ") : es ? "No era esa. " : "Not that one. "}
-                {p.explica}
-              </p>
-            )}
-          </div>
-        );
-      })}
-      {acabado && (
-        <div className="rounded-2xl border border-acento/40 bg-panel p-5 text-center">
-          <p className="text-[28px] font-semibold">
-            {bien}/{lista.length}
-          </p>
-          <p className="mt-1 text-[14px] text-muted">
-            {bien === lista.length
-              ? es ? "¡Perfecto! Te lo sabes." : "Perfect! You know it."
-              : bien / lista.length >= 0.7
-                ? es ? "Muy bien. Repasa las que has fallado." : "Well done. Review the ones you missed."
-                : es ? "Todavía flojea. Repasa las falladas y vuelve a intentarlo." : "Still shaky. Review the misses and try again."}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {falladas.length > 0 && (
-              <button onClick={() => empezar(falladas)} className="rounded-lg bg-acento px-3.5 py-1.5 text-[13px] font-semibold text-on-accent hover:opacity-90">
-                {es ? `Repetir las ${falladas.length} falladas` : `Retry the ${falladas.length} missed`}
-              </button>
-            )}
-            <button onClick={() => empezar(preguntas)} className="rounded-lg border border-line px-3.5 py-1.5 text-[13px] hover:bg-panel-hi">
-              {es ? "Empezar de nuevo" : "Start over"}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Tarjetas ---------- */
-
-function Tarjetas({ tarjetas, es }: { tarjetas: Tarjeta[]; es: boolean }) {
-  // La cola: las que no te sabes vuelven al final.
-  const [cola, setCola] = useState(tarjetas);
-  const [vuelta, setVuelta] = useState(false);
-  const [sabidas, setSabidas] = useState(0);
-  const actual = cola[0];
-
-  const siguiente = (laSe: boolean) => {
-    setVuelta(false);
-    setCola((c) => (laSe ? c.slice(1) : [...c.slice(1), c[0]]));
-    if (laSe) setSabidas((n) => n + 1);
-  };
-  const otraVez = () => {
-    setCola([...tarjetas].sort(() => Math.random() - 0.5));
-    setSabidas(0);
-    setVuelta(false);
-  };
-
-  if (!actual) {
-    return (
-      <div className="rounded-2xl border border-acento/40 bg-panel p-6 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-gold/30 bg-gold/10 text-gold">
-          <Trofeo className="h-7 w-7" />
-        </span>
-        <p className="mt-3 text-[15px] font-semibold">{es ? "¡Te las sabes todas!" : "You know them all!"}</p>
-        <button onClick={otraVez} className="mt-4 rounded-lg border border-line px-3.5 py-1.5 text-[13px] hover:bg-panel-hi">
-          {es ? "Repasarlas otra vez (mezcladas)" : "Review again (shuffled)"}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div className="flex items-center justify-between text-[13px]">
-        <span className="text-muted">{es ? `Quedan ${cola.length}` : `${cola.length} left`}</span>
-        <span className="font-medium text-green">{es ? `${sabidas} de ${tarjetas.length} sabidas` : `${sabidas} of ${tarjetas.length} known`}</span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-        <div className="h-full rounded-full bg-[var(--green)] transition-all" style={{ width: `${(sabidas / tarjetas.length) * 100}%` }} />
-      </div>
-      <button
-        onClick={() => setVuelta((v) => !v)}
-        className="mt-3 grid min-h-[220px] w-full place-items-center rounded-2xl border border-line bg-panel p-6 text-center transition hover:border-line-hi"
-        aria-label={es ? "Dar la vuelta" : "Flip"}
-      >
-        <span key={vuelta ? "d" : "f"} className="kairo-tarjeta block">
-          <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-faint">
-            {vuelta ? (es ? "Respuesta" : "Answer") : es ? "Pregunta" : "Question"}
-          </span>
-          <span className={`mt-3 block leading-relaxed ${vuelta ? "text-[16px]" : "text-[19px] font-semibold"}`}>{vuelta ? actual.dorso : actual.frente}</span>
-          {!vuelta && <span className="mt-4 block text-[12.5px] text-faint">{es ? "Toca para ver la respuesta" : "Tap to see the answer"}</span>}
-        </span>
-      </button>
-      {vuelta && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={() => siguiente(false)} className="rounded-xl border border-line px-3 py-2.5 text-[14px] transition hover:border-red hover:text-red">
-            <Refresh className="mr-1.5 inline h-4 w-4 align-[-3px]" />
-            {es ? "Repasar" : "Again"}
-          </button>
-          <button onClick={() => siguiente(true)} className="rounded-xl border border-line px-3 py-2.5 text-[14px] transition hover:border-green hover:text-green">
-            <Check className="mr-1.5 inline h-4 w-4 align-[-3px]" />
-            {es ? "Me la sé" : "Got it"}
-          </button>
-        </div>
-      )}
-    </div>
   );
 }

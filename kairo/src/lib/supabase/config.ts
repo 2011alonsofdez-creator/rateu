@@ -278,6 +278,7 @@ export const RUTAS_PRIVADAS = [
   "/conectores",
   "/ajustes",
   "/bienvenida",
+  "/estudio",
 ];
 
 export const esRutaPrivada = (path: string) =>
