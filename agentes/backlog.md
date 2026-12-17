@@ -27,6 +27,32 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 La fila que Kairo perdía en la comparativa ya no la pierde, y los textos siguen diciendo lo de antes.** `[origen: crecimiento 2026-12-17]` `[espera: nosotros]`
+  Desde el 15-12 contestan **modelos de pago** y las **33 respuestas medidas** en
+  los dos exámenes de ayer salieron bien. O sea que la frase de la portada —tres
+  logos de tres casas que no contestan— ya se puede cambiar **hacia arriba**: no
+  hay que elegir entre quitar los nombres o mantener algo que no es cierto, basta
+  con decir lo que sí lo es.
+
+  **Lo nuestro, y cabe en medio día**: los textos de `i18n.tsx`, en los dos
+  idiomas, para que lo que promete la portada sea lo que de verdad contesta hoy.
+  **Lo que no es nuestro**: qué quiere que diga exactamente —si se queda con los
+  tres nombres esperando una clave directa, o si pasa a «modelos de pago, los que
+  mejor contesten»—, que es la decisión que lleva abierta desde el 10-12. Se
+  prepara en la rama y se fusiona.
+
+- **🟡 `/multas` no dice lo único que convence a la primera: lo que cobra un jurista por el mismo recurso.** `[origen: crecimiento 2026-12-17]` `[espera: nosotros]`
+  Medido hoy: recurrir una multa con un jurista cuesta **de 20 a 100 €**
+  ([eurosistema](https://www.eurosistema.es/cuanto-cobra-un-abogado-por-recurrir-una-multa-en-espana/)),
+  y Kairo entera son 9,99 € al mes. Eso son **dos líneas** en la página de
+  `/multas` y es el argumento de precio más fácil que tiene el producto. Hoy no
+  está escrito en ningún sitio.
+
+  **Cuidado con una cosa al escribirlo**: no se promete ganar el recurso ni se
+  compara la calidad con la de un abogado. Se dice lo que cuesta cada cosa y se
+  deja que la persona compare, que es lo que esta página puede decir sin meterse
+  en terreno de asesoramiento jurídico.
+
 - **🟡 El permiso de Google que pides es de LEER Y ESCRIBIR el calendario, y Kairo solo lee. Se arregla cambiando una palabra.** `[origen: guardian 2026-12-17]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno en el código —`lib/google/oauth.ts` solo existe en `main`—. Lo nuestro era verlo y decirte exactamente qué poner, y está aquí abajo.
 
