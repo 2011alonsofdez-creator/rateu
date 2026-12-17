@@ -299,5 +299,28 @@
   "pregunta": "resumen de Lazarillo de Tormes por tratados",
   "buscar": "*   Lázaro presciencia la estafa y decide dejarlo al comprobar la falsedad de la Iglesia.",
   "cambiar": "*   Lázaro presencia la estafa y lo deja a los cuatro meses."
+ },
+ {
+  "pregunta": "iphone 17 o samsung galaxy s26 cual me compro",
+  "borrar": true
+ },
+ {
+  "pregunta": "compara netflix, hbo max y disney plus en precio y catalogo",
+  "borrar": true
+ },
+ {
+  "pregunta": "q nota necesito en la ebau pa medicina",
+  "buscar": "* **Las más exigentes** (como la Complutense de Madrid o la Universidad de Valencia) suelen pedir",
+  "cambiar": "* **Las más exigentes** suelen pedir"
+ },
+ {
+  "pregunta": "q nota necesito en la ebau pa medicina",
+  "buscar": "* **Las notas más accesibles** (a menudo en Cataluña, Aragón o Canarias) suelen rondar",
+  "cambiar": "* **Las más accesibles** suelen rondar"
+ },
+ {
+  "pregunta": "como hago el tfg sin agobiarme",
+  "buscar": "las márgenes",
+  "cambiar": "los márgenes"
  }
 ]
