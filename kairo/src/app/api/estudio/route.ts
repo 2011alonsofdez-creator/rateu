@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   try {
     hecho = await estudiar(tipo, texto, archivos.adjuntos, perfil.modo_edad);
   } catch (e) {
-    console.error("[kairo] estudio:", limpiarFallo(e));
+    console.error("[kairo] estudio:", limpiarFallo(e).slice(0, 600));
     return fallo(e instanceof Error && e.message === "sin_modelo" ? 503 : 502, "no_ha_salido");
   }
 

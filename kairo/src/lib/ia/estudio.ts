@@ -2,6 +2,7 @@ import type { ModoEdad } from "@/lib/planes";
 import type { Adjunto } from "@/lib/tipos";
 import { cadenaDe } from "./config";
 import { disponible } from "./cuarentena";
+import { limpiarFallo } from "./fallos";
 import { aceptaArchivos, arrancar, partir, proveedorActivo } from "./proveedores";
 
 /* MODO ESTUDIO (17-12).
@@ -131,6 +132,7 @@ export async function estudiar(
     ? `Estos son los apuntes:\n\n${texto}`
     : "Mira los apuntes que te paso (archivo o foto).";
 
+  const motivos: string[] = [];
   const fin = Date.now() + plazo;
   for (const id of ids) {
     const queda = fin - Date.now();
@@ -159,9 +161,11 @@ export async function estudiar(
       void resto.return?.(undefined).catch(() => {});
       const resultado = leerResultado(tipo, salida);
       if (resultado) return { resultado, modelo: partir(id).modelo };
-    } catch {
-      /* el siguiente */
+      motivos.push(`${partir(id).modelo}: no vale (${salida.length} letras: ${salida.slice(0, 80).replace(/\s+/g, " ")})`);
+    } catch (e) {
+      motivos.push(`${partir(id).modelo}: ${limpiarFallo(e).slice(0, 120)}`);
     }
   }
-  throw new Error("no_ha_salido");
+  // Por qué no ha salido, para el registro y el control diario.
+  throw new Error(`no_ha_salido · ${motivos.join(" | ")}`);
 }
