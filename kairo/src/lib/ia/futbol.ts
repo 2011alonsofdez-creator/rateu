@@ -139,7 +139,8 @@ function lineaDe(e: Evento, liga: string): { cuando: number; texto: string } | n
   if (estado === "post") texto = `${cuando}: ${a} ${goles(casa, "?")}–${goles(fuera, "?")} ${b} (final${/pen|aet|pr[oó]r/i.test(st?.type?.detail ?? "") ? `, ${st?.type?.detail}` : ""})`;
   else if (estado === "in") texto = `${cuando}: ${a} ${goles(casa, "0")}–${goles(fuera, "0")} ${b} (EN JUEGO, ${st?.type?.shortDetail ?? ""})`;
   else texto = `${cuando}: ${a} – ${b} (por jugar${/postpon|aplaz/i.test(st?.type?.detail ?? "") ? ", APLAZADO" : ""})`;
-  const comp = liga || e.league?.name || "";
+  // "Spanish LALIGA" → "LaLiga", "Spanish Copa del Rey" → "Copa del Rey".
+  const comp = liga || (e.league?.name ?? "").replace(/^Spanish\s+/i, "").replace(/^LALIGA$/i, "LaLiga").replace(/^LALIGA 2$/i, "Segunda División");
   return { cuando: d.getTime(), texto: `- ${comp ? `[${comp}] ` : ""}${texto}` };
 }
 
