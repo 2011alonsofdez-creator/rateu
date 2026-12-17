@@ -527,3 +527,18 @@ body {
 }
 .kairo-tarjeta { animation: kairo-girar 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) { .kairo-tarjeta { animation: none; } }
+/* Estudio: la barra de "preparando" (va llenándose sin llegar al final) y el icono que late. */
+@keyframes kairo-estudio-llena {
+  from { width: 4%; }
+  to { width: 92%; }
+}
+.kairo-estudio-barra { animation: kairo-estudio-llena 22s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+@keyframes kairo-estudio-pulso {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.kairo-estudio-late { animation: kairo-estudio-pulso 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kairo-estudio-barra { animation: none; width: 60%; }
+  .kairo-estudio-late { animation: none; }
+}

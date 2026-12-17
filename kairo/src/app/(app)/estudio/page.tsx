@@ -20,11 +20,23 @@ import { Birrete } from "@/components/Icons";
  * de cuenta se borra (ver cuenta-local.ts). */
 
 const GUARDADO = "kairo.estudio";
-const ACCION: { tipo: Tipo; emoji: string; es: [string, string]; en: [string, string] }[] = [
-  { tipo: "test", emoji: "📝", es: ["Test", "10 preguntas con la explicación"], en: ["Quiz", "10 questions with explanations"] },
-  { tipo: "tarjetas", emoji: "🃏", es: ["Tarjetas", "Para memorizar, dándoles la vuelta"], en: ["Flashcards", "Flip them to memorise"] },
-  { tipo: "esquema", emoji: "🗂️", es: ["Esquema", "El tema ordenado para repasar"], en: ["Outline", "The topic, organised to review"] },
+const ACCION: { tipo: Tipo; emoji: string; color: string; es: [string, string]; en: [string, string] }[] = [
+  { tipo: "test", emoji: "📝", color: "var(--blue)", es: ["Test", "10 preguntas tipo examen, con la explicación de cada una"], en: ["Quiz", "10 exam-style questions, each explained"] },
+  { tipo: "tarjetas", emoji: "🃏", color: "var(--green)", es: ["Tarjetas", "Dales la vuelta y repite las que no te sabes"], en: ["Flashcards", "Flip them and repeat the ones you miss"] },
+  { tipo: "esquema", emoji: "🗂️", color: "var(--gold)", es: ["Esquema", "El tema ordenado, para repasar y descargar"], en: ["Outline", "The topic organised, to review and download"] },
 ];
+
+/* Ideas para empezar: un toque y el tema queda escrito. */
+const IDEAS = {
+  es: ["La fotosíntesis", "La Revolución francesa", "Ecuaciones de 2º grado", "El present perfect en inglés", "La célula", "La Generación del 27"],
+  en: ["Photosynthesis", "The French Revolution", "Quadratic equations", "Spanish verb tenses", "The cell", "World War II"],
+};
+
+/* Mientras prepara: frases que van cambiando, para que se vea que trabaja. */
+const MIENTRAS = {
+  es: ["Leyendo tus apuntes…", "Buscando lo que más cae en el examen…", "Preparando las preguntas…", "Repasando que todo esté bien…"],
+  en: ["Reading your notes…", "Finding what usually comes up in exams…", "Writing the questions…", "Double-checking everything…"],
+};
 
 const FALLOS: Record<string, { es: string; en: string }> = {
   demo: { es: "En la demo no se puede. Crea una cuenta gratis y pruébalo.", en: "Not available in the demo. Create a free account to try it." },
@@ -45,6 +57,7 @@ export default function EstudioPage() {
   const [trabajando, setTrabajando] = useState<Tipo | null>(null);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const subir = useRef<HTMLInputElement>(null);
+  const [encima, setEncima] = useState(false);
 
   // Lo último que hiciste, por si recargas la página.
   useEffect(() => {
@@ -110,15 +123,34 @@ export default function EstudioPage() {
   if (resultado) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={() => setResultado(null)}
-            className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg"
-          >
-            ← {es ? "Mis apuntes" : "My notes"}
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold tracking-tight">{resultado.titulo}</h1>
-        </div>
+        <button
+          onClick={() => setResultado(null)}
+          className="rounded-lg px-2 py-1 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg"
+        >
+          ← {es ? "Volver a mis apuntes" : "Back to my notes"}
+        </button>
+        {(() => {
+          const a = ACCION.find((x) => x.tipo === resultado.tipo)!;
+          const n = resultado.tipo === "test" ? resultado.preguntas.length : resultado.tipo === "tarjetas" ? resultado.tarjetas.length : 0;
+          return (
+            <div className="mt-3 flex items-center gap-3">
+              <span
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[22px]"
+                style={{ background: `color-mix(in oklab, ${a.color} 16%, transparent)` }}
+                aria-hidden
+              >
+                {a.emoji}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: a.color }}>
+                  {es ? a.es[0] : a.en[0]}
+                  {n ? ` · ${n} ${resultado.tipo === "test" ? (es ? "preguntas" : "questions") : es ? "tarjetas" : "cards"}` : ""}
+                </p>
+                <h1 className="truncate text-[22px] font-semibold tracking-tight">{resultado.titulo}</h1>
+              </div>
+            </div>
+          );
+        })()}
         <div className="mt-6">
           {resultado.tipo === "test" && <Test preguntas={resultado.preguntas} es={es} />}
           {resultado.tipo === "tarjetas" && <Tarjetas tarjetas={resultado.tarjetas} es={es} />}
@@ -131,14 +163,14 @@ export default function EstudioPage() {
             </div>
           )}
         </div>
-        <p className="mt-8 text-[13px] text-faint">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
+        <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {ACCION.map((a) => (
             <button
               key={a.tipo}
               onClick={() => hacer(a.tipo)}
               disabled={trabajando !== null}
-              className="rounded-lg border border-line px-3 py-1.5 text-[13px] transition hover:bg-panel-hi disabled:opacity-50"
+              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13.5px] font-medium transition hover:border-line-hi hover:bg-panel-hi disabled:opacity-50"
             >
               {a.emoji} {trabajando === a.tipo ? (es ? "Preparando…" : "Preparing…") : (es ? a.es[0] : a.en[0])}
             </button>
@@ -149,76 +181,181 @@ export default function EstudioPage() {
     );
   }
 
+  const hayMaterial = texto.trim().length > 0 || adjuntos.length > 0;
+  const accion = ACCION.find((a) => a.tipo === trabajando);
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel text-acento">
-          <Birrete className="h-5 w-5" />
-        </span>
-        <h1 className="text-[24px] font-semibold tracking-tight">
-          Kairo <span className="font-mono text-[21px] font-medium tracking-tight text-acento">{es ? "Estudio" : "Study"}</span>
-        </h1>
-      </div>
-      <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
-        {es
-          ? "Pega tus apuntes, sube el PDF, el Word o una foto de la pizarra (o escribe solo el tema) y Kairo te prepara un test, tarjetas para memorizar o un esquema."
-          : "Paste your notes, upload a PDF, Word file or a photo of the board (or just type the topic) and Kairo makes you a quiz, flashcards or an outline."}
-      </p>
-
-      <textarea
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        rows={8}
-        placeholder={es ? "Pega aquí tus apuntes… o escribe el tema: «la Revolución francesa», «ecuaciones de 2º grado»" : "Paste your notes here… or type the topic"}
-        className="mt-6 w-full resize-y rounded-2xl border border-line bg-panel p-4 text-[14.5px] leading-relaxed outline-none transition placeholder:text-faint focus:border-line-hi"
-      />
-
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <input ref={subir} type="file" multiple accept={ADJUNTOS_ACEPTADOS} className="hidden" onChange={(e) => anadirArchivos(e.target.files)} />
-        <button
-          onClick={() => subir.current?.click()}
-          disabled={adjuntos.length >= ADJUNTOS.max}
-          className="rounded-lg border border-line px-3 py-1.5 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg disabled:opacity-50"
-        >
-          📎 {es ? "Subir archivo o foto" : "Upload file or photo"}
-        </button>
-        {adjuntos.map((a, i) => (
-          <span key={i} className="flex items-center gap-1.5 rounded-lg border border-line bg-panel px-2.5 py-1 text-[12.5px]">
-            <span className="max-w-[180px] truncate">{a.nombre}</span>
-            <span className="text-faint">{tamano(a.bytes, lang)}</span>
-            <button onClick={() => setAdjuntos((l) => l.filter((_, j) => j !== i))} aria-label={es ? "Quitar" : "Remove"} className="text-faint hover:text-red">
-              ✕
-            </button>
+      {/* Cabecera con un fondo suave del color de Kairo */}
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-panel p-5 sm:p-7">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, var(--acento), transparent 70%)" }}
+        />
+        <div className="relative flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color-mix(in_oklab,var(--acento)_14%,transparent)] text-acento">
+            <Birrete className="h-6 w-6" />
           </span>
-        ))}
+          <h1 className="text-[24px] font-semibold tracking-tight sm:text-[26px]">
+            Kairo <span className="font-mono text-[21px] font-medium tracking-tight text-acento sm:text-[23px]">{es ? "Estudio" : "Study"}</span>
+          </h1>
+        </div>
+        <p className="relative mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted">
+          {es
+            ? "Tus apuntes convertidos en un test, tarjetas para memorizar o un esquema. En unos 20 segundos."
+            : "Your notes turned into a quiz, flashcards or an outline. In about 20 seconds."}
+        </p>
+        <ol className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-faint">
+          {(es ? ["Pon tus apuntes o el tema", "Elige cómo estudiar", "¡A por el examen!"] : ["Add your notes or topic", "Choose how to study", "Ace the exam!"]).map((paso, i) => (
+            <li key={i} className="flex items-center gap-2">
+              <span className="grid h-5 w-5 place-items-center rounded-full border border-line-hi text-[11px] font-semibold text-muted">{i + 1}</span>
+              {paso}
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {ACCION.map((a) => (
-          <button
-            key={a.tipo}
-            onClick={() => hacer(a.tipo)}
-            disabled={trabajando !== null || perfil.demo}
-            className="rounded-2xl border border-line bg-panel p-4 text-left transition hover:border-line-hi hover:bg-panel-hi disabled:opacity-60"
+      {trabajando ? (
+        /* Preparando: un panel que se ve que trabaja, en vez de un texto suelto */
+        <div className="mt-6 rounded-3xl border border-line bg-panel p-6 text-center sm:p-8">
+          <span
+            className="mx-auto grid h-14 w-14 place-items-center rounded-2xl text-[28px] kairo-estudio-late"
+            style={{ background: `color-mix(in oklab, ${accion?.color ?? "var(--acento)"} 16%, transparent)` }}
+            aria-hidden
           >
-            <span className="text-[22px]" aria-hidden>
-              {a.emoji}
-            </span>
-            <p className="mt-2 text-[15px] font-semibold">{trabajando === a.tipo ? (es ? "Preparando…" : "Preparing…") : es ? a.es[0] : a.en[0]}</p>
-            <p className="mt-0.5 text-[13px] text-muted">{es ? a.es[1] : a.en[1]}</p>
-          </button>
-        ))}
-      </div>
-      <p className="mt-3 text-[12.5px] text-faint">
-        {perfil.demo
-          ? FALLOS.demo[es ? "es" : "en"]
-          : es
-            ? `Cada uno cuesta ${coste} créditos, como una pregunta en Núcleo. Si no sale, no se cobra.`
-            : `Each one costs ${coste} credits, like a Core question. If it fails, you're not charged.`}
-      </p>
-      {trabajando && <p className="mt-3 text-[13.5px] text-muted">{es ? "Leyendo tus apuntes… tarda unos 20 segundos." : "Reading your notes… about 20 seconds."}</p>}
-      {aviso && <p className="mt-3 text-[13px] text-gold">{aviso}</p>}
+            {accion?.emoji}
+          </span>
+          <p className="mt-4 text-[16px] font-semibold">
+            {es ? `Preparando tu ${accion?.es[0].toLowerCase()}…` : `Preparing your ${accion?.en[0].toLowerCase()}…`}
+          </p>
+          <FraseQueCambia frases={MIENTRAS[es ? "es" : "en"]} />
+          <div className="mx-auto mt-5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line">
+            <div className="kairo-estudio-barra h-full rounded-full" style={{ background: accion?.color ?? "var(--acento)" }} />
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Los apuntes: el cuadro, los archivos y el botón de subir, juntos */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setEncima(true);
+            }}
+            onDragLeave={() => setEncima(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setEncima(false);
+              anadirArchivos(e.dataTransfer.files);
+            }}
+            className={`mt-6 rounded-3xl border bg-panel transition ${encima ? "border-acento" : "border-line focus-within:border-line-hi"}`}
+          >
+            <textarea
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              rows={7}
+              placeholder={es ? "Pega aquí tus apuntes… o escribe solo el tema" : "Paste your notes here… or just type the topic"}
+              className="block w-full resize-y rounded-t-3xl bg-transparent px-5 pt-5 pb-3 text-[15px] leading-relaxed outline-none placeholder:text-faint"
+            />
+            {adjuntos.length > 0 && (
+              <div className="flex flex-wrap gap-2 px-4 pb-3">
+                {adjuntos.map((a, i) => (
+                  <span key={i} className="flex items-center gap-2 rounded-xl border border-line bg-[var(--bg)] px-2.5 py-1.5 text-[12.5px]">
+                    <span aria-hidden>{a.tipo.startsWith("image/") ? "🖼️" : "📄"}</span>
+                    <span className="max-w-[160px] truncate">{a.nombre}</span>
+                    <span className="text-faint">{tamano(a.bytes, lang)}</span>
+                    <button onClick={() => setAdjuntos((l) => l.filter((_, j) => j !== i))} aria-label={es ? "Quitar" : "Remove"} className="text-faint hover:text-red">
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
+              <input ref={subir} type="file" multiple accept={ADJUNTOS_ACEPTADOS} className="hidden" onChange={(e) => anadirArchivos(e.target.files)} />
+              <button
+                onClick={() => subir.current?.click()}
+                disabled={adjuntos.length >= ADJUNTOS.max}
+                className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium text-muted transition hover:bg-panel-hi hover:text-fg disabled:opacity-50"
+              >
+                📎 {es ? "Subir PDF, Word o foto" : "Upload PDF, Word or photo"}
+              </button>
+              <span className="hidden text-[12px] text-faint sm:inline">{es ? "o arrástralo aquí" : "or drop it here"}</span>
+              {texto.length > 0 && (
+                <span className="ml-auto text-[12px] text-faint">
+                  {texto.length.toLocaleString(es ? "es-ES" : "en-GB")} {es ? "letras" : "characters"}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Ideas para empezar, solo cuando aún no hay nada */}
+          {!hayMaterial && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-[12.5px] text-faint">{es ? "Prueba con:" : "Try:"}</span>
+              {IDEAS[es ? "es" : "en"].map((idea) => (
+                <button
+                  key={idea}
+                  onClick={() => setTexto(idea)}
+                  className="rounded-full border border-line px-3 py-1 text-[12.5px] text-muted transition hover:border-line-hi hover:text-fg"
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <p className="mt-7 text-[13px] font-medium text-muted">{es ? "¿Cómo quieres estudiarlo?" : "How do you want to study it?"}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {ACCION.map((a) => (
+              <button
+                key={a.tipo}
+                onClick={() => hacer(a.tipo)}
+                disabled={perfil.demo}
+                className={`group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-4 text-left transition hover:-translate-y-0.5 hover:border-line-hi hover:bg-panel-hi disabled:pointer-events-none disabled:opacity-60 sm:flex-col sm:items-start ${hayMaterial ? "" : "opacity-80"}`}
+              >
+                <span
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[22px]"
+                  style={{ background: `color-mix(in oklab, ${a.color} 16%, transparent)` }}
+                  aria-hidden
+                >
+                  {a.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15.5px] font-semibold">{es ? a.es[0] : a.en[0]}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{es ? a.es[1] : a.en[1]}</span>
+                </span>
+                <span className="text-faint transition group-hover:translate-x-0.5 group-hover:text-fg sm:absolute sm:right-4 sm:top-4" aria-hidden>
+                  →
+                </span>
+              </button>
+            ))}
+          </div>
+          {aviso && <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-[13px] text-gold">{aviso}</p>}
+          <p className="mt-4 text-center text-[12px] text-faint">
+            {perfil.demo
+              ? FALLOS.demo[es ? "es" : "en"]
+              : es
+                ? `Cada uno cuesta ${coste} créditos, como una pregunta en Núcleo · Si no sale, no se cobra`
+                : `Each one costs ${coste} credits, like a Core question · If it fails, you're not charged`}
+          </p>
+        </>
+      )}
     </div>
+  );
+}
+
+/* Una frase que cambia cada pocos segundos mientras se prepara. */
+function FraseQueCambia({ frases }: { frases: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, frases.length - 1)), 4500);
+    return () => clearInterval(t);
+  }, [frases.length]);
+  return (
+    <p key={i} className="kairo-tarjeta mt-1 text-[13.5px] text-muted">
+      {frases[i]}
+    </p>
   );
 }
 
@@ -240,9 +377,15 @@ function Test({ preguntas, es }: { preguntas: Pregunta[]; es: boolean }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-[13px] text-faint">
-        {es ? `${contestadas} de ${lista.length} contestadas · ${bien} bien` : `${contestadas} of ${lista.length} answered · ${bien} right`}
-      </p>
+      <div className="sticky top-0 z-10 -mx-1 bg-[var(--bg)]/90 px-1 py-2 backdrop-blur">
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="text-muted">{es ? `${contestadas} de ${lista.length} contestadas` : `${contestadas} of ${lista.length} answered`}</span>
+          <span className="font-medium text-green">{es ? `${bien} bien` : `${bien} right`}</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-[var(--blue)] transition-all" style={{ width: `${(contestadas / lista.length) * 100}%` }} />
+        </div>
+      </div>
       {lista.map((p, i) => {
         const elegida = elegidas[i];
         return (
@@ -348,9 +491,13 @@ function Tarjetas({ tarjetas, es }: { tarjetas: Tarjeta[]; es: boolean }) {
 
   return (
     <div>
-      <p className="text-[13px] text-faint">
-        {es ? `${sabidas} de ${tarjetas.length} sabidas · quedan ${cola.length}` : `${sabidas} of ${tarjetas.length} known · ${cola.length} left`}
-      </p>
+      <div className="flex items-center justify-between text-[13px]">
+        <span className="text-muted">{es ? `Quedan ${cola.length}` : `${cola.length} left`}</span>
+        <span className="font-medium text-green">{es ? `${sabidas} de ${tarjetas.length} sabidas` : `${sabidas} of ${tarjetas.length} known`}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
+        <div className="h-full rounded-full bg-[var(--green)] transition-all" style={{ width: `${(sabidas / tarjetas.length) * 100}%` }} />
+      </div>
       <button
         onClick={() => setVuelta((v) => !v)}
         className="mt-3 grid min-h-[220px] w-full place-items-center rounded-2xl border border-line bg-panel p-6 text-center transition hover:border-line-hi"
