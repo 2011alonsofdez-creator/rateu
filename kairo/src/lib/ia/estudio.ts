@@ -116,7 +116,7 @@ export async function estudiar(
   adjuntos: Adjunto[],
   modoEdad: ModoEdad | null,
   plazo = 52_000,
-): Promise<{ resultado: Resultado; modelo: string }> {
+): Promise<{ resultado: Resultado; modelo: string; motivos: string[] }> {
   const todos = cadenaDe("normal", modoEdad)
     .filter((id) => disponible(id) && proveedorActivo(partir(id).proveedor))
     .filter((id) => !adjuntos.length || aceptaArchivos(id));
@@ -160,7 +160,7 @@ export async function estudiar(
       }
       void resto.return?.(undefined).catch(() => {});
       const resultado = leerResultado(tipo, salida);
-      if (resultado) return { resultado, modelo: partir(id).modelo };
+      if (resultado) return { resultado, modelo: partir(id).modelo, motivos };
       motivos.push(`${partir(id).modelo}: no vale (${salida.length} letras: ${salida.slice(0, 80).replace(/\s+/g, " ")})`);
     } catch (e) {
       motivos.push(`${partir(id).modelo}: ${limpiarFallo(e).slice(0, 120)}`);

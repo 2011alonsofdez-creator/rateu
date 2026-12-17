@@ -203,8 +203,8 @@ export async function GET(req: Request) {
   }
   let estudio = "null";
   try {
-    const { resultado, modelo } = await estudioP;
-    estudio = resultado.tipo === "test" ? `${resultado.preguntas.length} preguntas (${modelo}) · 1ª: ${resultado.preguntas[0].p} → ${resultado.preguntas[0].opciones[resultado.preguntas[0].correcta]}` : "tipo raro";
+    const { resultado, modelo, motivos } = await estudioP;
+    estudio = resultado.tipo === "test" ? `${resultado.preguntas.length} preguntas (${modelo}${motivos.length ? `; antes: ${motivos.join(" | ")}` : ""}) · 1ª: ${resultado.preguntas[0].p} → ${resultado.preguntas[0].opciones[resultado.preguntas[0].correcta]}` : "tipo raro";
   } catch (e) {
     estudio = `ERROR ${e instanceof Error ? e.message : ""}`;
   }
