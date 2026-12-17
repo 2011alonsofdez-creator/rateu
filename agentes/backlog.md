@@ -27,6 +27,85 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 El permiso de Google que pides es de LEER Y ESCRIBIR el calendario, y Kairo solo lee. Se arregla cambiando una palabra.** `[origen: guardian 2026-12-17]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno en el código —`lib/google/oauth.ts` solo existe en `main`—. Lo nuestro era verlo y decirte exactamente qué poner, y está aquí abajo.
+
+  En `lib/google/oauth.ts:15-19`:
+
+  ```
+  export const PERMISOS_CALENDAR = [
+    "openid",
+    "email",
+    "https://www.googleapis.com/auth/calendar.events",
+  ];
+  ```
+
+  **`calendar.events` es el permiso de lectura *y escritura* de eventos.** Lo
+  que Kairo hace con él, leído en `lib/google/calendar.ts`, es **una sola
+  llamada GET** a los próximos 14 días. No crea, no edita y no borra nada.
+
+  **Qué ve la persona en la pantalla de Google**: que Kairo podrá *ver y editar*
+  los eventos de sus calendarios. Para un producto que está a punto de lanzarse y
+  cuya política de privacidad se está escribiendo esta semana, pedir más de lo
+  que se usa es justo lo que no conviene: es la pantalla donde más gente se cae.
+
+  **El arreglo es una palabra**: `calendar.events.readonly` (o
+  `calendar.readonly` si algún día quieres leer también los calendarios
+  compartidos). Lo que Kairo hace hoy funciona igual con el de solo lectura.
+
+  **Y un aviso que no es un fallo, pero conviene saberlo**: la clave con la que
+  se cifra el permiso se deriva de `KAIRO_CIFRADO` **o, si no está, de
+  `SUPABASE_SERVICE_ROLE_KEY`** (`oauth.ts:24`). Si algún día rotas esa clave de
+  servicio, los permisos guardados **dejan de poder descifrarse** y todo el mundo
+  tiene que volver a conectar. Poner `KAIRO_CIFRADO` a propósito lo evita.
+
+- **🟡 Tercera noche seguida con flujos de datos nuevos, y los documentos de datos vuelven a ir un día por detrás.** `[origen: guardian 2026-12-17]` `[espera: nosotros]`
+  Lo escribimos nosotros, como las dos veces anteriores. Lo nuevo de anoche, leído en el código:
+
+  | Qué | Qué dato nuevo aparece |
+  |---|---|
+  | **Google Calendar** (`f0f064c`, migración `0030`) | Se guarda tu **correo de Google** y el permiso (refresh token) **cifrado con AES-256-GCM**, con RLS de solo el dueño, y desconectar borra la fila y **avisa a Google**. Y lo que no se guarda pero sí **viaja**: cuando preguntas por tu agenda, **tus próximos 14 días entran en el prompt**, así que los recibe el proveedor del modelo igual que cualquier otro dato de la pregunta |
+  | **El tiempo** (Open-Meteo) | Tercero nuevo: recibe el sitio del que preguntas |
+  | **Cambio de divisa** (Frankfurter, datos del BCE) | Tercero nuevo: recibe el importe y las dos monedas |
+
+  **Lo que hay que escribir**: una fila en el apartado 1 de la política de
+  privacidad (qué se guarda del conector de Google y qué no), tres entradas en el
+  apartado 4 (los tres terceros nuevos), y **una frase en el apartado 5**, que es
+  la que importa de verdad: que la agenda, como la pregunta y como un papel,
+  **la ve el proveedor del motor**.
+
+  **Y la lección, que ya es un patrón de tres días**: el 15-12 fueron los mapas,
+  el 16-12 compartir y el service worker, y hoy el calendario. Escribir más rápido
+  no arregla esto. Lo que lo arregla es una línea en el checklist de lanzamiento:
+  **un conector no sale sin su línea en la política**. Si te parece bien, la
+  añadimos a la sección «Para poder lanzar».
+
+- **🟡 Has reescrito las reglas 3 y 5 de la misma sección del prompt que la rama lleva tres días afinando, y en el fondo decís lo mismo.** `[origen: guardian 2026-12-17]` `[espera: nosotros]`
+  Lo nuestro: dejar esas cinco reglas **ya fusionadas** en la rama, para que el
+  día del merge sea copiar y pegar en vez de elegir.
+
+  Anoche (`a3beb9a`, *"Answers: Gemini-like structure"*) cambiaste en
+  `LA FORMA DE UNA BUENA RESPUESTA` la regla **3** —ahora pide `###` en cuanto
+  pase de 2-3 párrafos, numerar lo que tiene orden y **tabla siempre que
+  compares**— y la **5**, que añade una línea final *«**En resumen:** …»* en las
+  respuestas largas.
+
+  **Y lo primero que hay que decir es que coincidimos**: tu regla 3 acaba en
+  *«una pregunta sencilla sigue siendo 1-3 frases, sin títulos»*, que es
+  **exactamente** lo que la rama escribió el 15-12 al ver que las cuatro preguntas
+  de un solo dato de tu examen volvían con apartados en negrita debajo. Dos
+  caminos distintos, la misma conclusión.
+
+  Quedan dos costuras para el merge, las dos pequeñas:
+
+  1. **La viñeta que la rama quitó ayer** —*«si no sabes algo, dilo. Pero «no sé»
+     no vale…»*— **sigue en `main`**. El motivo del recorte no ha cambiado: en una
+     respuesta **sin buscador** esa frase contradice a `SIN INTERNET`.
+  2. **«En resumen» roza el tic que el entrenador tiene prohibido perseguir**
+     (*resumir lo que acabas de decir*). Tú lo acotaste a respuestas largas, que es
+     la acotación correcta; conviene que la versión fusionada **conserve esa
+     acotación escrita**, porque sin ella la regla se come a la del dato único.
+
 - **🔧 El registro de motores lleva seis días sin alimentarse, justo cuando el dato que mide acaba de cambiar de categoría.** `[origen: radar 2026-12-16]` `[espera: nosotros]`
   `agentes/comprobar/motores-vistos.txt` tiene su último apunte el **10-12** (run
   32). Desde entonces han pasado los runs 33 a 43, y el 43 —el de esta
@@ -192,6 +271,13 @@ cuenta solo puede bajar.
   cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+  **Al día 2026-12-17: quinto día, y anoche hubo doce commits más.** Doce
+  (17:58-23:27: descargar la respuesta en Word y PDF, estructura tipo Gemini,
+  tope de gasto, conector de Google Calendar, el tiempo y el cambio de divisa,
+  buscar por el tema). Las dos líneas, igual: guarda en la **145**,
+  `avisarDePlazos` en la **172**, `schedule` comentado. El reloj lleva **110,4 h**
+  sin un toque. **Cinco tandas** de avisos que no se han mandado.
 
   **Al día 2026-12-16: cuarto día, y anoche hubo veinte commits.** Entre las
   17:16 y las 22:21 empujó **20 commits** —modelos de pago, compartir chats, la
