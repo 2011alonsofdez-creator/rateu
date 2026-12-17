@@ -208,9 +208,17 @@ export async function GET(req: Request) {
   } catch (e) {
     estudio = `ERROR ${e instanceof Error ? e.message : ""}`;
   }
+  // Fútbol y festivos (17-12).
+  const [futbolMadrid, tablaLiga, festivosMadrid] = await Promise.all([
+    datosAlDia("cómo quedó el madrid en su último partido", null),
+    datosAlDia("clasificación de la liga", null),
+    datosAlDia("cuál es el próximo festivo en madrid", null),
+  ]);
+  const resumen = (d: Awaited<ReturnType<typeof datosAlDia>>, n: number) => (d ? `${d.tipo}: ${d.hechos.split("\n").slice(1, 1 + n).join(" · ")}` : "null");
+  const deportes = { futbol: resumen(futbolMadrid, 4), tabla: resumen(tablaLiga, 4), festivos: resumen(festivosMadrid, 3) };
   const alDia = {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, alDia, resultados });
+  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, deportes, alDia, resultados });
 }

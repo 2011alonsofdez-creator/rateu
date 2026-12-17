@@ -43,7 +43,7 @@ import { tituloChat } from "@/lib/titulo-chat";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { agendaPara, PIDE_AGENDA } from "@/lib/google/calendar";
 import { calendarioConectado, leerEvento, pideApuntar } from "@/lib/google/evento";
-import { datosAlDia, esDeDatosAlDia, PIDE_TIEMPO } from "@/lib/ia/al-dia";
+import { datosAlDia, tipoAlDia } from "@/lib/ia/al-dia";
 import { recortar } from "@/lib/texto";
 import { faltaColumna } from "@/lib/supabase/compat";
 import type { Level } from "@/lib/mock";
@@ -756,9 +756,15 @@ export async function POST(req: Request) {
             : null;
         /* EL TIEMPO Y EL CAMBIO DE MONEDA (16-12), puestos por defecto como
            el mapa: datos de verdad de Open-Meteo y del Banco Central Europeo. */
-        const esAlDia = !conArchivos && !conEnlaces && modoBusqueda !== "nunca" && esDeDatosAlDia(ultima);
-        const alDia = esAlDia ? datosAlDia(ultima, ubicacion) : null;
-        if (esAlDia) enviar({ t: "paso", v: PIDE_TIEMPO.test(ultima) ? "tiempo" : "cambio" });
+        /* (17-12) Y el fútbol (ESPN) y los festivos (Nager.Date). Se espera
+           a tener los datos (tarda ~1 s) antes de decidir si se busca en
+           internet: si la fuente no contesta, se busca como siempre en vez
+           de quedarse sin datos. */
+        const tipoDato = !conArchivos && !conEnlaces && modoBusqueda !== "nunca" ? tipoAlDia(ultima) : null;
+        if (tipoDato) enviar({ t: "paso", v: tipoDato });
+        const datoAlDia = tipoDato ? await datosAlDia(ultima, ubicacion) : null;
+        const esAlDia = Boolean(datoAlDia);
+        const alDia = datoAlDia ? Promise.resolve(datoAlDia) : null;
 
         const mapa = conArchivos || conEnlaces || esAlDia || modoBusqueda === "nunca" ? null : datosDeMapa(ultima, 6000, ubicacion).catch(() => null);
         // "Mirando el mapa…" mientras se sitúa, como hace Gemini.

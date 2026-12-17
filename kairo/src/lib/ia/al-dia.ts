@@ -10,6 +10,8 @@
  *                  Central Europeo (los de referencia, del día). Sin clave.
  */
 
+import { futbolAlDia, pideFutbol } from "./futbol";
+import { festivosAlDia, PIDE_FESTIVOS } from "./festivos";
 import type { Fuente } from "@/lib/tipos";
 
 /* ---------------- EL TIEMPO ---------------- */
@@ -198,14 +200,35 @@ export async function cambioDeMoneda(pregunta: string): Promise<{ hechos: string
 }
 
 /** Lo que haya del tiempo o del cambio para esta pregunta. Nunca lanza. */
+export type TipoAlDia = "tiempo" | "cambio" | "futbol" | "festivos";
+
+/** De qué es la pregunta, al instante y sin red (o null si de nada de esto). */
+export function tipoAlDia(pregunta: string): TipoAlDia | null {
+  if (PIDE_TIEMPO.test(pregunta)) return "tiempo";
+  if (pideFutbol(pregunta)) return "futbol";
+  if (PIDE_FESTIVOS.test(pregunta)) return "festivos";
+  if (pideCambio(pregunta, monedasDe(pregunta).length)) return "cambio";
+  return null;
+}
+
 export async function datosAlDia(
   pregunta: string,
   ubicacion: { lat: number; lon: number } | null,
-): Promise<{ tipo: "tiempo" | "cambio"; hechos: string; fuentes: Fuente[] } | null> {
+): Promise<{ tipo: TipoAlDia; hechos: string; fuentes: Fuente[] } | null> {
   try {
-    if (PIDE_TIEMPO.test(pregunta)) {
+    const tipo = tipoAlDia(pregunta);
+    if (tipo === "tiempo") {
       const t = await elTiempo(pregunta, ubicacion);
-      return t ? { tipo: "tiempo", ...t } : null;
+      return t ? { tipo, ...t } : null;
+    }
+    // Fútbol y festivos (17-12): resultados de ESPN y festivos de Nager.Date.
+    if (tipo === "futbol") {
+      const f = await futbolAlDia(pregunta);
+      return f ? { tipo, ...f } : null;
+    }
+    if (tipo === "festivos") {
+      const f = await festivosAlDia(pregunta);
+      return f ? { tipo, ...f } : null;
     }
     const c = await cambioDeMoneda(pregunta);
     return c ? { tipo: "cambio", ...c } : null;
@@ -215,5 +238,4 @@ export async function datosAlDia(
 }
 
 /** Para decidir al instante (sin red) si la pregunta es de esto. */
-export const esDeDatosAlDia = (pregunta: string) =>
-  PIDE_TIEMPO.test(pregunta) || pideCambio(pregunta, monedasDe(pregunta).length);
+export const esDeDatosAlDia = (pregunta: string) => tipoAlDia(pregunta) !== null;
