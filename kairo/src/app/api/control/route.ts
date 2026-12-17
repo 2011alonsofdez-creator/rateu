@@ -210,41 +210,12 @@ export async function GET(req: Request) {
   }
   // Fútbol y festivos (17-12).
   const [futbolMadrid, tablaLiga, festivosMadrid] = await Promise.all([
-    datosAlDia("cómo quedó el madrid en su último partido", null),
+    datosAlDia("cómo quedó el madrid en su último partido y cuándo juega", null),
     datosAlDia("clasificación de la liga", null),
     datosAlDia("cuál es el próximo festivo en madrid", null),
   ]);
   const resumen = (d: Awaited<ReturnType<typeof datosAlDia>>, n: number) => (d ? `${d.tipo}: ${d.hechos.split("\n").slice(1, 1 + n).join(" · ")}` : "null");
-  // Depuración temporal del marcador de ESPN (17-12).
-  const prueba = async (url: string) => {
-    const r = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch((e) => ({ ok: false, status: String(e).slice(0, 60) }) as const);
-    if (!("json" in r)) return `fallo ${r.status}`;
-    const j = (await r.json().catch(() => null)) as { events?: { date?: string; name?: string }[] } | null;
-    return `${r.status} · ${j?.events?.length ?? "sin events"} · ${j?.events?.[0]?.name ?? ""} ${j?.events?.[0]?.date ?? ""}`;
-  };
-  const hoyE = new Date();
-  const f8 = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
-  const equiposEsp = (await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams", { signal: AbortSignal.timeout(8000) })
-    .then((r) => r.json())
-    .catch(() => null)) as { sports?: { leagues?: { teams?: { team?: { id?: string; displayName?: string } }[] }[] }[] } | null;
-  const lista = equiposEsp?.sports?.[0]?.leagues?.[0]?.teams ?? [];
-  const rm = lista.find((t) => t.team?.displayName === "Real Madrid")?.team?.id ?? "?";
-  const sched = async (url: string) => {
-    const r = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-    if (!r) return "fallo";
-    const j = (await r.json().catch(() => null)) as { events?: { date?: string; name?: string; competitions?: { status?: { type?: { state?: string } } }[] }[] } | null;
-    const ev = j?.events ?? [];
-    const ult = ev.filter((e) => e.competitions?.[0]?.status?.type?.state === "post").slice(-1)[0];
-    return `${r.status} · ${ev.length} · último jugado: ${ult?.name ?? "-"} ${ult?.date ?? ""} · primero: ${ev[0]?.name ?? ""} ${ev[0]?.date ?? ""}`;
-  };
-  const espn = [
-    `equipos ${lista.length}, RM id ${rm}`,
-    await prueba(`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=${f8(new Date(hoyE.getTime() - 3 * 864e5))}`),
-    await sched(`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/${rm}/schedule`),
-    await sched(`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/${rm}/schedule?fixture=true`),
-    await sched(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${rm}/schedule`),
-  ];
-  const deportes = { espn: espn.join(" || "), futbol: resumen(futbolMadrid, 4), tabla: resumen(tablaLiga, 4), festivos: resumen(festivosMadrid, 3) };
+  const deportes = { futbol: resumen(futbolMadrid, 11), tabla: resumen(tablaLiga, 4), festivos: resumen(festivosMadrid, 3) };
   const alDia = {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",

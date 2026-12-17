@@ -50,7 +50,6 @@ jobs:
           echo "Cambio de moneda: $(jq -r '.alDia.cambio // "?"' control.json)"
           echo "Apuntar en calendario: $(jq -r '(.apuntar // []) | join(" · ")' control.json)"
           echo "Modo estudio: $(jq -r '.estudio // "?"' control.json)"
-          echo "ESPN: $(jq -r '.deportes.espn // "?"' control.json)"
           echo "Fútbol (Madrid): $(jq -r '.deportes.futbol // "?"' control.json)"
           echo "Clasificación LaLiga: $(jq -r '.deportes.tabla // "?"' control.json)"
           echo "Festivos (Madrid): $(jq -r '.deportes.festivos // "?"' control.json)"

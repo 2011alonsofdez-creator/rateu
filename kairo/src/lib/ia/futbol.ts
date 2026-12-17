@@ -97,12 +97,21 @@ export function pideFutbol(texto: string): boolean {
   return equiposDe(t).length > 0 || Boolean(ligaDe(t)) || /\bf[uú]tbol\b/i.test(t);
 }
 
-type Competidor = { homeAway?: string; score?: string; winner?: boolean; team?: { displayName?: string } };
+type Estado = { type?: { state?: string; completed?: boolean; shortDetail?: string; detail?: string } };
+/* En el marcador el resultado es "2"; en el calendario de un equipo es
+   {value: 2, displayValue: "2"}. Se aceptan los dos. */
+type Competidor = { homeAway?: string; score?: string | { displayValue?: string; value?: number }; team?: { displayName?: string } };
 type Evento = {
+  id?: string;
   date?: string;
-  status?: { type?: { state?: string; completed?: boolean; shortDetail?: string; detail?: string } };
-  competitions?: { competitors?: Competidor[]; venue?: { fullName?: string } }[];
+  status?: Estado;
+  league?: { name?: string; abbreviation?: string };
+  season?: { slug?: string };
+  competitions?: { competitors?: Competidor[]; status?: Estado; type?: { abbreviation?: string } }[];
 };
+
+const goles = (c: Competidor, siNo: string) =>
+  typeof c.score === "object" ? (c.score?.displayValue ?? (c.score?.value != null ? String(c.score.value) : siNo)) : (c.score ?? siNo);
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
 
@@ -121,20 +130,48 @@ function lineaDe(e: Evento, liga: string): { cuando: number; texto: string } | n
   const fuera = c.find((x) => x.homeAway === "away") ?? c[1];
   if (!casa?.team?.displayName || !fuera?.team?.displayName || !e.date) return null;
   const d = new Date(e.date);
-  const estado = e.status?.type?.state;
+  const st = e.competitions?.[0]?.status ?? e.status;
+  const estado = st?.type?.state;
   const cuando = `${fecha.format(d)}, ${hora.format(d)}`;
   const a = casa.team.displayName;
   const b = fuera.team.displayName;
   let texto: string;
-  if (estado === "post") texto = `${cuando}: ${a} ${casa.score ?? "?"}–${fuera.score ?? "?"} ${b} (final${/pen|aet|pr[oó]r/i.test(e.status?.type?.detail ?? "") ? `, ${e.status?.type?.detail}` : ""})`;
-  else if (estado === "in") texto = `${cuando}: ${a} ${casa.score ?? "0"}–${fuera.score ?? "0"} ${b} (EN JUEGO, ${e.status?.type?.shortDetail ?? ""})`;
-  else texto = `${cuando}: ${a} – ${b} (por jugar${/postpon|aplaz/i.test(e.status?.type?.detail ?? "") ? ", APLAZADO" : ""})`;
-  return { cuando: d.getTime(), texto: `- [${liga}] ${texto}` };
+  if (estado === "post") texto = `${cuando}: ${a} ${goles(casa, "?")}–${goles(fuera, "?")} ${b} (final${/pen|aet|pr[oó]r/i.test(st?.type?.detail ?? "") ? `, ${st?.type?.detail}` : ""})`;
+  else if (estado === "in") texto = `${cuando}: ${a} ${goles(casa, "0")}–${goles(fuera, "0")} ${b} (EN JUEGO, ${st?.type?.shortDetail ?? ""})`;
+  else texto = `${cuando}: ${a} – ${b} (por jugar${/postpon|aplaz/i.test(st?.type?.detail ?? "") ? ", APLAZADO" : ""})`;
+  const comp = liga || e.league?.name || "";
+  return { cuando: d.getTime(), texto: `- ${comp ? `[${comp}] ` : ""}${texto}` };
 }
 
-async function partidos(ligaId: string, desde: Date, hasta: Date): Promise<Evento[]> {
-  const j = await json<{ events?: Evento[] }>(`${BASE}/site/v2/sports/soccer/${ligaId}/scoreboard?dates=${ymd(desde)}-${ymd(hasta)}&limit=300`);
-  return j?.events ?? [];
+/* El marcador de una competición, día a día: ESPN no acepta rangos de
+   fechas (contesta 400), pero sí un día suelto. */
+async function partidosDeLiga(ligaId: string, dias: number[]): Promise<Evento[]> {
+  const ahora = Date.now();
+  const listas = await Promise.all(
+    dias.map((d) => json<{ events?: Evento[] }>(`${BASE}/site/v2/sports/soccer/${ligaId}/scoreboard?dates=${ymd(new Date(ahora + d * 86_400_000))}`)),
+  );
+  const vistos = new Set<string>();
+  return listas.flatMap((j) => j?.events ?? []).filter((e) => {
+    const k = e.id ?? `${e.date}${e.competitions?.[0]?.competitors?.map((c) => c.team?.displayName).join()}`;
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+}
+
+/* El calendario de un equipo: todos sus partidos jugados (liga, Copa,
+   Europa) y los que vienen. El id se saca de la lista de su liga. */
+async function partidosDeEquipo(q: Equipo): Promise<Evento[]> {
+  const lista = await json<{ sports?: { leagues?: { teams?: { team?: { id?: string; displayName?: string } }[] }[] }[] }>(
+    `${BASE}/site/v2/sports/soccer/${q.liga}/teams`,
+  );
+  const id = lista?.sports?.[0]?.leagues?.[0]?.teams?.find((t) => q.espn.test(sinTildes(t.team?.displayName ?? "")))?.team?.id;
+  if (!id) return [];
+  const [jugados, vienen] = await Promise.all([
+    json<{ events?: Evento[] }>(`${BASE}/site/v2/sports/soccer/all/teams/${id}/schedule`),
+    json<{ events?: Evento[] }>(`${BASE}/site/v2/sports/soccer/${q.liga}/teams/${id}/schedule?fixture=true`),
+  ]);
+  return [...(jugados?.events ?? []), ...(vienen?.events ?? [])];
 }
 
 type Fila = { team?: { displayName?: string }; stats?: { name?: string; value?: number; displayValue?: string }[] };
@@ -170,35 +207,35 @@ export async function futbolAlDia(pregunta: string): Promise<{ hechos: string; f
   const equipos = equiposDe(pregunta);
   const liga = ligaDe(pregunta) ?? (equipos[0] ? POR_ID[equipos[0].liga] ?? LALIGA : LALIGA);
   const ahora = Date.now();
-  const desde = new Date(ahora - 21 * 86_400_000);
-  const hasta = new Date(ahora + 21 * 86_400_000);
   const bloques: string[] = [];
 
-  // Partidos: del equipo (en su liga y en Europa/Copa) o de la competición.
-  const ligasDePartidos = equipos.length
-    ? [...new Set([liga.id, ...equipos.map((e) => e.liga), "uefa.champions", "uefa.europa", "esp.copa_del_rey"])].slice(0, 5)
-    : [liga.id];
-  const listas = await Promise.all(ligasDePartidos.map((id) => partidos(id, desde, hasta).then((ev) => ({ id, ev }))));
   const nombres = (e: Evento) => (e.competitions?.[0]?.competitors ?? []).map((c) => sinTildes(c.team?.displayName ?? ""));
   const juega = (e: Evento, q: Equipo) => nombres(e).some((n) => q.espn.test(n));
-  // Con dos equipos ("el clásico", "Betis-Sevilla"), sus partidos entre ellos; si no hay, los de cada uno.
-  const entreEllos = equipos.length === 2 && listas.some(({ ev }) => ev.some((e) => equipos.every((q) => juega(e, q))));
-  let lineas = listas.flatMap(({ id, ev }) =>
-    ev
-      .filter((e) => !equipos.length || (entreEllos ? equipos.every((q) => juega(e, q)) : equipos.some((q) => juega(e, q))))
-      .map((e) => lineaDe(e, POR_ID[id]?.nombre ?? id))
-      .filter((x): x is { cuando: number; texto: string } => x !== null),
-  );
-  lineas.sort((a, b) => a.cuando - b.cuando);
-  // Sin equipo: la última jornada jugada y la siguiente, no tres semanas enteras.
-  if (!equipos.length) {
+  const aLineas = (ev: Evento[], comp: string) =>
+    ev.map((e) => lineaDe(e, comp)).filter((x): x is { cuando: number; texto: string } => x !== null);
+  const unicas = (l: { cuando: number; texto: string }[]) => [...new Map(l.map((x) => [x.texto, x])).values()].sort((a, b) => a.cuando - b.cuando);
+
+  let lineas: { cuando: number; texto: string }[];
+  if (equipos.length) {
+    // Los partidos de cada equipo (todas las competiciones).
+    const delEquipo = (await Promise.all(equipos.map(partidosDeEquipo))).flat();
+    // Con dos equipos ("el clásico", "Betis-Sevilla"), sus partidos entre ellos; si no hay, los de cada uno.
+    const entreEllos = equipos.length === 2 ? delEquipo.filter((e) => equipos.every((q) => juega(e, q))) : [];
+    lineas = unicas(aLineas(entreEllos.length ? entreEllos : delEquipo, ""));
+    const pasados = lineas.filter((l) => l.cuando <= ahora + 3 * 3_600_000).slice(-6);
+    const futuros = lineas.filter((l) => l.cuando > ahora + 3 * 3_600_000).slice(0, 5);
+    lineas = [...pasados, ...futuros];
+  } else {
+    // La competición: los últimos 8 días y los próximos 8, día a día.
+    const dias = Array.from({ length: 17 }, (_, i) => i - 8);
+    lineas = unicas(aLineas(await partidosDeLiga(liga.id, dias), liga.nombre));
     const pasados = lineas.filter((l) => l.cuando <= ahora).slice(-12);
     const futuros = lineas.filter((l) => l.cuando > ahora).slice(0, 12);
     lineas = [...pasados, ...futuros];
   }
   if (lineas.length) {
     bloques.push(
-      `PARTIDOS ${equipos.length ? "DEL EQUIPO" : `DE ${liga.nombre.toUpperCase()}`} (ESPN, de hace 3 semanas a dentro de 3 semanas; horas de Madrid):\n` +
+      `PARTIDOS ${equipos.length ? "DEL EQUIPO (últimos jugados y próximos, todas las competiciones)" : `DE ${liga.nombre.toUpperCase()} (última semana y la que viene)`} (ESPN; horas de Madrid):\n` +
         lineas.map((l) => l.texto).join("\n"),
     );
   }
