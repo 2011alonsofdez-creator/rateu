@@ -123,7 +123,9 @@ export async function estudiar(
   /* Tres Gemini (gratis, de cuotas distintas) y después dos de repuesto
      (Qwen 3.8 Flash, barato): si Google está sin cuota, no se queda en blanco. */
   const ids = [
-    ...todos.filter((id) => partir(id).proveedor === "gemini").slice(0, 3),
+    /* Los 2.5 contestan 404 («no longer available to new users») en la
+       cuenta de Kairo: gastaban dos intentos para nada (17-12). */
+    ...todos.filter((id) => partir(id).proveedor === "gemini" && !/2\.5/.test(id)).slice(0, 3),
     ...todos.filter((id) => partir(id).proveedor !== "gemini").slice(0, 2),
   ];
   if (!ids.length) throw new Error("sin_modelo");
