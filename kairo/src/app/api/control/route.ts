@@ -176,13 +176,7 @@ export async function GET(req: Request) {
     compartir = error ? `ERROR: ${error.code ?? ""} ${error.message.slice(0, 120)}` : `ok (${Array.isArray(filas) ? filas.length : "?"} filas)`;
   }
   // Modo estudio (17-12): un test de unos apuntes cortos, a la vez que lo demás.
-  const estudioP = estudiar(
-    "test",
-    "La fotosíntesis es el proceso por el que las plantas fabrican su alimento (glucosa) a partir de dióxido de carbono y agua, usando la energía de la luz. Ocurre en los cloroplastos, gracias a la clorofila. Tiene dos fases: la luminosa, en los tilacoides, donde se libera oxígeno, y la oscura o ciclo de Calvin, en el estroma, donde se fija el CO2.",
-    [],
-    "adolescente",
-    30_000,
-  );
+  const estudioP = estudiar("test", "La Revolución francesa", [], "adulto", 52_000);
   estudioP.catch(() => {});
   // El título corto de los chats (16-12).
   const titulos = await Promise.all(
