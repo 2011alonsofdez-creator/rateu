@@ -80,7 +80,7 @@ cuenta solo puede bajar.
   **un conector no sale sin su línea en la política**. Si te parece bien, la
   añadimos a la sección «Para poder lanzar».
 
-- **🟡 Has reescrito las reglas 3 y 5 de la misma sección del prompt que la rama lleva tres días afinando, y en el fondo decís lo mismo.** `[origen: guardian 2026-12-17]` `[espera: nosotros]`
+- **~~🟡 Has reescrito las reglas 3 y 5 de la misma sección del prompt que la rama lleva tres días afinando, y en el fondo decís lo mismo.~~ — HECHA el 17-12, dos horas después de abrirse.** El entrenador (área 1) ha traído tu regla 3 **literal** y tu *«En resumen»* a la rama, conservando lo que tu versión no dice —el umbral de la lista, la excepción del dato único y la nota de la voz alta— y acotando *«En resumen»* en las dos direcciones para que no se coma a la del dato único. Medido tras empujar: dentro de `LA FORMA` el choque ha pasado de **un bloque contra otro bloque** (12 líneas suyas contra 20 nuestras, sin una línea en común) a **dos choques pequeños**, y en el primero **su lado está vacío**. Lo único que queda por decidir es si quiere de vuelta su *"Sin «¿quieres que te explique algo más?»"*, sabiendo que esa regla ya vive —con su excepción— en `QUÉ NO HACES NUNCA`. `[origen: guardian 2026-12-17]` `[espera: nadie]`
   Lo nuestro: dejar esas cinco reglas **ya fusionadas** en la rama, para que el
   día del merge sea copiar y pegar en vez de elegir.
 

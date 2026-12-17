@@ -160,8 +160,26 @@ tener que buscar esta entrada.
   su examen de las 19:25 pasó 17 de 17 con la regla nueva puesta, incluida una
   comparativa que exige tabla (*"ps5 vs xbox"*, en forja).
 
+**La cuenta del conflicto, medida después de empujar, y hay que leerla con
+cuidado porque el número sube**: `prompt.ts` pasa de **4 choques a 6**. Parece lo
+contrario de lo que venía a hacer esta entrada, y no lo es. Los seis, uno por uno:
+
+| Dónde | Qué choca |
+|---|---|
+| `const BASE` | el bloque de `SECCIONES_ENCENDIDAS` de la rama contra su línea. **De antes** |
+| `IDENTIDAD` | su línea del español de España. **Nueva, de anoche** |
+| **`LA FORMA`, choque 1** | **su lado está VACÍO**: solo la viñeta del umbral de tres. Resolver = quedarse la rama y no perder nada suyo |
+| **`LA FORMA`, choque 2** | la acotación de *"En resumen"* y la excepción del dato único contra su *"Sin «¿quieres…»"* y su excepción corta. **El único que obliga a elegir, y es el que el comentario del código explica** |
+| `LO QUE SE HA BUSCADO` ×2 | las citas y el formato de fuentes. **De antes** |
+
+Así que lo que ha pasado es esto: **antes, la regla 3 entera era un bloque contra
+otro bloque** —doce líneas suyas contra veinte nuestras, sin una sola línea en
+común que git pudiera casar—. Ahora el texto compartido **casa**, y lo único que
+queda señalado son los dos deltas. Más choques, y cada uno mucho más pequeño:
+uno se resuelve sin decidir nada y el otro es una decisión de una línea, escrita.
+
 **Qué necesito del dueño**: nada. Y una cosa que no es petición: al fusionar,
-esta sección **ya no obliga a elegir**. Lo único que tiene que decidir es si
+esta sección **ya casi no obliga a elegir**. Lo único que tiene que decidir es si
 quiere su *"Sin «¿quieres…»"* de vuelta en la regla 5, sabiendo que la regla ya
 está —con su excepción— en `QUÉ NO HACES NUNCA`.
 
