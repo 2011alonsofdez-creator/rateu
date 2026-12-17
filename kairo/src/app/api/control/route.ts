@@ -39,7 +39,7 @@ const CONTROLES: Control[] = [
   { pregunta: "q sabes de ibai", busca: true, debe: /ibai/i },
   { pregunta: "cuántos subs tiene auronplay", busca: true, debe: /auron/i },
   { pregunta: "reseñas gta 6", busca: true, debe: /gta|grand theft/i },
-  { pregunta: "quién ganó el último gran premio de fórmula 1", busca: true, debe: /f(ó|o)rmula|gran premio|\bgp\b/i },
+  { pregunta: "quién es el campeón del mundo de fórmula 1", busca: true, debe: /f(ó|o)rmula|campe(ó|o)n|mundial/i },
   { pregunta: "precio del euríbor hoy", busca: true, debe: /eur(í|i)bor/i },
   { pregunta: "plazo para presentar la declaración de la renta", busca: true, debe: /renta/i },
   { pregunta: "resumen del principito por capitulos", busca: true, debe: /principito/i },
