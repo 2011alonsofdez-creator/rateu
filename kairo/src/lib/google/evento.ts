@@ -21,6 +21,8 @@ export type EventoPropuesto = {
   /** Minutos. Por defecto 60. */
   duracion?: number;
   lugar?: string;
+  /** Una nota corta dentro del evento (los repasos de Estudio la llevan). */
+  nota?: string;
 };
 
 const VERBO = /\b(ap[uú]nta(me|lo|la|r)?|an[oó]ta(me|lo|la)?|a[nñ]ad[ei](me|lo|la)?|a[nñ]ádelo|a[nñ]ádela|mete(me|lo|la)?|pon(me|lo|la)?|crea(me)?|programa(me)?|gu[aá]rda(me|lo|la)?|recu[eé]rda(me|melo)?)\b/i;
@@ -51,7 +53,8 @@ export function limpiarEvento(e: unknown): EventoPropuesto | null {
   const d = Number(o.duracion);
   const duracion = hora ? (Number.isFinite(d) && d >= 5 && d <= 24 * 60 ? Math.round(d) : 60) : undefined;
   const lugar = typeof o.lugar === "string" && o.lugar.trim() ? o.lugar.trim().slice(0, 120) : undefined;
-  return { titulo, fecha, hora, duracion, lugar };
+  const nota = typeof o.nota === "string" && o.nota.trim() ? o.nota.trim().slice(0, 500) : undefined;
+  return { titulo, fecha, hora, duracion, lugar, nota };
 }
 
 /** La zona que manda el navegador, si de verdad es una zona. */
@@ -139,6 +142,7 @@ export async function crearEvento(
 
   const cuerpo: Record<string, unknown> = { summary: ev.titulo };
   if (ev.lugar) cuerpo.location = ev.lugar;
+  if (ev.nota) cuerpo.description = ev.nota;
   if (ev.hora) {
     cuerpo.start = { dateTime: `${ev.fecha}T${ev.hora}:00`, timeZone: zona };
     cuerpo.end = { dateTime: sumar(ev.fecha, ev.hora, ev.duracion ?? 60), timeZone: zona };

@@ -10,6 +10,7 @@ import { ADJUNTOS, ADJUNTOS_ACEPTADOS, type Adjunto } from "@/lib/tipos";
 import type { Pregunta, Resultado, Tarjeta, Tipo } from "@/lib/ia/estudio";
 import { Markdown } from "@/components/Markdown";
 import { DescargarRespuesta } from "@/components/DescargarRespuesta";
+import { RepasosCalendario } from "@/components/RepasosCalendario";
 import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo, Refresh, Trofeo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
@@ -164,6 +165,8 @@ export default function EstudioPage() {
             </div>
           )}
         </div>
+        {!perfil.demo && <RepasosCalendario titulo={resultado.titulo} es={es} />}
+
         <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {ACCION.map((a) => (
