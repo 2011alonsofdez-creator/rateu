@@ -21,6 +21,7 @@ import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image a
  * de cuenta se borra (ver cuenta-local.ts). */
 
 const GUARDADO = "kairo.estudio";
+type Guardado = { id: string; tipo: Tipo; titulo: string; creada_el: string };
 const ACCION: { tipo: Tipo; Icono: typeof Examen; color: string; es: [string, string]; en: [string, string] }[] = [
   { tipo: "test", Icono: Examen, color: "var(--blue)", es: ["Test", "10 preguntas tipo examen, con la explicación de cada una"], en: ["Quiz", "10 exam-style questions, each explained"] },
   { tipo: "tarjetas", Icono: Mazo, color: "var(--green)", es: ["Tarjetas", "Dales la vuelta y repite las que no te sabes"], en: ["Flashcards", "Flip them and repeat the ones you miss"] },
@@ -59,24 +60,71 @@ export default function EstudioPage() {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const subir = useRef<HTMLInputElement>(null);
   const [encima, setEncima] = useState(false);
+  /* (17-12) Lo guardado en la cuenta: la lista de "Mis estudios" y cuál
+     está abierto (va en la dirección, ?id=, para que el enlace de los
+     repasos del calendario lo abra directamente). */
+  const [guardados, setGuardados] = useState<Guardado[]>([]);
+  const [idActual, setIdActual] = useState<string | null>(null);
+  const [abriendo, setAbriendo] = useState(false);
 
-  // Lo último que hiciste, por si recargas la página.
-  useEffect(() => {
+  const ponerEnDireccion = (id: string | null) => {
     try {
-      const g = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null");
-      if (g?.resultado) setResultado(g.resultado);
-      if (typeof g?.texto === "string") setTexto(g.texto);
+      window.history.replaceState(null, "", id ? `/estudio?id=${id}` : "/estudio");
     } catch {
-      /* nada guardado */
+      /* da igual */
     }
+  };
+
+  const abrir = async (id: string) => {
+    setAbriendo(true);
+    const j = (await fetch(`/api/estudio?id=${id}`)
+      .then((r) => r.json())
+      .catch(() => null)) as { estudio?: { contenido?: Resultado } } | null;
+    setAbriendo(false);
+    if (j?.estudio?.contenido) {
+      setResultado(j.estudio.contenido);
+      setIdActual(id);
+      ponerEnDireccion(id);
+      window.scrollTo({ top: 0 });
+    } else {
+      setAviso(es ? "Ese estudio ya no existe." : "That study no longer exists.");
+      ponerEnDireccion(null);
+    }
+  };
+
+  const borrar = async (id: string) => {
+    setGuardados((l) => l.filter((g) => g.id !== id));
+    await fetch(`/api/estudio?id=${id}`, { method: "DELETE" }).catch(() => null);
+  };
+
+  // Al entrar: el que pide la dirección, o lo último de esta pestaña; y la lista.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) void abrir(id);
+    else {
+      try {
+        const g = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null");
+        if (g?.resultado) setResultado(g.resultado);
+        if (typeof g?.texto === "string") setTexto(g.texto);
+        if (typeof g?.id === "string") setIdActual(g.id);
+      } catch {
+        /* nada guardado */
+      }
+    }
+    if (!perfil.demo)
+      fetch("/api/estudio")
+        .then((r) => r.json())
+        .then((j) => setGuardados(Array.isArray(j?.estudios) ? j.estudios : []))
+        .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     try {
-      if (resultado) sessionStorage.setItem(GUARDADO, JSON.stringify({ resultado, texto: texto.slice(0, 20000) }));
+      if (resultado) sessionStorage.setItem(GUARDADO, JSON.stringify({ resultado, texto: texto.slice(0, 20000), id: idActual }));
     } catch {
       /* lleno o bloqueado: da igual */
     }
-  }, [resultado, texto]);
+  }, [resultado, texto, idActual]);
 
   const anadirArchivos = async (lista: FileList | null) => {
     if (!lista) return;
@@ -108,11 +156,17 @@ export default function EstudioPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ tipo, texto, adjuntos: adjuntos.map(({ nombre, tipo, datos, bytes }) => ({ nombre, tipo, datos, bytes })) }),
     }).catch(() => null);
-    const j = (await r?.json().catch(() => null)) as { resultado?: Resultado; error?: string; saldo?: { creditos: number; creditosExtra: number } } | null;
+    const j = (await r?.json().catch(() => null)) as { resultado?: Resultado; id?: string | null; error?: string; saldo?: { creditos: number; creditosExtra: number } } | null;
     setTrabajando(null);
     if (r?.ok && j?.resultado) {
       if (j.saldo) sincronizar(Number(j.saldo.creditos ?? 0), Number(j.saldo.creditosExtra ?? 0));
       setResultado(j.resultado);
+      setIdActual(j.id ?? null);
+      ponerEnDireccion(j.id ?? null);
+      if (j.id) {
+        const nuevo: Guardado = { id: j.id, tipo: j.resultado.tipo, titulo: j.resultado.titulo, creada_el: new Date().toISOString() };
+        setGuardados((l) => [nuevo, ...l]);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setAviso((FALLOS[j?.error ?? ""] ?? FALLOS.no_ha_salido)[es ? "es" : "en"]);
@@ -125,7 +179,11 @@ export default function EstudioPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
         <button
-          onClick={() => setResultado(null)}
+          onClick={() => {
+            setResultado(null);
+            setIdActual(null);
+            ponerEnDireccion(null);
+          }}
           className="rounded-lg px-2 py-1 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg"
         >
           <Arrow className="mr-1 inline h-3.5 w-3.5 rotate-180 align-[-2px]" />
@@ -165,7 +223,7 @@ export default function EstudioPage() {
             </div>
           )}
         </div>
-        {!perfil.demo && <RepasosCalendario titulo={resultado.titulo} es={es} />}
+        {!perfil.demo && <RepasosCalendario titulo={resultado.titulo} es={es} id={idActual} />}
 
         <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -341,6 +399,46 @@ export default function EstudioPage() {
             ))}
           </div>
           {aviso && <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-[13px] text-gold">{aviso}</p>}
+
+          {/* Mis estudios: lo guardado, para volver otro día o desde el móvil */}
+          {guardados.length > 0 && (
+            <div className="mt-10">
+              <p className="text-[13px] font-medium text-muted">
+                {es ? "Mis estudios" : "My studies"} <span className="text-faint">· {guardados.length}</span>
+              </p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {guardados.map((g) => {
+                  const a = ACCION.find((x) => x.tipo === g.tipo) ?? ACCION[0];
+                  return (
+                    <div key={g.id} className="group flex items-center gap-3 rounded-2xl border border-line bg-panel p-3 transition hover:border-line-hi hover:bg-panel-hi">
+                      <button onClick={() => abrir(g.id)} disabled={abriendo} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                        <span
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border"
+                          style={{ background: `color-mix(in oklab, ${a.color} 12%, transparent)`, borderColor: `color-mix(in oklab, ${a.color} 30%, transparent)`, color: a.color }}
+                          aria-hidden
+                        >
+                          <a.Icono className="h-[18px] w-[18px]" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[14px] font-medium">{g.titulo || (es ? a.es[0] : a.en[0])}</span>
+                          <span className="block text-[12px] text-faint">
+                            {es ? a.es[0] : a.en[0]} · {new Date(g.creada_el).toLocaleDateString(es ? "es-ES" : "en-GB", { day: "numeric", month: "short" })}
+                          </span>
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => borrar(g.id)}
+                        aria-label={es ? "Borrar" : "Delete"}
+                        className="rounded-lg p-1.5 text-faint opacity-0 transition hover:bg-panel hover:text-red focus:opacity-100 group-hover:opacity-100 max-sm:opacity-100"
+                      >
+                        <Close className="h-4 w-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <p className="mt-4 text-center text-[12px] text-faint">
             {perfil.demo
               ? FALLOS.demo[es ? "es" : "en"]

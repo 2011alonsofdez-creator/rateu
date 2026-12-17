@@ -91,6 +91,8 @@ const WEBS_OFICIALES = ["boe.es", "agenciatributaria.gob.es", "seg-social.es", "
    Lo que corre dentro de sinBuscadorDePago() busca solo con lo gratis. */
 const pruebas = new AsyncLocalStorage<boolean>();
 export const sinBuscadorDePago = <T>(fn: () => Promise<T>): Promise<T> => pruebas.run(true, fn);
+/** ¿Esto es el control o el examen de cada noche? (17-12) */
+export const esPrueba = (): boolean => Boolean(pruebas.getStore());
 
 async function tavily(consulta: string, plazo: number, soloOficial = false): Promise<Resultado[]> {
   const clave = process.env.TAVILY_API_KEY?.trim();

@@ -25,7 +25,7 @@ function restar(fecha: string, dias: number) {
   return d.toISOString().slice(0, 10);
 }
 
-export function RepasosCalendario({ titulo, es }: { titulo: string; es: boolean }) {
+export function RepasosCalendario({ titulo, es, id }: { titulo: string; es: boolean; id?: string | null }) {
   const [conectado, setConectado] = useState<boolean | null>(null);
   const [examen, setExamen] = useState("");
   const [hora, setHora] = useState("18:00");
@@ -59,9 +59,11 @@ export function RepasosCalendario({ titulo, es }: { titulo: string; es: boolean 
     } catch {
       /* el servidor usa la de España */
     }
+    // Con el estudio guardado, el evento lleva el enlace que lo abre directamente.
+    const enlace = id ? `${window.location.origin}/estudio?id=${id}` : "";
     const nota = es
-      ? "Repaso preparado por Kairo Estudio. Abre Kairo → Estudio y haz el test o las tarjetas del tema."
-      : "Review planned by Kairo Study. Open Kairo → Study and do the quiz or flashcards.";
+      ? `Repaso preparado por Kairo Estudio. ${enlace ? `Ábrelo aquí: ${enlace}` : "Abre Kairo → Estudio y haz el test o las tarjetas del tema."}`
+      : `Review planned by Kairo Study. ${enlace ? `Open it here: ${enlace}` : "Open Kairo → Study and do the quiz or flashcards."}`;
     const eventos = [
       ...sesiones.map((s) => ({ titulo: `${es ? "Repaso" : "Review"}: ${titulo}`, fecha: s.fecha, hora, duracion: 45, nota })),
       ...(apuntarExamen ? [{ titulo: `${es ? "Examen" : "Exam"}: ${titulo}`, fecha: examen }] : []),

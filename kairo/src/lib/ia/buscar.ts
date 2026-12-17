@@ -11,7 +11,7 @@ import { articulosDe, comoFuentes, comoHechos, entidadDe, nombreDeEntidad } from
 import { fichaDe, type Ficha } from "./wikidata";
 import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, consultaDe, noticiasDe } from "./noticias";
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
-import { buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
+import { esPrueba, buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
 import type { ModoEdad } from "@/lib/planes";
 import type { Fuente } from "@/lib/tipos";
 
@@ -428,6 +428,17 @@ async function buscarConModelos(
   let vacio: Hallazgo | null = null;
 
   const claves = clavesDeGemini();
+
+  /* EL CONTROL Y EL EXAMEN NO GASTAN LA BÚSQUEDA DE GEMINI (17-12).
+     Buscar con Google desde Gemini tiene un cupo gratis al día, y las ~40
+     búsquedas de cada noche (más las que se lanzan a mano) lo dejaban
+     seco para la gente de verdad: el 17-12 Estudio se quedó sin Gemini.
+     En las pruebas se busca por el camino gratis (Wikipedia, noticias,
+     DuckDuckGo) y un modelo barato resume. */
+  if (esPrueba()) {
+    diario?.intentos.push({ modelo: "prueba", ms: 0, resultado: "control/examen: sin la búsqueda de Gemini, para no gastar su cupo" });
+    return deRepuesto(pregunta, contexto, hoy, modoEdad, PLAZO, diario);
+  }
 
   /* Sin clave de Gemini no se abandona: se baja directo al de repuesto.
      Antes se devolvía null aquí mismo, y eso dejaba una casa montada con
