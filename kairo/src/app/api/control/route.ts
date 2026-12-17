@@ -215,7 +215,21 @@ export async function GET(req: Request) {
     datosAlDia("cuál es el próximo festivo en madrid", null),
   ]);
   const resumen = (d: Awaited<ReturnType<typeof datosAlDia>>, n: number) => (d ? `${d.tipo}: ${d.hechos.split("\n").slice(1, 1 + n).join(" · ")}` : "null");
-  const deportes = { futbol: resumen(futbolMadrid, 4), tabla: resumen(tablaLiga, 4), festivos: resumen(festivosMadrid, 3) };
+  // Depuración temporal del marcador de ESPN (17-12).
+  const prueba = async (url: string) => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch((e) => ({ ok: false, status: String(e).slice(0, 60) }) as const);
+    if (!("json" in r)) return `fallo ${r.status}`;
+    const j = (await r.json().catch(() => null)) as { events?: { date?: string; name?: string }[] } | null;
+    return `${r.status} · ${j?.events?.length ?? "sin events"} · ${j?.events?.[0]?.name ?? ""} ${j?.events?.[0]?.date ?? ""}`;
+  };
+  const hoyE = new Date();
+  const f8 = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+  const espn = await Promise.all([
+    prueba("https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard"),
+    prueba(`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=${f8(new Date(hoyE.getTime() - 21 * 864e5))}-${f8(new Date(hoyE.getTime() + 21 * 864e5))}&limit=300`),
+    prueba(`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=${f8(new Date(hoyE.getTime() - 7 * 864e5))}-${f8(hoyE)}`),
+  ]);
+  const deportes = { espn: espn.join(" || "), futbol: resumen(futbolMadrid, 4), tabla: resumen(tablaLiga, 4), festivos: resumen(festivosMadrid, 3) };
   const alDia = {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
