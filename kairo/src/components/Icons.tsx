@@ -345,3 +345,51 @@ export const Birrete = ({ className, style }: P) => (
     <path d="M21.5 9.5v5" />
   </svg>
 );
+
+/* Estudio (17-12): iconos de línea en vez de emojis. */
+
+/* Un examen: hoja con dos casillas marcadas. */
+export const Examen = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <rect x="4.5" y="3" width="15" height="18" rx="2.5" />
+    <path d="M8 8.5l1.3 1.3L11.8 7.3M8 14.5l1.3 1.3 2.5-2.5" />
+    <path d="M14 8.5h2.5M14 14.5h2.5" />
+  </svg>
+);
+
+/* Un mazo: dos tarjetas, una girada detrás de otra. */
+export const Mazo = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <rect x="7" y="6" width="12" height="15" rx="2.2" />
+    <path d="M5.2 16.8L3.6 7.6a2 2 0 011.6-2.3l8.3-1.5a2 2 0 012.2 1.2" />
+    <path d="M10.5 11.5h5M10.5 15h3" />
+  </svg>
+);
+
+/* Un esquema: un punto del que salen ramas. */
+export const Esquema = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <rect x="3" y="4" width="6" height="4.5" rx="1.2" />
+    <rect x="13" y="3" width="8" height="4" rx="1.2" />
+    <rect x="13" y="10" width="8" height="4" rx="1.2" />
+    <rect x="13" y="17" width="8" height="4" rx="1.2" />
+    <path d="M6 8.5V19h7M6 12h7M9 6.2h1.5a2 2 0 002-1.2" />
+  </svg>
+);
+
+/* Un trofeo: cuando te lo sabes todo. */
+export const Trofeo = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M8 4h8v5a4 4 0 01-8 0V4z" />
+    <path d="M8 6H5.5a2.5 2.5 0 002.7 3.5M16 6h2.5a2.5 2.5 0 01-2.7 3.5" />
+    <path d="M12 13v3.5M8.5 20h7M9.5 20l.6-3.5h3.8l.6 3.5" />
+  </svg>
+);
+
+/* Un documento con su esquina doblada, para los archivos subidos. */
+export const Documento = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M14 3H7.5A2.5 2.5 0 005 5.5v13A2.5 2.5 0 007.5 21h9a2.5 2.5 0 002.5-2.5V8l-5-5z" />
+    <path d="M14 3v4a1 1 0 001 1h4M9 13h6M9 16.5h4" />
+  </svg>
+);

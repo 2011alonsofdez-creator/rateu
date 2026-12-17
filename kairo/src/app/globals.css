@@ -121,6 +121,8 @@
 
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* (17-12) La de títulos con carácter: el "Estudio" de Kairo Estudio. */
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
 
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;

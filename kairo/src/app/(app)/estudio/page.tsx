@@ -10,7 +10,7 @@ import { ADJUNTOS, ADJUNTOS_ACEPTADOS, type Adjunto } from "@/lib/tipos";
 import type { Pregunta, Resultado, Tarjeta, Tipo } from "@/lib/ia/estudio";
 import { Markdown } from "@/components/Markdown";
 import { DescargarRespuesta } from "@/components/DescargarRespuesta";
-import { Birrete } from "@/components/Icons";
+import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo, Refresh, Trofeo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
  *
@@ -20,10 +20,10 @@ import { Birrete } from "@/components/Icons";
  * de cuenta se borra (ver cuenta-local.ts). */
 
 const GUARDADO = "kairo.estudio";
-const ACCION: { tipo: Tipo; emoji: string; color: string; es: [string, string]; en: [string, string] }[] = [
-  { tipo: "test", emoji: "📝", color: "var(--blue)", es: ["Test", "10 preguntas tipo examen, con la explicación de cada una"], en: ["Quiz", "10 exam-style questions, each explained"] },
-  { tipo: "tarjetas", emoji: "🃏", color: "var(--green)", es: ["Tarjetas", "Dales la vuelta y repite las que no te sabes"], en: ["Flashcards", "Flip them and repeat the ones you miss"] },
-  { tipo: "esquema", emoji: "🗂️", color: "var(--gold)", es: ["Esquema", "El tema ordenado, para repasar y descargar"], en: ["Outline", "The topic organised, to review and download"] },
+const ACCION: { tipo: Tipo; Icono: typeof Examen; color: string; es: [string, string]; en: [string, string] }[] = [
+  { tipo: "test", Icono: Examen, color: "var(--blue)", es: ["Test", "10 preguntas tipo examen, con la explicación de cada una"], en: ["Quiz", "10 exam-style questions, each explained"] },
+  { tipo: "tarjetas", Icono: Mazo, color: "var(--green)", es: ["Tarjetas", "Dales la vuelta y repite las que no te sabes"], en: ["Flashcards", "Flip them and repeat the ones you miss"] },
+  { tipo: "esquema", Icono: Esquema, color: "var(--gold)", es: ["Esquema", "El tema ordenado, para repasar y descargar"], en: ["Outline", "The topic organised, to review and download"] },
 ];
 
 /* Ideas para empezar: un toque y el tema queda escrito. */
@@ -127,7 +127,8 @@ export default function EstudioPage() {
           onClick={() => setResultado(null)}
           className="rounded-lg px-2 py-1 text-[13px] text-muted transition hover:bg-panel-hi hover:text-fg"
         >
-          ← {es ? "Volver a mis apuntes" : "Back to my notes"}
+          <Arrow className="mr-1 inline h-3.5 w-3.5 rotate-180 align-[-2px]" />
+          {es ? "Volver a mis apuntes" : "Back to my notes"}
         </button>
         {(() => {
           const a = ACCION.find((x) => x.tipo === resultado.tipo)!;
@@ -135,11 +136,11 @@ export default function EstudioPage() {
           return (
             <div className="mt-3 flex items-center gap-3">
               <span
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[22px]"
-                style={{ background: `color-mix(in oklab, ${a.color} 16%, transparent)` }}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border"
+                style={{ background: `color-mix(in oklab, ${a.color} 12%, transparent)`, borderColor: `color-mix(in oklab, ${a.color} 30%, transparent)`, color: a.color }}
                 aria-hidden
               >
-                {a.emoji}
+                <a.Icono className="h-[22px] w-[22px]" />
               </span>
               <div className="min-w-0">
                 <p className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: a.color }}>
@@ -172,7 +173,8 @@ export default function EstudioPage() {
               disabled={trabajando !== null}
               className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13.5px] font-medium transition hover:border-line-hi hover:bg-panel-hi disabled:opacity-50"
             >
-              {a.emoji} {trabajando === a.tipo ? (es ? "Preparando…" : "Preparing…") : (es ? a.es[0] : a.en[0])}
+              <a.Icono className="mr-1.5 inline h-4 w-4 align-[-3px]" style={{ color: a.color }} />
+              {trabajando === a.tipo ? (es ? "Preparando…" : "Preparing…") : (es ? a.es[0] : a.en[0])}
             </button>
           ))}
         </div>
@@ -197,8 +199,13 @@ export default function EstudioPage() {
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color-mix(in_oklab,var(--acento)_14%,transparent)] text-acento">
             <Birrete className="h-6 w-6" />
           </span>
-          <h1 className="text-[24px] font-semibold tracking-tight sm:text-[26px]">
-            Kairo <span className="font-mono text-[21px] font-medium tracking-tight text-acento sm:text-[23px]">{es ? "Estudio" : "Study"}</span>
+          {/* "Estudio" en una de libro, en cursiva: se lee a la primera
+              que esto va de estudiar, y queda serio, no de app de juegos. */}
+          <h1 className="flex items-baseline gap-2 text-[25px] font-semibold tracking-tight sm:text-[28px]">
+            Kairo
+            <span className="font-display text-[33px] font-normal italic leading-none tracking-normal text-acento sm:text-[37px]">
+              {es ? "Estudio" : "Study"}
+            </span>
           </h1>
         </div>
         <p className="relative mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted">
@@ -220,11 +227,11 @@ export default function EstudioPage() {
         /* Preparando: un panel que se ve que trabaja, en vez de un texto suelto */
         <div className="mt-6 rounded-3xl border border-line bg-panel p-6 text-center sm:p-8">
           <span
-            className="mx-auto grid h-14 w-14 place-items-center rounded-2xl text-[28px] kairo-estudio-late"
-            style={{ background: `color-mix(in oklab, ${accion?.color ?? "var(--acento)"} 16%, transparent)` }}
+            className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border kairo-estudio-late"
+            style={{ background: `color-mix(in oklab, ${accion?.color ?? "var(--acento)"} 12%, transparent)`, borderColor: `color-mix(in oklab, ${accion?.color ?? "var(--acento)"} 30%, transparent)`, color: accion?.color }}
             aria-hidden
           >
-            {accion?.emoji}
+            {accion && <accion.Icono className="h-7 w-7" />}
           </span>
           <p className="mt-4 text-[16px] font-semibold">
             {es ? `Preparando tu ${accion?.es[0].toLowerCase()}…` : `Preparing your ${accion?.en[0].toLowerCase()}…`}
@@ -261,11 +268,11 @@ export default function EstudioPage() {
               <div className="flex flex-wrap gap-2 px-4 pb-3">
                 {adjuntos.map((a, i) => (
                   <span key={i} className="flex items-center gap-2 rounded-xl border border-line bg-[var(--bg)] px-2.5 py-1.5 text-[12.5px]">
-                    <span aria-hidden>{a.tipo.startsWith("image/") ? "🖼️" : "📄"}</span>
+                    {a.tipo.startsWith("image/") ? <Foto className="h-4 w-4 text-muted" /> : <Documento className="h-4 w-4 text-muted" />}
                     <span className="max-w-[160px] truncate">{a.nombre}</span>
                     <span className="text-faint">{tamano(a.bytes, lang)}</span>
                     <button onClick={() => setAdjuntos((l) => l.filter((_, j) => j !== i))} aria-label={es ? "Quitar" : "Remove"} className="text-faint hover:text-red">
-                      ✕
+                      <Close className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 ))}
@@ -278,7 +285,8 @@ export default function EstudioPage() {
                 disabled={adjuntos.length >= ADJUNTOS.max}
                 className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium text-muted transition hover:bg-panel-hi hover:text-fg disabled:opacity-50"
               >
-                📎 {es ? "Subir PDF, Word o foto" : "Upload PDF, Word or photo"}
+                <Clip className="h-4 w-4" />
+                {es ? "Subir PDF, Word o foto" : "Upload PDF, Word or photo"}
               </button>
               <span className="hidden text-[12px] text-faint sm:inline">{es ? "o arrástralo aquí" : "or drop it here"}</span>
               {texto.length > 0 && (
@@ -315,19 +323,17 @@ export default function EstudioPage() {
                 className={`group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-4 text-left transition hover:-translate-y-0.5 hover:border-line-hi hover:bg-panel-hi disabled:pointer-events-none disabled:opacity-60 sm:flex-col sm:items-start ${hayMaterial ? "" : "opacity-80"}`}
               >
                 <span
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[22px]"
-                  style={{ background: `color-mix(in oklab, ${a.color} 16%, transparent)` }}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition group-hover:scale-105"
+                  style={{ background: `color-mix(in oklab, ${a.color} 12%, transparent)`, borderColor: `color-mix(in oklab, ${a.color} 30%, transparent)`, color: a.color }}
                   aria-hidden
                 >
-                  {a.emoji}
+                  <a.Icono className="h-[22px] w-[22px]" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15.5px] font-semibold">{es ? a.es[0] : a.en[0]}</span>
                   <span className="mt-0.5 block text-[13px] leading-snug text-muted">{es ? a.es[1] : a.en[1]}</span>
                 </span>
-                <span className="text-faint transition group-hover:translate-x-0.5 group-hover:text-fg sm:absolute sm:right-4 sm:top-4" aria-hidden>
-                  →
-                </span>
+                <Arrow className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-fg sm:absolute sm:right-4 sm:top-4" />
               </button>
             ))}
           </div>
@@ -414,8 +420,8 @@ function Test({ preguntas, es }: { preguntas: Pregunta[]; es: boolean }) {
                   >
                     <span className="mr-2 font-semibold text-faint">{"ABCDE"[k]}</span>
                     {o}
-                    {elegida !== null && buena && <span className="ml-2 text-green">✓</span>}
-                    {esta && !buena && <span className="ml-2 text-red">✗</span>}
+                    {elegida !== null && buena && <Check className="ml-2 inline h-4 w-4 align-[-3px] text-green" />}
+                    {esta && !buena && <Close className="ml-2 inline h-4 w-4 align-[-3px] text-red" />}
                   </button>
                 );
               })}
@@ -480,8 +486,10 @@ function Tarjetas({ tarjetas, es }: { tarjetas: Tarjeta[]; es: boolean }) {
   if (!actual) {
     return (
       <div className="rounded-2xl border border-acento/40 bg-panel p-6 text-center">
-        <p className="text-[28px]">🎉</p>
-        <p className="mt-1 text-[15px] font-semibold">{es ? "¡Te las sabes todas!" : "You know them all!"}</p>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-gold/30 bg-gold/10 text-gold">
+          <Trofeo className="h-7 w-7" />
+        </span>
+        <p className="mt-3 text-[15px] font-semibold">{es ? "¡Te las sabes todas!" : "You know them all!"}</p>
         <button onClick={otraVez} className="mt-4 rounded-lg border border-line px-3.5 py-1.5 text-[13px] hover:bg-panel-hi">
           {es ? "Repasarlas otra vez (mezcladas)" : "Review again (shuffled)"}
         </button>
@@ -514,10 +522,12 @@ function Tarjetas({ tarjetas, es }: { tarjetas: Tarjeta[]; es: boolean }) {
       {vuelta && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button onClick={() => siguiente(false)} className="rounded-xl border border-line px-3 py-2.5 text-[14px] transition hover:border-red hover:text-red">
-            {es ? "😕 Repasar" : "😕 Again"}
+            <Refresh className="mr-1.5 inline h-4 w-4 align-[-3px]" />
+            {es ? "Repasar" : "Again"}
           </button>
           <button onClick={() => siguiente(true)} className="rounded-xl border border-line px-3 py-2.5 text-[14px] transition hover:border-green hover:text-green">
-            {es ? "✓ Me la sé" : "✓ Got it"}
+            <Check className="mr-1.5 inline h-4 w-4 align-[-3px]" />
+            {es ? "Me la sé" : "Got it"}
           </button>
         </div>
       )}
