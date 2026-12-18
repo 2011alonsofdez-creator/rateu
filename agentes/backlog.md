@@ -27,6 +27,49 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Cuarta noche seguida, y esta vez el documento no es que no sepa algo nuevo: es que dice algo que ya no es verdad. Kairo ESCRIBE en tu calendario.** `[origen: guardian 2026-12-18]` `[espera: nosotros]`
+  Ayer escribimos en la política de privacidad que Kairo **lee** tu agenda. Doce
+  horas antes de eso —17:50— ya sabía **escribir**:
+
+  | Dónde | Qué hace |
+  |---|---|
+  | `lib/google/evento.ts:154` | un **POST** a `calendar/v3/calendars/primary/events`: crea el evento |
+  | `f25af55` | *"Add events to Google Calendar from chat"* |
+  | `bfd3959` | el modo Estudio **programa repasos espaciados** en tu calendario |
+
+  Y anoche apareció además **una segunda superficie de enlaces públicos**: el modo
+  Estudio comparte cuestionarios, fichas y esquemas por enlace (`5b6c922`, con las
+  migraciones **`0031_estudios.sql`** y **`0032_estudios_compartir.sql`**).
+
+  **Lo nuestro, y es media hora**: cambiar *"lee tu agenda"* por *"lee y, si se lo
+  pides, crea eventos"* en el apartado 1, el 4 y el bloque del permiso; y mirar
+  `0032` para contar el compartir de Estudio como se contó el de las
+  conversaciones —que ese ya está escrito y salió bien parado—.
+
+  **Y una cosa que decir en el parte, no en el documento**: esto ya no es un
+  despiste, es el ritmo. Cuatro noches, cuatro flujos de datos. La línea del
+  checklist que propuse ayer —*un conector no sale sin su línea en la política*—
+  sigue sin contestar, y hoy habría ahorrado este arreglo.
+
+- **🟡 Su control diario está en rojo desde anoche, y el motivo es una pregunta que él mismo cambió un minuto después.** `[origen: guardian 2026-12-18]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno, y casi está hecho. Es su workflow y su
+  pregunta, y el arreglo ya está commiteado: solo falta que corra una vez.
+
+  Run **64** (anoche 22:55) falla con **1 de 21**, y la que cae es *"quién ganó el
+  último gran premio de fórmula 1"* — `encontrado: false`, con fuentes de
+  `motorcyclesports.net` y `grandepremio.com`—. **Un minuto después**, a las 22:56,
+  el commit `3627fad` cambia esa pregunta por la del campeón del mundo. O sea que
+  lo vio y lo arregló; lo que no ha pasado todavía es que el control vuelva a
+  correr: **desde las 22:55 no hay ninguna ejecución**, ni programada ni a mano, y
+  antes de esa hubo **ocho seguidas en rojo** (57-64, todas suyas, de 21:55 a
+  22:55, mientras montaba el modo Estudio).
+
+  **Por qué lo anoto en vez de dejarlo pasar**: la última foto que hay de ese
+  comprobador es roja, y es el único que mide si Kairo **encuentra** lo que busca.
+  No he disparado yo la ejecución a propósito: son 21 preguntas con modelos de
+  pago, y gastar su saldo para comprobar algo que su propio cron comprueba hoy no
+  me parece mi dinero.
+
 - **🟡 La fila que Kairo perdía en la comparativa ya no la pierde, y los textos siguen diciendo lo de antes.** `[origen: crecimiento 2026-12-17]` `[espera: nosotros]`
   Desde el 15-12 contestan **modelos de pago** y las **33 respuestas medidas** en
   los dos exámenes de ayer salieron bien. O sea que la frase de la portada —tres
@@ -53,7 +96,7 @@ cuenta solo puede bajar.
   deja que la persona compare, que es lo que esta página puede decir sin meterse
   en terreno de asesoramiento jurídico.
 
-- **🟡 El permiso de Google que pides es de LEER Y ESCRIBIR el calendario, y Kairo solo lee. Se arregla cambiando una palabra.** `[origen: guardian 2026-12-17]` `[espera: dueño]`
+- **~~🟡 El permiso de Google que pides es de LEER Y ESCRIBIR el calendario, y Kairo solo lee.~~ — CERRADA el 18-12, y me corrijo: ya no sobra.** Ayer a las **17:50** (`f25af55`, *"Add events to Google Calendar from chat"*) Kairo empezó a **crear** eventos: `lib/google/evento.ts:154` hace un **POST** a `calendar/v3/calendars/primary/events`, y anoche `bfd3959` añadió los repasos espaciados del modo Estudio al calendario. O sea que `calendar.events` **es exactamente el permiso que hace falta**, y mi 🟡 de ayer dejó de ser cierto doce horas después de escribirlo —de hecho, cuando lo escribí ese commit ya existía: lo medí sobre `5e0ef45`, que era de las 23:27 del 16, y el POST llegó a las 17:50 del 17—. **Lo que sí sigue en pie de aquella tarea** es la nota del cifrado: la clave se deriva de `KAIRO_CIFRADO` o, si falta, de `SUPABASE_SERVICE_ROLE_KEY` (`oauth.ts:24`), así que rotar la de servicio dejaría los permisos sin poder descifrarse. `[origen: guardian 2026-12-17 · cerrada 2026-12-18]` `[espera: nadie]`
   **El trozo que no te espera**: ninguno en el código —`lib/google/oauth.ts` solo existe en `main`—. Lo nuestro era verlo y decirte exactamente qué poner, y está aquí abajo.
 
   En `lib/google/oauth.ts:15-19`:
@@ -297,6 +340,14 @@ cuenta solo puede bajar.
   cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+  **Al día 2026-12-18: sexto día, y anoche hubo diecinueve commits.** Diecinueve
+  (de 17:50 a 23:10: el modo **Estudio** entero, fútbol y festivos en el chat,
+  crear eventos en Google Calendar, compartir estudios por enlace). Las dos
+  líneas, igual: guarda en la **145**, `avisarDePlazos` en la **172**, `schedule`
+  comentado. **134,4 h** sin un toque del reloj. **Seis tandas** de avisos que no
+  se han mandado, y el producto sigue creciendo por arriba mientras lo único que
+  ya funcionaba sin ti está apagado.
 
   **Al día 2026-12-17: quinto día, y anoche hubo doce commits más.** Doce
   (17:58-23:27: descargar la respuesta en Word y PDF, estructura tipo Gemini,
