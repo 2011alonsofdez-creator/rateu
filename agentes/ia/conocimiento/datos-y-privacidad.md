@@ -99,6 +99,19 @@ y la migración `0030`, que son de él y viven en `main`.
 - **Lo que NO se guarda**: tus eventos. La agenda se lee en el momento de
   preguntar (`agendaPara`, una llamada GET a los próximos 14 días) y no se
   escribe en ninguna tabla.
+- **Y desde el 17-12 Kairo también ESCRIBE en el calendario** (`evento.ts:154`,
+  un POST a `calendar/v3/calendars/primary/events`), con una garantía que hay que
+  saber decir: **no se escribe nada hasta que la persona pulsa el botón de la
+  tarjeta**. Si alguien pregunta si Kairo puede tocarle la agenda sola, la
+  respuesta es no: propone y espera.
+- **Lo que se guarda de Estudio** (`0031_estudios.sql`): el tipo —test, tarjetas o
+  esquema—, el título y el contenido, con RLS de solo el dueño. Los apuntes de
+  partida no se guardan como tales, y un estudio **no se puede editar**: solo
+  crearse y borrarse (el `grant` es `select, insert, delete`).
+- **Compartir un estudio** (`0032`): se pone un `token` en la fila y
+  `leer_estudio_compartido()` devuelve **tipo, título, contenido y fecha**, nada
+  de la cuenta; la página `/e/[token]` pide `robots: { index: false }`; quitar el
+  enlace lo deja muerto. Igual que el de conversaciones, y comprobado igual.
 - **Y lo que sí viaja, que es lo que hay que decir si alguien pregunta**: esos
   eventos entran en `hechos`, o sea **en el prompt**, así que **los ve el
   proveedor del modelo** igual que la pregunta o un papel. No se puede contestar

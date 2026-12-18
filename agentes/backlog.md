@@ -64,7 +64,7 @@ cuenta solo puede bajar.
 
   **El arreglo**: usar `VERBO` en la segunda rama en vez de la lista corta.
 
-- **🟡 Cuarta noche seguida, y esta vez el documento no es que no sepa algo nuevo: es que dice algo que ya no es verdad. Kairo ESCRIBE en tu calendario.** `[origen: guardian 2026-12-18]` `[espera: nosotros]`
+- **~~🟡 Cuarta noche seguida, y esta vez el documento no es que no sepa algo nuevo: es que dice algo que ya no es verdad. Kairo ESCRIBE en tu calendario.~~ — HECHA el 18-12, el mismo día.** En la política de privacidad: la entrada de Google Calendar del apartado 4 ahora **distingue leer de escribir**, y dice la garantía que lo hace defendible —*nunca sin que lo confirmes: lo que sale es una tarjeta con un botón y no se escribe nada hasta que lo pulsas*—; la fila del apartado 1 deja de decir que solo lee; **fila nueva para Estudio** (qué se guarda, que los apuntes de partida no, y que un estudio no se puede editar: solo crearse y borrarse); y el bloque de compartir pasa a cubrir **los dos** enlaces, con la misma prueba comprobable para el de estudios —`leer_estudio_compartido()` devuelve cuatro columnas y `/e/[token]` pide `index: false`—. Los dos idiomas: 41 claves por mitad, 10/10 y 12/12 filas, 6/6 párrafos en el bloque de compartir. `tsc --noEmit` 0. Y lo mismo en `agentes/ia/conocimiento/datos-y-privacidad.md`. `[origen: guardian 2026-12-18]` `[espera: nadie]`
   Ayer escribimos en la política de privacidad que Kairo **lee** tu agenda. Doce
   horas antes de eso —17:50— ya sabía **escribir**:
 

@@ -63,7 +63,7 @@ const T = {
   es: {
     migas: "Información legal",
     h1: "Política de privacidad",
-    actualizado: "Última actualización: 17 de diciembre de 2026",
+    actualizado: "Última actualización: 18 de diciembre de 2026",
     resumenTitulo: "En una frase",
     resumen:
       "De un papel que subes se guarda lo que Kairo ha leído y el nombre del archivo, pero no el archivo; las conversaciones se guardan para que puedas volver a ellas; la memoria solo guarda lo que le pides que recuerde; si preguntas por un sitio cerca de ti, tu ubicación sale del navegador redondeada a unos 100 m, se usa para esa respuesta y lo único que queda de ella es el punto del mapa que acompaña al mensaje; y hay cosas que todavía no podemos afirmarte —cuánto se conserva, si se cifra, y si el proveedor del modelo usa lo que le mandamos para mejorar el suyo—, así que en vez de prometerlas te las contamos como están.",
@@ -106,12 +106,17 @@ const T = {
       [
         "Tu cuenta de Google (solo si la conectas)",
         "Tu correo de Google y el permiso que das para leer tu agenda, **cifrado** con una clave que solo tiene el servidor. La fila es solo tuya: nadie más puede leerla, ni siquiera otra cuenta de Kairo.",
-        "Tus eventos. La agenda no se guarda en ninguna tabla: se lee en el momento de preguntar. Y al desconectar, Kairo borra la fila **y le dice a Google que retire el permiso**.",
+        "Tus eventos. Ni los que lee ni los que crea se guardan en ninguna tabla de Kairo: la agenda se lee en el momento de preguntar. Y al desconectar, Kairo borra la fila **y le dice a Google que retire el permiso**.",
       ],
       [
         "Lugares y rutas (mapas)",
         "La ficha de mapa que acompaña a la respuesta: los sitios que salieron, con su nombre y sus coordenadas, y —si la pregunta usó tu ubicación— el punto redondeado desde el que se buscó. Se guarda dentro del propio mensaje, en su campo de fuentes, así que dura lo que dure la conversación y se va con ella cuando la borras.",
         "Tu ubicación como dato aparte: no hay ninguna tabla de posiciones, no entra en la medición de uso y nunca se guarda la posición exacta, porque el navegador la redondea a unos 100 m antes de salir de tu dispositivo.",
+      ],
+      [
+        "Estudio (tests, tarjetas y esquemas)",
+        "Lo que Kairo prepara a partir de tus apuntes: el tipo, el título y el contenido, para que puedas volver a ello otro día o desde otro aparato. Solo lo ves tú, y se puede borrar.",
+        "Tus apuntes de partida no se guardan como tales, y un estudio **no se puede editar**: o está como se creó, o lo borras.",
       ],
       [
         "Medición de uso",
@@ -120,13 +125,14 @@ const T = {
       ],
     ],
 
-    s1compartirTitulo: "Y una cosa que puede salir de tu cuenta, pero solo si tú lo pides: compartir un chat",
+    s1compartirTitulo: "Y lo que puede salir de tu cuenta, pero solo si tú lo pides: compartir un chat o un estudio",
     s1compartir: [
       "**Desde el 15 de diciembre puedes crear un enlace de solo lectura** a una conversación y pasárselo a quien quieras. Mientras no lo crees, no existe: una conversación no sale de tu cuenta por su cuenta.",
       "**Quien abra el enlace ve el título y los mensajes, y nada más**: ni tu nombre, ni tu correo, ni tus archivos, ni ninguna otra conversación tuya. Y esto no es una promesa de redacción: la página pública lee con una función de la base de datos que **solo devuelve cuatro cosas** —el título, quién habla, el texto y la fecha—, así que no se le puede pedir más aunque se quiera. Por eso tampoco viaja el mapa de una respuesta de «cerca de mí»: el punto del que habla la fila de los mapas se queda fuera.",
       "**Es una foto del momento en que pulsas Compartir.** Lo que escribas después no aparece en el enlace. Si vuelves a pulsar, ese mismo enlace pasa a enseñar también lo nuevo.",
       "**La dirección no se puede adivinar** —veintidós caracteres al azar— y la página **pide a los buscadores que no la indexen**, así que no aparece en Google. Aun así, es un enlace público y no un permiso por persona: quien lo tenga puede pasarlo.",
       "**Puedes dejar de compartir cuando quieras**, y el enlace deja de funcionar en ese momento.",
+      "**Y desde el 17 de diciembre pasa lo mismo con un estudio** —un test, unas tarjetas o un esquema—: puedes crear un enlace para que alguien lo abra **sin cuenta** y haga el test. Vale lo mismo que arriba, y por el mismo motivo comprobable: la función que lee esa página devuelve **el tipo, el título, el contenido y la fecha**, y nada más, así que de tu cuenta no sale nada; la página pide a los buscadores que no la indexe; y dejar de compartir es quitar el enlace, que deja de funcionar.",
     ],
 
     s2: "2. Para qué se usa cada cosa",
@@ -188,7 +194,7 @@ const T = {
       ],
       [
         "Google Calendar (solo si conectas tu cuenta)",
-        "Cuando preguntas por tu agenda, Kairo pide a Google tus eventos de los próximos 14 días. El permiso que lo autoriza se guarda cifrado y desconectar lo retira en Google. **Y hay una consecuencia que conviene leer dos veces**: esos eventos entran en la pregunta que se le manda al motor, así que **los ve el proveedor del modelo** igual que cualquier otro dato de la conversación. Está en el apartado 5.",
+        "Dos cosas, y conviene distinguirlas. **Leer**: cuando preguntas por tu agenda, Kairo pide a Google tus eventos de los próximos 14 días. **Y escribir**: desde el 17 de diciembre puede crear un evento si se lo pides —«apúntame el dentista el martes»—, y **nunca sin que lo confirmes**, porque lo que sale en el chat es una tarjeta con un botón y no se escribe nada en tu calendario hasta que lo pulsas. El permiso que autoriza las dos cosas se guarda cifrado y desconectar lo retira en Google. **Y hay una consecuencia que conviene leer dos veces**: los eventos que lee entran en la pregunta que se le manda al motor, así que **los ve el proveedor del modelo** igual que cualquier otro dato de la conversación. Está en el apartado 5.",
       ],
       [
         "Open-Meteo (el tiempo)",
@@ -281,7 +287,7 @@ const T = {
   en: {
     migas: "Legal information",
     h1: "Privacy policy",
-    actualizado: "Last updated: 17 December 2026",
+    actualizado: "Last updated: 18 December 2026",
     resumenTitulo: "In one sentence",
     resumen:
       "From a document you upload we store what Kairo read and the file name, but not the file; conversations are stored so you can come back to them; memory only keeps what you ask it to keep; if you ask about a place near you, your location leaves the browser rounded to about 100 m, is used for that answer, and all that remains of it is the map point attached to the message; and there are things we cannot yet promise you —how long data is kept, whether it is encrypted, and whether the model provider uses what we send to improve theirs—, so instead of promising them we tell you how they stand.",
@@ -324,12 +330,17 @@ const T = {
       [
         "Your Google account (only if you connect it)",
         "Your Google email and the permission you grant to read your calendar, **encrypted** with a key only the server has. The row is yours alone: nobody else can read it, not even another Kairo account.",
-        "Your events. The agenda is not stored in any table: it is read at the moment you ask. And on disconnect, Kairo deletes the row **and tells Google to revoke the permission**.",
+        "Your events. Neither the ones it reads nor the ones it creates are stored in any Kairo table: the agenda is read at the moment you ask. And on disconnect, Kairo deletes the row **and tells Google to revoke the permission**.",
       ],
       [
         "Places and routes (maps)",
         "The map card that comes with the answer: the places it found, with their names and coordinates, and —if the question used your location— the rounded point it searched around. It is stored inside the message itself, in its sources field, so it lasts as long as the conversation and goes away with it.",
         "Your location as a separate record: there is no table of positions, it never enters usage measurement, and the exact position is never stored, because the browser rounds it to about 100 m before it leaves your device.",
+      ],
+      [
+        "Estudio (quizzes, flashcards and outlines)",
+        "What Kairo prepares from your notes: the type, the title and the content, so you can come back to it another day or from another device. Only you can see it, and it can be deleted.",
+        "Your original notes are not stored as such, and a study **cannot be edited**: either it stays as it was created, or you delete it.",
       ],
       [
         "Usage measurement",
@@ -338,13 +349,14 @@ const T = {
       ],
     ],
 
-    s1compartirTitulo: "And one thing that can leave your account, but only if you ask for it: sharing a chat",
+    s1compartirTitulo: "And what can leave your account, but only if you ask for it: sharing a chat or a study",
     s1compartir: [
       "**Since 15 December you can create a read-only link** to a conversation and pass it to whoever you want. Until you create it, it does not exist: a conversation never leaves your account on its own.",
       "**Whoever opens the link sees the title and the messages, and nothing else**: not your name, not your email, not your files, not any other conversation of yours. And this is not a drafting promise: the public page reads through a database function that **returns only four things** —the title, who is speaking, the text and the date— so it cannot be asked for more even if someone wanted to. That is also why the map of a \"near me\" answer does not travel: the point described in the maps row stays behind.",
       "**It is a snapshot of the moment you press Share.** What you write afterwards does not appear in the link. If you press again, that same link then also shows the newer messages.",
       "**The address cannot be guessed** —twenty-two random characters— and the page **asks search engines not to index it**, so it does not show up in Google. Even so, it is a public link and not a per-person permission: whoever has it can pass it on.",
       "**You can stop sharing whenever you want**, and the link stops working at that moment.",
+      "**And since 17 December the same applies to a study** —a quiz, some flashcards or an outline—: you can create a link so that someone opens it **without an account** and takes the quiz. The same applies as above, and for the same checkable reason: the function that reads that page returns **the type, the title, the content and the date**, and nothing else, so nothing of your account leaves; the page asks search engines not to index it; and to stop sharing is to remove the link, which stops working.",
     ],
 
     s2: "2. What each thing is used for",
@@ -406,7 +418,7 @@ const T = {
       ],
       [
         "Google Calendar (only if you connect your account)",
-        "When you ask about your agenda, Kairo asks Google for your events over the next 14 days. The permission that allows this is stored encrypted, and disconnecting revokes it at Google. **And there is one consequence worth reading twice**: those events go into the question sent to the engine, so **the model provider sees them** like any other piece of the conversation. Section 5 covers it.",
+        "Two things, and they are worth telling apart. **Reading**: when you ask about your agenda, Kairo asks Google for your events over the next 14 days. **And writing**: since 17 December it can create an event if you ask it to —\"put the dentist in for Tuesday\"— and **never without your confirmation**, because what appears in the chat is a card with a button and nothing is written to your calendar until you press it. The permission that allows both is stored encrypted, and disconnecting revokes it at Google. **And there is one consequence worth reading twice**: the events it reads go into the question sent to the engine, so **the model provider sees them** like any other piece of the conversation. Section 5 covers it.",
       ],
       [
         "Open-Meteo (the weather)",
