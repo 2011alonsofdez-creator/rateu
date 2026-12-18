@@ -171,16 +171,17 @@ export async function estudiar(
     try {
       const { primero, resto } = await arrancar({
         id,
-        plazoInicio: Math.min(20_000, queda),
+        plazoInicio: Math.min(partir(id).proveedor === "gemini" ? 20_000 : 28_000, queda),
         sistema: SISTEMAS[tipo],
         mensajes: [{ rol: "user", texto: pedido, adjuntos: adjuntos.length ? adjuntos : undefined }],
         maxSalida: tipo === "esquema" ? 3500 : 4000,
         esfuerzo: partir(id).proveedor === "gemini" ? "medio" : "bajo",
         modoEdad,
-        /* Un poco de tiempo para pensar en el test, SOLO en Gemini: a los de
-           repuesto (Qwen, Haiku) pensar les retrasa la primera palabra más
-           de 20 s y se daban por caídos (17-12). */
-        pensar: partir(id).proveedor === "gemini" ? (tipo === "test" ? 1536 : 512) : 0,
+        /* Gemini piensa un poco para acertar el test. A los de repuesto
+           (Qwen, Haiku) se les deja pensar MUY poco: con 0, OpenRouter les
+           deja un tercio del techo (~1.300 fichas) y tardaban más de 20 s en
+           empezar a escribir (17 y 18-12). */
+        pensar: partir(id).proveedor === "gemini" ? (tipo === "test" ? 1536 : 512) : 300,
         temperatura: 0.4,
       });
       let salida = primero && "texto" in primero ? primero.texto : "";

@@ -58,7 +58,9 @@ export async function respuestaCorta(
         maxSalida,
         esfuerzo: "bajo",
         modoEdad: "adulto",
-        pensar: 0,
+        /* Gemini: 0 = sin pensar. En OpenRouter 0 significa "hasta un tercio
+           del techo", y Qwen tardaba más que el plazo en empezar (18-12). */
+        pensar: partir(id).proveedor === "gemini" ? 0 : 128,
         temperatura: 0.2,
       });
       let salida = primero && "texto" in primero ? primero.texto : "";
