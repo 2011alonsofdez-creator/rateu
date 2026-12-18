@@ -27,6 +27,43 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 La tarjeta de «añadir al calendario» solo sale con tres de los diez verbos que la propia función reconoce. Es una línea.** `[origen: entrenador 2026-12-18]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy. El ejemplo está escrito
+  (`agentes/ia/ejemplos/2026-12-18-…`) con lo que Kairo tiene que contestar
+  mientras no se arregle: si la tarjeta no sale, **no decir "ya está apuntado"**.
+  El archivo es suyo y vive en `main`.
+
+  Medido esta mañana sacando las tres expresiones de `pideApuntar`
+  (`lib/google/evento.ts`) a un archivo aparte y corriéndolas contra ocho frases
+  normales: **pasan tres, fallan cinco**.
+
+  | Frase | ¿Tarjeta? |
+  |---|---|
+  | *"apúntame el dentista el martes a las 5"* | **sí** |
+  | *"recuérdame el dentista el martes a las 5"* | **sí** |
+  | *"ponme en el calendario el dentista el martes"* | **sí** |
+  | *"ponme el dentista el martes a las 5"* | no |
+  | *"añádeme el examen de mates el jueves a las 10"* | no |
+  | *"mete la cita del médico mañana a las 9"* | no |
+  | *"créame un evento el viernes a las 8"* | no |
+  | *"programa la reunión el lunes a las 12"* | no |
+
+  **La causa, en la última línea de la función**:
+
+  ```
+  return CALENDARIO.test(t) || (CUANDO.test(t) && /\bap[uú]nta|an[oó]ta|recu[eé]rda/i.test(t));
+  ```
+
+  `VERBO`, tres líneas más arriba, ya reconoce **diez** verbos. Esa segunda rama
+  solo acepta **tres**, así que quien no nombre la palabra «calendario» tiene que
+  acertar justo uno de ellos.
+
+  **Y el detalle que lo remata**: *"Apúntame el examen de mates el jueves a las
+  10"* es la frase de ejemplo de tu propio comentario en esa función. Con
+  *«añádeme»* en vez de *«apúntame»*, tu ejemplo no pasa tu detector.
+
+  **El arreglo**: usar `VERBO` en la segunda rama en vez de la lista corta.
+
 - **🟡 Cuarta noche seguida, y esta vez el documento no es que no sepa algo nuevo: es que dice algo que ya no es verdad. Kairo ESCRIBE en tu calendario.** `[origen: guardian 2026-12-18]` `[espera: nosotros]`
   Ayer escribimos en la política de privacidad que Kairo **lee** tu agenda. Doce
   horas antes de eso —17:50— ya sabía **escribir**:

@@ -96,6 +96,79 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-18 — Ejemplos (área 2): tres casos de lo que nació anoche, y uno de ellos es un fallo medido esta mañana
+
+**Qué cambié**: nada del prompt. Lo que toca un día de ejemplos es **escribir
+casos**, y hoy hay material de sobra: anoche el producto creció por tres sitios
+—crear eventos en Google Calendar (17:50), el modo **Estudio** entero, y compartir
+estudios por enlace—. Archivo nuevo:
+`agentes/ia/ejemplos/2026-12-18-tres-casos-de-lo-que-nacio-anoche.md`, 146 líneas.
+
+**Los tres casos, y de dónde sale cada uno:**
+
+| # | El caso | De dónde sale |
+|---|---|---|
+| 1 | *"añádeme el examen de mates el jueves a las 10"* | **medido hoy**: no sale la tarjeta de evento |
+| 2 | *"quién ganó el último gran premio de fórmula 1"* | **falló anoche** en su control diario, run 64 |
+| 3 | *"esto de estudiar, ¿lo puede ver alguien?"* | las migraciones `0031` y `0032` de anoche |
+
+**El caso 1 es el hallazgo del día, y está medido, no supuesto.** Saqué las tres
+expresiones regulares de `pideApuntar` (`lib/google/evento.ts`) a un archivo
+aparte y las corrí contra ocho frases normales. **Pasan tres; fallan cinco.**
+
+```
+SÍ apúntame el dentista el martes a las 5
+SÍ recuérdame el dentista el martes a las 5
+SÍ ponme en el calendario el dentista el martes
+no ponme el dentista el martes a las 5
+no añádeme el examen de mates el jueves a las 10
+no mete la cita del médico mañana a las 9
+no créame un evento el viernes a las 8
+no programa la reunión el lunes a las 12
+```
+
+**Por qué**: la función acaba en
+`CALENDARIO.test(t) || (CUANDO.test(t) && /\bap[uú]nta|an[oó]ta|recu[eé]rda/i.test(t))`.
+La primera puerta, `VERBO`, reconoce **diez** verbos —*apunta, anota, añade, mete,
+pon, crea, programa, guarda, recuerda*—; la segunda rama, la que decide cuando la
+frase **no dice la palabra «calendario»**, solo acepta **tres**. Así que o nombras
+el calendario, o usas uno de esos tres verbos exactos.
+
+**Y el detalle que lo cierra**: *"Apúntame el examen de mates el jueves a las 10"*
+es, literalmente, **la frase de ejemplo de su propio comentario** en esa función.
+Cambiando *apúntame* por *añádeme*, su ejemplo no pasa su detector.
+
+**Lo que este ejemplo le pide a Kairo mientras no se arregle** —y es lo que lo
+hace un ejemplo y no solo un parte de bugs—: si alguien pide apuntar algo y la
+tarjeta no sale, **no vale contestar "ya está apuntado"**. No lo está. Se dice, y
+se da la frase que sí funciona.
+
+**Cómo lo comprobé**:
+- Las ocho frases, con las tres expresiones **copiadas literalmente** del archivo
+  de producción (`git show origin/main:…/evento.ts`), corridas en node. La tabla
+  del ejemplo es esa salida, sin retocar.
+- El caso 2 sale del **log del run 64**, con sus cuatro dominios: dos de ellos
+  (`motorcyclesports.net`) son de **motociclismo**, no de Fórmula 1.
+- El caso 3 sale de la existencia de `0032_estudios_compartir.sql`. **Lo que no he
+  comprobado y por eso el ejemplo dice que Kairo no debe inventárselo**: cuánto
+  dura ese enlace y si lo indexa un buscador. Del de conversaciones sí lo sé
+  —`index: false`—; del de estudios **no lo he mirado**, y escribir que es igual
+  sería justo el error que este caso enseña a no cometer.
+
+**Qué necesito del dueño**: una línea de código suya, y la dejo escrita en el
+backlog: que la segunda rama de `pideApuntar` use `VERBO` en vez de la lista
+corta. Los diez verbos ya están reconocidos tres líneas más arriba.
+
+**Lo que vi de paso**:
+- El diseño de la tarjeta con botón es **lo mejor que he leído esta semana**: no
+  se escribe en la agenda de nadie hasta que esa persona pulsa. Un modelo que
+  entiende mal el jueves no te deja un evento falso en el calendario, te deja una
+  tarjeta que no pulsas. Eso merece estar en la base de conocimiento como ejemplo
+  de cómo se hace una acción con consecuencias, y lo propongo para el área 3.
+- Van **cuatro noches seguidas** en las que lo que nace de madrugada deja algo
+  nuestro desactualizado. Hoy me ha tocado a mí: el ejemplo del calendario no
+  existía ayer porque la función no existía anteayer.
+
 ### 2026-12-17 — Prompt maestro (área 1): las cinco reglas de la forma, ya fusionadas, para que el merge de esa sección sea copiar y pegar
 
 **Qué cambié**: `kairo/src/lib/ia/prompt.ts`, la sección
