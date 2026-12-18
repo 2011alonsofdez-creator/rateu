@@ -82,7 +82,9 @@ function conPlazo<T>(promesa: Promise<T>, ms: number, quien: string): Promise<T>
     );
   });
 }
-export const maxDuration = 60;
+/* (18-12) De 60 a 120 s: con búsqueda, datos y una respuesta larga con
+   tablas, a veces no llegaba y la respuesta no se guardaba. */
+export const maxDuration = 120;
 
 /* Por defecto Vercel ejecuta esto en Estados Unidos, mientras que tu base
    de datos está en Irlanda y tú en España. Cada mensaje cruzaba el
@@ -554,6 +556,44 @@ export async function POST(req: Request) {
       let conversacion: Guardado | null = null;
       let avisado = false;
 
+      /* GUARDAR MIENTRAS ESCRIBE (18-12). Antes la respuesta se guardaba
+         solo al final, y si la función se cortaba (Vercel la para al
+         llegar al tiempo máximo con búsqueda + respuesta larga), al volver
+         a abrir el chat salía tu pregunta y NO la respuesta. Ahora la fila
+         se crea con la primera palabra y se pone al día cada pocos
+         segundos; al final se completa con el modelo y las fuentes. */
+      let idRespuesta: string | null = null;
+      let ultimoParcial = 0;
+      let colaParcial: Promise<void> = Promise.resolve();
+      const guardarParcial = () => {
+        if (idRespuesta && Date.now() - ultimoParcial < 4000) return;
+        if (!idRespuesta && ultimoParcial) return; // la primera ya va de camino
+        ultimoParcial = Date.now();
+        colaParcial = colaParcial
+          .then(async () => {
+            const conv = conversacion ?? (await abriendo.catch(() => null));
+            if (!conv || !acumulado.trim()) return;
+            if (!idRespuesta) {
+              let { data, error } = await supabase
+                .from("mensajes")
+                .insert({ conversacion_id: conv.id, rol: "kairo", contenido: acumulado, nivel })
+                .select("id")
+                .maybeSingle<{ id: string }>();
+              if (error && /nivel/i.test(error.message)) {
+                ({ data, error } = await supabase
+                  .from("mensajes")
+                  .insert({ conversacion_id: conv.id, rol: "kairo", contenido: acumulado, nivel: null })
+                  .select("id")
+                  .maybeSingle<{ id: string }>());
+              }
+              idRespuesta = data?.id ?? null;
+            } else {
+              await supabase.from("mensajes").update({ contenido: acumulado }).eq("id", idRespuesta);
+            }
+          })
+          .catch(() => {});
+      };
+
       /* Cobrar y escribir. Lo usan las dos vías —la de un modelo y la del
          Mega-Prompt— porque el momento de cobrar es delicado y no debe
          estar escrito dos veces: ni antes de la primera palabra (el
@@ -583,6 +623,7 @@ export async function POST(req: Request) {
         algoEscrito = true;
         acumulado += texto;
         enviar({ t: "texto", v: texto });
+        guardarParcial();
         return true;
       };
 
@@ -1219,8 +1260,20 @@ export async function POST(req: Request) {
                 ? { ...fila, fuentes, busquedas }
                 : fila;
 
-            const guardar = (f: Record<string, unknown>) =>
-              supabase.from("mensajes").insert(f).select("id").maybeSingle<{ id: string }>();
+            /* Si ya se fue guardando mientras escribía, se completa esa
+               misma fila; si no se deja actualizar, se borra y se guarda
+               entera (mejor eso que dos respuestas o una a medias). */
+            await colaParcial;
+            const yaGuardada = idRespuesta;
+            const guardar = async (f: Record<string, unknown>) => {
+              if (yaGuardada) {
+                const r = await supabase.from("mensajes").update(f).eq("id", yaGuardada).select("id").maybeSingle<{ id: string }>();
+                if (!r.error && r.data) return r;
+                if (r.error && (faltaColumna(r.error) || /nivel/i.test(r.error.message))) return r;
+                await supabase.from("mensajes").delete().eq("id", yaGuardada);
+              }
+              return supabase.from("mensajes").insert(f).select("id").maybeSingle<{ id: string }>();
+            };
 
             let { data: guardado, error } = await guardar(conFuentes);
 
