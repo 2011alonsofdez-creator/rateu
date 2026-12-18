@@ -165,9 +165,14 @@ export async function estudiar(
 
   const motivos: string[] = [];
   const fin = Date.now() + plazo;
+  const empezo = Date.now();
   for (const id of ids) {
     const queda = fin - Date.now();
     if (queda < 8000) break;
+    /* Si Gemini va lento (no dice "sin cuota", simplemente no contesta),
+       a los ~22 s se deja de probar Gemini: si no, los de repuesto nunca
+       llegaban a tener turno (18-12). */
+    if (partir(id).proveedor === "gemini" && Date.now() - empezo > 22_000) continue;
     try {
       const { primero, resto } = await arrancar({
         id,

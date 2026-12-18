@@ -90,9 +90,16 @@ function ligaDe(texto: string): Liga | null {
 }
 
 /** ¿La pregunta es de resultados, partidos o clasificación de fútbol? */
+/* Las palabras de DE_FUTBOL que también salen en cualquier otra cosa
+   ("próximo festivo", "puntos del carnet", "tabla periódica"). Solas,
+   con un equipo que se llama como una ciudad, no bastan (18-12). */
+const DEBILES = /^(pr[oó]ximo|puntos|tabla|l[ií]der)$/i;
+
 export function pideFutbol(texto: string): boolean {
   const t = texto.slice(0, 300);
   if (!DE_FUTBOL.test(t)) return false;
+  const palabras = [...t.matchAll(new RegExp(DE_FUTBOL.source, "giu"))].map((m) => m[1]);
+  if (palabras.every((w) => DEBILES.test(w)) && !ligaDe(t) && !/\bf[uú]tbol\b/i.test(t)) return false;
   // "Liga" sola es muy corriente ("liga de matemáticas"): con equipo, competición clara o "fútbol".
   return equiposDe(t).length > 0 || Boolean(ligaDe(t)) || /\bf[uú]tbol\b/i.test(t);
 }

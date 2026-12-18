@@ -69,6 +69,9 @@ export default function EstudioPage() {
   const [idActual, setIdActual] = useState<string | null>(null);
   const [abriendo, setAbriendo] = useState(false);
   const [compartiendo, setCompartiendo] = useState(false);
+  /* Sube con cada resultado nuevo: es la `key` del test, las tarjetas y los
+     repasos, para que empiecen de cero y no enseñen el resultado anterior. */
+  const [vez, setVez] = useState(0);
 
   const ponerEnDireccion = (id: string | null) => {
     try {
@@ -86,6 +89,7 @@ export default function EstudioPage() {
     setAbriendo(false);
     if (j?.estudio?.contenido) {
       setResultado(j.estudio.contenido);
+      setVez((v) => v + 1);
       setCompartiendo(false);
       setIdActual(id);
       ponerEnDireccion(id);
@@ -165,6 +169,7 @@ export default function EstudioPage() {
     if (r?.ok && j?.resultado) {
       if (j.saldo) sincronizar(Number(j.saldo.creditos ?? 0), Number(j.saldo.creditosExtra ?? 0));
       setResultado(j.resultado);
+      setVez((v) => v + 1);
       setCompartiendo(false);
       setIdActual(j.id ?? null);
       ponerEnDireccion(j.id ?? null);
@@ -223,8 +228,8 @@ export default function EstudioPage() {
           <PanelCompartir key={idActual} id={idActual} titulo={resultado.titulo} tipo={resultado.tipo} es={es} onCerrar={() => setCompartiendo(false)} />
         )}
         <div className="mt-6">
-          {resultado.tipo === "test" && <Test preguntas={resultado.preguntas} es={es} />}
-          {resultado.tipo === "tarjetas" && <Tarjetas tarjetas={resultado.tarjetas} es={es} />}
+          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} />}
+          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} />}
           {resultado.tipo === "esquema" && (
             <div className="rounded-2xl border border-line bg-panel p-5">
               <Markdown text={resultado.esquema} />
@@ -234,7 +239,7 @@ export default function EstudioPage() {
             </div>
           )}
         </div>
-        {!perfil.demo && <RepasosCalendario titulo={resultado.titulo} es={es} id={idActual} />}
+        {!perfil.demo && <RepasosCalendario key={vez} titulo={resultado.titulo} es={es} id={idActual} />}
 
         <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
         <div className="mt-2 flex flex-wrap gap-2">

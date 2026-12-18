@@ -205,8 +205,9 @@ export type TipoAlDia = "tiempo" | "cambio" | "futbol" | "festivos";
 /** De qué es la pregunta, al instante y sin red (o null si de nada de esto). */
 export function tipoAlDia(pregunta: string): TipoAlDia | null {
   if (PIDE_TIEMPO.test(pregunta)) return "tiempo";
-  if (pideFutbol(pregunta)) return "futbol";
+  // Festivos antes que fútbol: "próximo festivo en Sevilla" no va del Sevilla FC (18-12).
   if (PIDE_FESTIVOS.test(pregunta)) return "festivos";
+  if (pideFutbol(pregunta)) return "futbol";
   if (pideCambio(pregunta, monedasDe(pregunta).length)) return "cambio";
   return null;
 }
