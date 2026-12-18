@@ -41,6 +41,8 @@ const CONTROLES: Control[] = [
   { pregunta: "reseñas gta 6", busca: true, debe: /gta|grand theft/i },
   { pregunta: "quién es el campeón del mundo de fórmula 1", busca: true, debe: /f(ó|o)rmula|campe(ó|o)n|mundial/i },
   { pregunta: "precio del euríbor hoy", busca: true, debe: /eur(í|i)bor/i },
+  // (18-12) Abreviatura de móvil y un nombre que se confunde con un mito maya.
+  { pregunta: "curiosidades de la casa d los gemelos", busca: true, debe: /casa de los gemelos/i },
   { pregunta: "plazo para presentar la declaración de la renta", busca: true, debe: /renta/i },
   { pregunta: "resumen del principito por capitulos", busca: true, debe: /principito/i },
   { pregunta: "qn gano las elecciones", busca: true, debe: /elecciones/i },

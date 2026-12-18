@@ -49,7 +49,10 @@ function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   /* El enlace va el primero: su texto puede llevar negrita o código
      dentro, y si se partiera antes se quedaría a medias. */
-  const re = /(\[\[[^\][\n]{1,200}\]\]|\[[^\]\n]*\]\([^)\s]*\)|\*\*[^*]+\*\*|`[^`]+`)/g;
+  /* (18-12) Y la cursiva, *así* o _así_: no existía, y "*Popol Vuh*" salía
+     con los asteriscos. Solo si no está pegada a letras por fuera (para no
+     tocar nombre_de_archivo ni 2*3*4). */
+  const re = /(\[\[[^\][\n]{1,200}\]\]|\[[^\]\n]*\]\([^)\s]*\)|\*\*[^*]+\*\*|`[^`]+`|(?<![*\p{L}\p{N}])\*(?![\s*])[^*\n]{1,200}?(?<!\s)\*(?![*\p{L}\p{N}])|(?<![\p{L}\p{N}_])_(?![\s_])[^_\n]{1,200}?(?<!\s)_(?![\p{L}\p{N}_]))/gu;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
@@ -91,6 +94,8 @@ function inline(text: string, keyBase: string): ReactNode[] {
           {tok.slice(2, -2)}
         </strong>,
       );
+    } else if (tok.startsWith("*") || tok.startsWith("_")) {
+      out.push(<em key={`${keyBase}-i${i}`}>{inline(tok.slice(1, -1), `${keyBase}-i${i}t`)}</em>);
     } else {
       out.push(
         <code

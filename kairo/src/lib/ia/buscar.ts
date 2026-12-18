@@ -136,11 +136,13 @@ function claveDe(pregunta: string, contexto: string, modoEdad: ModoEdad | null):
 }
 
 export async function buscarHechos(
-  pregunta: string,
+  preguntaCruda: string,
   contexto: string,
   modoEdad: ModoEdad | null,
   diario?: Diario,
 ): Promise<Hallazgo | null> {
+  // "curiosidades de la casa d los gemelos" → "… de la casa de los gemelos" (18-12).
+  const pregunta = normalizarParaBuscar(preguntaCruda);
   const clave = claveDe(pregunta, contexto, modoEdad);
   const guardado = recientes.get(clave);
   if (guardado && Date.now() - guardado.cuando < GUARDADO_MS) {
@@ -281,7 +283,12 @@ async function buscarHechosAhora(
      no responde nada sobre DjMario, y si llega al prompt el modelo saca
      conclusiones de él ("no aparece por FIFA"). */
   const noticias = todasNoticias.filter((n) => habla(n.titular, clave));
-  const articulos = todosArticulos.filter((a) => habla(`${a.titulo} ${a.extracto}`, clave));
+  /* Wikipedia es la de los homónimos: con "la casa de los gemelos" traía
+     "Héroes Gemelos" (18-12). Si el tema tiene dos o más palabras clave,
+     el artículo tiene que hablar de al menos dos. */
+  const articulos = todosArticulos.filter(
+    (a) => habla(`${a.titulo} ${a.extracto}`, clave) && (claveTema.length < 2 || cuantasHabla(`${a.titulo} ${a.extracto}`, claveTema) >= 2),
+  );
   if (diario) {
     diario.intentos.push({
       modelo: "noticias+wikipedia (en paralelo)",
@@ -344,6 +351,10 @@ const VACIAS_CLAVE = new Set(
   "pero porque para como cuando donde quien quienes cual cuales sobre desde hasta entre tiene tienen tenia esta estan este esto eso esos esas aquel mucho muchos poco mayormente conoce conocen conocido sabes dime cuentame verdad entonces tambien solo muy mas menos todo todos nada algo alguien".split(" "),
 );
 
+const CORTAS_VACIAS = new Set(
+  "que qué los las del con por una uno unos son fue era hay muy sin sus mis tus nos les mas más ese esa eso hoy ayer ver dar sea ser han has hes tan cual vez dia año ano mes".split(" "),
+);
+
 /** Las palabras que dicen de qué va algo: 4+ letras, sin las vacías. */
 function palabrasClave(texto: string): string[] {
   return [
@@ -353,7 +364,10 @@ function palabrasClave(texto: string): string[] {
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .split(/[^a-z0-9ñ]+/)
-        .filter((w) => w.length >= 4 && !VACIAS_CLAVE.has(w)),
+        /* (18-12) También las de 3 que no son de relleno: "gta", "fps",
+           "ps5", "ibai". Antes "reseñas gta 6" se quedaba solo con
+           "resenas" y se tiraban las noticias del juego. */
+        .filter((w) => (w.length >= 4 || (w.length === 3 && !CORTAS_VACIAS.has(w))) && !VACIAS_CLAVE.has(w)),
     ),
   ];
 }
@@ -366,6 +380,12 @@ function habla(texto: string, clave: string[]): boolean {
      tiraban justo los resultados buenos. */
   const t = suelto(texto);
   return clave.some((w) => t.includes(suelto(w)));
+}
+
+/** Cuántas de las palabras clave salen en el texto. */
+function cuantasHabla(texto: string, clave: string[]): number {
+  const t = suelto(texto);
+  return clave.filter((w) => t.includes(suelto(w))).length;
 }
 
 /** Minúsculas, sin tildes y sin letras repetidas seguidas. */
@@ -1165,16 +1185,48 @@ function leerLoDeClaude(respuesta: unknown): {
 
 /* Lo que se pide hacer con el tema, fuera: "resumen de…", "por capítulos",
    "situación actual de…", "reseña de…". Queda el tema para buscar. */
+/* LO QUE SE ESCRIBE EN EL MÓVIL, EN LIMPIO PARA BUSCAR (18-12).
+   Buscando "casa d los gemelos" ningún buscador sabe qué es "d", y
+   Wikipedia trajo a los Héroes Gemelos del Popol Vuh. Solo palabras
+   sueltas que en un chat casi siempre son eso. */
+const ABREVIATURAS: [RegExp, string][] = [
+  [/(?<![\p{L}\p{N}])d(?=\s+(?:el|la|los|las|un|una|mi|tu|su|\p{Lu}))/giu, "de"],
+  [/(?<![\p{L}\p{N}])dl(?![\p{L}\p{N}])/giu, "del"],
+  [/(?<![\p{L}\p{N}])(q|k|ke)(?![\p{L}\p{N}])/giu, "qué"],
+  [/(?<![\p{L}\p{N}])(xq|pq|xk|porq)(?![\p{L}\p{N}])/giu, "por qué"],
+  [/(?<![\p{L}\p{N}])pa(?![\p{L}\p{N}])/giu, "para"],
+  [/(?<![\p{L}\p{N}])x(?=\s+(?:el|la|los|las|un|una|qu[eé]|que|ejemplo|favor))/giu, "por"],
+  [/(?<![\p{L}\p{N}])(tb|tmb|tbn)(?![\p{L}\p{N}])/giu, "también"],
+  [/(?<![\p{L}\p{N}])cn(?![\p{L}\p{N}])/giu, "con"],
+  [/(?<![\p{L}\p{N}])qn(?![\p{L}\p{N}])/giu, "quién"],
+  [/(?<![\p{L}\p{N}])(cndo|cuando)(?![\p{L}\p{N}])/giu, "cuándo"],
+  [/(?<![\p{L}\p{N}])(cnto|cnt)(?![\p{L}\p{N}])/giu, "cuánto"],
+  [/(?<![\p{L}\p{N}])cntos(?![\p{L}\p{N}])/giu, "cuántos"],
+  [/(?<![\p{L}\p{N}])gnte(?![\p{L}\p{N}])/giu, "gente"],
+];
+export function normalizarParaBuscar(texto: string): string {
+  let t = texto;
+  for (const [re, por] of ABREVIATURAS) t = t.replace(re, por);
+  return t;
+}
+
 export function temaDe(pregunta: string): string {
   let t = ` ${pregunta.toLowerCase().replace(/[¿?¡!.,;:"«»]/g, " ")} `;
   const FUERA = [
     /\b(hazme|dame|haz|quiero|necesito|me haces|me das|puedes hacer(me)?)\b/g,
-    /\b(un |el |la )?(resumen|res[uú]meme|sinopsis|argumento|rese[nñ]a|cr[ií]tica|an[aá]lisis|opini[oó]n|explicaci[oó]n)( corto| breve| completo| detallado)?( de| del| sobre)?\b/g,
+    /\b(un |el |la |las |los )?(resumen|res[uú]meme|sinopsis|argumento|rese[nñ]as?|cr[ií]ticas?|an[aá]lisis|opini[oó]n(es)?|explicaci[oó]n)( corto| breve| completo| detallado)?( de| del| sobre)?\b/g,
     /\b(por|cap[ií]tulo a) (cap[ií]tulos?|actos?|tratados?|partes|episodios|temporadas)\b/g,
     /\b(cu[aá]l es |c[oó]mo est[aá] )?(la )?(situaci[oó]n|estado) actual (de|del)\b/g,
     /\b(qu[eé] (ha pasado|pasa|le pasa|le ha pasado) con|qu[eé] es de|[uú]ltimas noticias (de|sobre)|qu[eé] hace ahora)\b/g,
     /\b(para (un |el )?examen|para clase|para estudiar|sin spoilers?|con spoilers?)\b/g,
+    /* (18-12) "curiosidades de…", "datos curiosos de…", "cosas que no sabías de…". */
+    /\b(curiosidades|datos curiosos|cosas (curiosas |que no sab[ií]as )?)( de| del| sobre)?\b/g,
+    /\b(dime|cu[eé]ntame|h[aá]blame)( algo)?( de| del| sobre)?\b/g,
   ];
+  /* "quién ganó las elecciones…" → "las elecciones… ganador": los
+     titulares dicen "gana", "vence", "resultados", casi nunca "quién ganó". */
+  const QUIEN_GANO = /(?<!\p{L})qui[eé]n (gan[oó]|ha ganado|se llev[oó]|venci[oó])(?!\p{L})/gu;
+  if (new RegExp(QUIEN_GANO.source, "u").test(t)) t = t.replace(QUIEN_GANO, " ") + " ganador ";
   for (const re of FUERA) t = t.replace(re, " ");
   t = t.replace(/^\s*(de|del|sobre)\s+/, " ").replace(/\s+/g, " ").trim();
   return t.split(" ").length >= 1 && t.length >= 3 ? t : "";
