@@ -322,5 +322,24 @@
   "pregunta": "como hago el tfg sin agobiarme",
   "buscar": "las márgenes",
   "cambiar": "los márgenes"
+ },
+ {
+  "pregunta": "como me aprendo la tabla periodica sin morir",
+  "borrar": true
+ },
+ {
+  "pregunta": "resume el principito capitulo a capitulo",
+  "buscar": "una flor hermosa pero vanida,",
+  "cambiar": "una flor hermosa pero vanidosa,"
+ },
+ {
+  "pregunta": "resume el principito capitulo a capitulo",
+  "buscar": "porque la ha dedicado su tiempo",
+  "cambiar": "porque le ha dedicado su tiempo"
+ },
+ {
+  "pregunta": "resume el principito capitulo a capitulo",
+  "buscar": "la amistar,",
+  "cambiar": "la amistad,"
  }
 ]
