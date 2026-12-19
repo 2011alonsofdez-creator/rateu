@@ -220,7 +220,7 @@ export function trocear(texto: string, max = 200): string[] {
   /* Una frase acaba en . ! ? … SEGUIDO DE ESPACIO (o en un salto de
      línea): así "21.5" o "3.000" no se parten por la mitad. Y una frase
      más larga que el trozo se parte por sus comas, no a lo bruto. */
-  const frases = (texto.match(/[^\n]+?(?:[.!?…]+(?=\s|$)|$)\s*/g) ?? [texto]).flatMap((f) =>
+  const frases = (texto.match(/[^\n]+?(?:[.!?…]+(?=\s|$)|(?=\n)|$)\s*/g) ?? [texto]).flatMap((f) =>
     f.length <= max ? [f] : (f.match(/[^,;:]+(?:[,;:]+\s*|$)/g) ?? [f]),
   );
   const trozos: string[] = [];

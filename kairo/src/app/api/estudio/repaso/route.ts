@@ -13,8 +13,9 @@ export const preferredRegion = "fra1";
    GET ?lista=fallos → las que has fallado la última vez (como mucho 20) */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const hoyEnEspana = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const hoyDe = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const hoyEnEspana = () => hoyDe(new Date());
 const masDias = (dia: string, n: number) => {
   const [a, m, d] = dia.split("-").map(Number);
   return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
@@ -61,7 +62,7 @@ export async function POST(req: Request) {
   const claves = [...new Set(buenas.map((b) => b.clave))];
   const { data: previas, error } = await supabase
     .from("estudio_repaso")
-    .select("clave, facilidad, repeticiones, intervalo, fallos")
+    .select("clave, facilidad, repeticiones, intervalo, fallos, toca_el, visto_el, ultima_nota")
     .in("clave", claves);
   if (error) return Response.json({ ok: false, falta: true });
   const estado = new Map((previas ?? []).map((p) => [p.clave as string, p]));
@@ -70,8 +71,21 @@ export async function POST(req: Request) {
   const filas = new Map<string, Record<string, unknown>>();
   for (const b of buenas) {
     const p = (filas.get(b.clave) ?? estado.get(b.clave)) as
-      | { facilidad: number; repeticiones: number; intervalo: number; fallos: number }
+      | { facilidad: number; repeticiones: number; intervalo: number; fallos: number; toca_el?: string; visto_el?: string; ultima_nota?: number }
       | undefined;
+    /* EL MISMO DÍA NO CUENTA DOS VECES. Acertar una pregunta, darle a
+       "Empezar de nuevo" y acertarla otra vez no es haberla recordado al
+       cabo de unos días: si ya se vio hoy y ahora la aciertas, se queda
+       como estaba. Si la fallas, sí cuenta (vuelve mañana). */
+    const vistaHoy = p?.visto_el ? hoyDe(new Date(p.visto_el)) === hoy : false;
+    if (p && vistaHoy && b.nota >= 3) {
+      filas.set(b.clave, { ...(filas.get(b.clave) ?? {
+        perfil_id: perfil.id, clave: b.clave, tipo: b.tipo, contenido: b.c,
+        facilidad: p.facilidad, repeticiones: p.repeticiones, intervalo: p.intervalo,
+        ultima_nota: p.ultima_nota ?? Math.round(b.nota), fallos: p.fallos, toca_el: p.toca_el ?? masDias(hoy, p.intervalo),
+      }), visto_el: new Date().toISOString() });
+      continue;
+    }
     const sig = siguienteRepaso(p ?? NUEVA, b.nota);
     filas.set(b.clave, {
       perfil_id: perfil.id,

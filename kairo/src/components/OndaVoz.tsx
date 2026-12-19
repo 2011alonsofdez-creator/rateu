@@ -18,8 +18,13 @@ const BARRAS = 18;
 
 export type OndaVozRef = { empujon: () => void };
 
+/* El iPad dice ser un Mac en su "user agent": por eso también cuenta como
+   móvil cualquier pantalla táctil sin ratón. */
 const esMovil = () =>
-  typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  typeof navigator !== "undefined" &&
+  (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    navigator.maxTouchPoints > 1 ||
+    (typeof matchMedia === "function" && matchMedia("(hover: none)").matches));
 
 export const OndaVoz = forwardRef<OndaVozRef, { activa: boolean; etiqueta: string }>(function OndaVoz(
   { activa, etiqueta },

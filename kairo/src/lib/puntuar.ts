@@ -13,8 +13,10 @@
  *   - punto al final cuando haces la pausa (la frase ya es firme).
  * No acierta como una persona, pero no salta: lo que ves es lo que hay. */
 
+/* Con tilde: el dictado las escribe así cuando son pregunta; "que", "como"
+   o "cuando" sin tilde son casi siempre frases normales. */
 const INTERROGATIVA_ES =
-  /^(qu[eé]|c[oó]mo|cu[aá]ndo|d[oó]nde|ad[oó]nde|qui[eé]n(es)?|cu[aá]l(es)?|cu[aá]nt[oa]s?|por qu[eé]|para qu[eé]|me (puedes|podr[ií]as|dices|explicas|ayudas|recomiendas)|puedes|podr[ií]as|sabes|hay|es verdad|tienes|conoces|te acuerdas|has visto|existe|vale la pena|merece la pena)(?=[\s,]|$)/i;
+  /^(qué|cómo|cuándo|dónde|adónde|quién(es)?|cuál(es)?|cuánt[oa]s?|por qué|para qué|me (puedes|podr[ií]as|dices|explicas|ayudas|recomiendas)|puedes|podr[ií]as|sabes|hay|es verdad|tienes|conoces|te acuerdas|has visto|existe|vale la pena|merece la pena)(?=[\s,]|$)/i;
 const INTERROGATIVA_EN = /^(what|how|when|where|who|which|why|can|could|do|does|did|is|are|will|would|should|have|has)\b/i;
 
 /* Lo que va al principio y lleva coma detrás: "hola", "vale", "oye"…
