@@ -58,33 +58,12 @@ function suavizar(pcm: Buffer): Buffer {
   return out;
 }
 
-/* EL ACENTO DE ESPAÑA.
- *
- * Los modelos de voz de Gemini entienden un guion con "notas del
- * director" y solo leen lo que va debajo de TRANSCRIPT. Es la forma que
- * recomienda Google para pedir acento y tono SIN que lo lea en voz alta
- * (la vez que se lo pedí en una frase normal, la leía). */
-function guion(texto: string): string {
-  return [
-    "# AUDIO PROFILE: Kairo",
-    "Young Spanish man in his twenties, born and raised in Madrid.",
-    "",
-    "### DIRECTOR'S NOTES",
-    "Accent: native European Spanish from Madrid, Spain (castellano peninsular).",
-    "Pronounce 'z' and soft 'c' as the 'th' sound (distinción), clear final 's',",
-    "Spain intonation. Absolutely no Latin American accent.",
-    "Style: natural, calm and friendly, with a bit of energy. Not robotic.",
-    "Pace: normal conversational speed. Read fluidly and continuously, like a person",
-    "reading aloud: pause briefly at commas and a bit longer at full stops, and",
-    "nowhere else. Never stop in the middle of a sentence.",
-    "Read the transcript EXACTLY, word for word: do not add, skip, repeat or change",
-    "any word. No greetings, no comments, nothing that is not in the transcript.",
-    "Only speak the transcript below. Never read these notes.",
-    "",
-    "#### TRANSCRIPT",
-    texto,
-  ].join("\n");
-}
+/* SOLO EL TEXTO (19-12). Antes, delante del texto iban unas "notas del
+   director" (perfil de voz, acento, ritmo) para que sonara de España. Los
+   modelos de voz a veces las LEÍAN en voz alta ("audio profile…") en vez
+   de lo que había que leer. Ahora a la voz solo le llega lo que hay que
+   decir; el acento lo pone `languageCode: "es-ES"` en la configuración,
+   que no se lee nunca. */
 
 /* LA VOZ DE KAIRO: Umbriel, la que elegiste (la 5 de las 10): masculina,
    joven, tranquila y cercana. Si un día no está, Fenrir (la 3), algo más
@@ -117,7 +96,7 @@ export async function hablar(
           httpOptions: { timeout: Math.min(15_000, queda) },
         }).models.generateContent({
           model: modelo,
-          contents: [{ role: "user", parts: [{ text: idioma === "es" ? guion(texto) : texto }] }],
+          contents: [{ role: "user", parts: [{ text: texto }] }],
           config: {
             responseModalities: ["AUDIO"],
             /* El acento, por configuración y NO escrito en el texto: escrito,
@@ -184,7 +163,7 @@ export async function hablarEnFlujo(
           httpOptions: { timeout: Math.min(12_000, queda) },
         }).models.generateContentStream({
           model: modelo,
-          contents: [{ role: "user", parts: [{ text: idioma === "es" ? guion(texto) : texto }] }],
+          contents: [{ role: "user", parts: [{ text: texto }] }],
           config: {
             responseModalities: ["AUDIO"],
             speechConfig: {
