@@ -341,5 +341,14 @@
   "pregunta": "resume el principito capitulo a capitulo",
   "buscar": "la amistar,",
   "cambiar": "la amistad,"
+ },
+ {
+  "pregunta": "dime 3 libros que ganaron el premio planeta en 2026",
+  "borrar": true
+ },
+ {
+  "pregunta": "como me aprendo la tabla periodica sin morir",
+  "buscar": "**Be**nito **M**a**g**no **Ca**mbió **S**t**r**iptease por **Ba**ile **R**ápid**a**",
+  "cambiar": "**Be**nito **M**a**g**o **Ca**nta **S**in **R**uido en **Ba**rcos **Ra**ros"
  }
 ]
