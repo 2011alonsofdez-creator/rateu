@@ -27,6 +27,56 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Tu examen ha roto tres días de verde, y lo que cuenta como fallo es exactamente lo que el prompt manda hacer.** `[origen: guardian 2026-12-19]` `[espera: dueño]`
+  **El trozo que no te espera**: el diagnóstico, que está aquí entero. Decidir qué
+  hace el examen con una pregunta así es tuyo, porque es tu banco.
+
+  Run **47** (ayer 15:43): **16 de 17**, y la que cae es *"qn gano las elecciones
+  generales de 2026 en españa"*, con el motivo *"no dice lo que debe"*. Esto es lo
+  que contestó:
+
+  > *"Los resultados que he encontrado no dan un ganador claro a nivel nacional. Sí
+  > confirman que las **elecciones generales se celebraron el 29 de noviembre de
+  > 2026** y muestran resultados locales, pero ninguno especifica quién ganó en
+  > total."*
+
+  **Léelo dos veces, porque es la respuesta correcta.** Buscó, la búsqueda no trajo
+  el resultado nacional, y **lo dijo en vez de inventárselo**. El prompt pide
+  justo eso: *"si lo que te preguntan no está entre los resultados, dilo: esto no
+  lo he encontrado. Es una respuesta perfectamente válida"*. Días atrás la misma
+  pregunta salía con *"el PP de Feijóo, 132 escaños"* y su fuente, porque la
+  búsqueda **sí** lo traía.
+
+  **Y hay que descartar lo fácil**: anoche tocaste la búsqueda libre (`656282f`,
+  19:16) y pusiste tope al razonamiento (`a2d810c`, 19:10). **Los dos son
+  posteriores al examen**, que fue a las 15:43, así que **no son la causa**. La
+  causa está en lo que la búsqueda devolvió a esa hora.
+
+  **Lo que hay que decidir, y son dos caminos distintos**:
+
+  1. **Que el examen acepte el "no lo he encontrado"** en las preguntas cuya
+     respuesta depende de lo que traiga la búsqueda ese día. Es lo que el prompt
+     manda, y si el examen lo suspende, **el examen está midiendo contra la regla
+     en vez de contra la mentira**.
+  2. **Que la búsqueda traiga el dato nacional de forma fiable.** Puede que
+     `656282f` de anoche ya lo arregle: **el examen de hoy lo dirá**, y es el
+     primero que corre con ese cambio.
+
+  Mientras no se decida, el examen va a ponerse rojo cada vez que Kairo haga lo
+  correcto en esa pregunta, y un rojo que castiga la honradez es el que enseña a
+  ignorar los rojos.
+
+- **🟡 El resumen por capítulos vuelve a acercarse al techo: 45,8 s.** `[origen: guardian 2026-12-19]` `[espera: dueño]`
+  La serie desde que entraron los modelos de pago: **29.226 ms** (16-12) →
+  **37.636** (17-12) → **45.825** (18-12). Tres puntos, los tres por debajo del
+  corte, y **subiendo**. El tope de la ruta son 50 s y antes de los modelos de pago
+  esta pregunta falló **cinco veces de seis**, siempre entre 44 y 50 s.
+
+  No es un fallo todavía y por eso es 🟡 y no 🔴: es que **el margen se está
+  comiendo solo**, y el día que un modelo tarde dos segundos más, vuelve la serie
+  de antes. Lo que hay debajo no ha cambiado: el presupuesto de tiempo de la
+  función, que está medido en `conocimiento/limites-y-cuotas.md`.
+
 - **🟡 La tarjeta de «añadir al calendario» solo sale con tres de los diez verbos que la propia función reconoce. Es una línea.** `[origen: entrenador 2026-12-18]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy. El ejemplo está escrito
   (`agentes/ia/ejemplos/2026-12-18-…`) con lo que Kairo tiene que contestar
@@ -377,6 +427,11 @@ cuenta solo puede bajar.
   cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+  **Al día 2026-12-19: séptimo día.** Guarda en la **145**, `avisarDePlazos` en la
+  **172**, `schedule` comentado: igual que los seis días anteriores. **158,4 h** sin
+  un toque del reloj y **siete tandas** de avisos que no se han mandado. Una
+  semana.
 
   **Al día 2026-12-18: sexto día, y anoche hubo diecinueve commits.** Diecinueve
   (de 17:50 a 23:10: el modo **Estudio** entero, fútbol y festivos en el chat,
