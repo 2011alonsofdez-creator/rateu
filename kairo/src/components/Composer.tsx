@@ -7,7 +7,7 @@ import { LEVELS, type Level, type Nivel } from "@/lib/mock";
 import { nivelesDe } from "@/lib/planes";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { escuchar, hayMicrofono } from "@/lib/voz";
-import { puntuarYa } from "@/lib/puntuar";
+import { puntuarFrase } from "@/lib/puntuar";
 import { OndaVoz, type OndaVozRef } from "./OndaVoz";
 import { pitido } from "@/lib/sonido";
 import { ADJUNTOS, ADJUNTOS_ACEPTADOS, esImagen, type Adjunto, type Mente } from "@/lib/tipos";
@@ -154,41 +154,17 @@ export function Composer({
        se robaba dos veces, incluso si mientras tanto te habías ido a
        pulsar otro botón. */
     let yaCerrado = false;
-    /* PUNTOS Y COMAS MIENTRAS HABLAS (19-12). Cada vez que haces una pausa,
-       el navegador da esa frase por buena: se le pone al momento su
-       mayúscula y su punto (o ¿…?), y se pide a la IA que le ponga las
-       comas de dentro sin tocar ni una palabra. Cuando llega, se cambia
-       en la caja. Lo que aún estás diciendo va detrás, tal cual. */
+    /* PUNTOS Y COMAS MIENTRAS HABLAS (19-12). Se puntúa al momento, con
+       reglas (lib/puntuar.ts), cada vez que llega una palabra: lo que ya
+       has dicho con su punto, y lo que estás diciendo con su ¿ y sus
+       comas, sin punto todavía. Antes lo hacía una IA y la caja saltaba
+       dos segundos después; así no salta. */
     let partes = { firmes: [] as string[], provisional: "" };
-    const puntuadas = new Map<string, string>();
-    const pedidas = new Set<string>();
     const pintar = () => {
       if (vozId.current !== mia) return;
-      const hecho = partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang));
-      const sigue = partes.provisional.trim();
+      const hecho = partes.firmes.map((f) => puntuarFrase(f, lang, true));
+      const sigue = partes.provisional.trim() ? puntuarFrase(partes.provisional, lang, false) : "";
       setText(yaEscrito.current + [...hecho, sigue].filter(Boolean).join(" "));
-    };
-    const pulir = (frase: string) => {
-      if (perfil.demo || pedidas.has(frase) || frase.trim().length < 3) return;
-      pedidas.add(frase);
-      fetch("/api/puntuar", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ texto: frase }),
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: { texto?: string | null } | null) => {
-          if (!j?.texto || vozId.current !== mia) return;
-          const antes = yaEscrito.current + partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang)).concat(partes.provisional.trim() || []).join(" ");
-          puntuadas.set(frase, j.texto);
-          // Solo si la caja sigue como la dejó el dictado (no has escrito tú).
-          setText((ahora) => {
-            if (ahora.trim() !== antes.trim()) return ahora;
-            const hecho = partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang));
-            return yaEscrito.current + [...hecho, partes.provisional.trim()].filter(Boolean).join(" ");
-          });
-        })
-        .catch(() => {});
     };
 
     const detener = escuchar(
@@ -199,7 +175,6 @@ export function Composer({
         if (vozId.current !== mia) return;
         partes = p;
         pintar();
-        p.firmes.forEach(pulir);
       },
       (motivo) => {
         setEscuchando(false);
@@ -215,7 +190,6 @@ export function Composer({
         if (partes.provisional.trim()) {
           partes = { firmes: [...partes.firmes, partes.provisional.trim()], provisional: "" };
           pintar();
-          partes.firmes.forEach(pulir);
         }
         /* Y el foco vuelve al cuadro, que es lo que hace que puedas
            darle a Enter sin tocar el ratón. Salvo si el micro se cerró
