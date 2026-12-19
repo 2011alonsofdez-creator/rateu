@@ -393,3 +393,13 @@ export const Documento = ({ className, style }: P) => (
     <path d="M14 3v4a1 1 0 001 1h4M9 13h6M9 16.5h4" />
   </svg>
 );
+export const Expandir = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+export const Llama = ({ className, style }: P) => (
+  <svg {...base(className)} style={style}>
+    <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.6 3.6-8.3.4 1.9 1.3 3 2.4 3.6.2-2.7 1.4-5.2 3.4-7.1-.2 3 1 4.8 2.2 6.6 1 1.5 1.4 3 1.4 4.9 0 3.9-2.6 6.5-6.5 6.5z" />
+  </svg>
+);

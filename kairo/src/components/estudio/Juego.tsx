@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Pregunta, Tarjeta } from "@/lib/ia/estudio";
 import { Check, Close, Refresh, Trofeo } from "@/components/Icons";
 
@@ -9,13 +9,25 @@ import { Check, Close, Refresh, Trofeo } from "@/components/Icons";
 
 /* ---------- Test ---------- */
 
-export function Test({ preguntas, es }: { preguntas: Pregunta[]; es: boolean }) {
+/** Se llama una vez al acabar cada ronda (para las rachas de Estudio). */
+type AlAcabar = (bien: number, total: number) => void;
+
+export function Test({ preguntas, es, onAcabar }: { preguntas: Pregunta[]; es: boolean; onAcabar?: AlAcabar }) {
   const [lista, setLista] = useState(preguntas);
   const [elegidas, setElegidas] = useState<(number | null)[]>(() => preguntas.map(() => null));
   const contestadas = elegidas.filter((e) => e !== null).length;
   const bien = elegidas.filter((e, i) => e === lista[i]?.correcta).length;
   const acabado = contestadas === lista.length;
   const falladas = lista.filter((p, i) => elegidas[i] !== p.correcta);
+  const avisado = useRef(false);
+  useEffect(() => {
+    if (!acabado) avisado.current = false;
+    else if (!avisado.current) {
+      avisado.current = true;
+      // Solo la ronda entera: repetir las falladas no infla los aciertos.
+      if (lista === preguntas) onAcabar?.(bien, lista.length);
+    }
+  }, [acabado, bien, lista, preguntas, onAcabar]);
 
   const empezar = (nuevas: Pregunta[]) => {
     setLista(nuevas);
@@ -107,21 +119,33 @@ export function Test({ preguntas, es }: { preguntas: Pregunta[]; es: boolean }) 
 
 /* ---------- Tarjetas ---------- */
 
-export function Tarjetas({ tarjetas, es }: { tarjetas: Tarjeta[]; es: boolean }) {
+export function Tarjetas({ tarjetas, es, onAcabar }: { tarjetas: Tarjeta[]; es: boolean; onAcabar?: AlAcabar }) {
   // La cola: las que no te sabes vuelven al final.
   const [cola, setCola] = useState(tarjetas);
   const [vuelta, setVuelta] = useState(false);
   const [sabidas, setSabidas] = useState(0);
   const actual = cola[0];
+  // Las que alguna vez dijiste "Repasar": esas no cuentan como sabidas a la primera.
+  const [dudas, setDudas] = useState<Set<string>>(() => new Set());
+  const avisado = useRef(false);
+  useEffect(() => {
+    if (actual) avisado.current = false;
+    else if (!avisado.current) {
+      avisado.current = true;
+      onAcabar?.(tarjetas.length - dudas.size, tarjetas.length);
+    }
+  }, [actual, dudas, tarjetas.length, onAcabar]);
 
   const siguiente = (laSe: boolean) => {
     setVuelta(false);
+    if (!laSe && actual) setDudas((d) => new Set(d).add(actual.frente));
     setCola((c) => (laSe ? c.slice(1) : [...c.slice(1), c[0]]));
     if (laSe) setSabidas((n) => n + 1);
   };
   const otraVez = () => {
     setCola([...tarjetas].sort(() => Math.random() - 0.5));
     setSabidas(0);
+    setDudas(new Set());
     setVuelta(false);
   };
 

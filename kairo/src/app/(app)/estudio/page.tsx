@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { useCredits } from "@/lib/credits";
@@ -13,6 +13,7 @@ import { DescargarRespuesta } from "@/components/DescargarRespuesta";
 import { RepasosCalendario } from "@/components/RepasosCalendario";
 import { Tarjetas, Test } from "@/components/estudio/Juego";
 import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
+import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
@@ -74,6 +75,25 @@ export default function EstudioPage() {
   /* Sube con cada resultado nuevo: es la `key` del test, las tarjetas y los
      repasos, para que empiecen de cero y no enseñen el resultado anterior. */
   const [vez, setVez] = useState(0);
+  /* (19-12) Rachas: al acabar un test o un mazo se apunta en la cuenta y
+     sube este número, que hace que la tarjeta de la racha se recargue. */
+  const [apuntadas, setApuntadas] = useState(0);
+  const demo = perfil.demo;
+  const alAcabar = useCallback(
+    (tipo: "test" | "tarjetas") => (bien: number, total: number) => {
+      if (demo) return;
+      fetch("/api/estudio/progreso", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tipo, bien, total, estudioId: idActual }),
+      })
+        .then(() => setApuntadas((n) => n + 1))
+        .catch(() => {});
+    },
+    [demo, idActual],
+  );
+  const acabarTest = useCallback((b: number, t: number) => alAcabar("test")(b, t), [alAcabar]);
+  const acabarTarjetas = useCallback((b: number, t: number) => alAcabar("tarjetas")(b, t), [alAcabar]);
 
   const ponerEnDireccion = (id: string | null) => {
     try {
@@ -241,8 +261,8 @@ export default function EstudioPage() {
           <PanelCompartir key={idActual} id={idActual} titulo={resultado.titulo} tipo={resultado.tipo} es={es} onCerrar={() => setCompartiendo(false)} />
         )}
         <div className="mt-6">
-          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} />}
-          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} />}
+          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} />}
+          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} />}
           {resultado.tipo === "esquema" && (
             <div className="rounded-2xl border border-line bg-panel p-5">
               <Markdown text={resultado.esquema} />
@@ -252,6 +272,7 @@ export default function EstudioPage() {
             </div>
           )}
         </div>
+        {!perfil.demo && apuntadas > 0 && <ProgresoEstudio key={apuntadas} es={es} refrescar={apuntadas} compacto />}
         {!perfil.demo && <RepasosCalendario key={vez} titulo={resultado.titulo} es={es} id={idActual} />}
 
         <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
@@ -312,6 +333,8 @@ export default function EstudioPage() {
           ))}
         </ol>
       </div>
+
+      {!perfil.demo && !trabajando && <ProgresoEstudio es={es} refrescar={apuntadas} />}
 
       {trabajando ? (
         /* Preparando: un panel que se ve que trabaja, en vez de un texto suelto */

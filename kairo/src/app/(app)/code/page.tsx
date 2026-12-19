@@ -11,7 +11,7 @@ import { descargarTexto } from "@/lib/copiar";
 import { Editor } from "@/components/Editor";
 import { Pensando } from "@/components/Pensando";
 import { CodigoEnVivo } from "@/components/CodigoEnVivo";
-import { Code as IconoCode, Descarga, Play, Refresh } from "@/components/Icons";
+import { Close, Code as IconoCode, Descarga, Expandir, Play, Refresh } from "@/components/Icons";
 import { CREDITOS_NIVEL } from "@/lib/planes";
 
 /* KAIRO CODE: pide una app, la ves escribirse, la ves funcionando.
@@ -199,6 +199,20 @@ function PantallaCode() {
   const [trabajando, setTrabajando] = useState<"" | Modo>("");
   /* Lo que se escribe en "¿Qué le cambio?". */
   const [pedidoCambio, setPedidoCambio] = useState("");
+  /* Pantalla completa: la app ocupa todo, con una X arriba a la
+     derecha. Escape también sale, y la página de detrás no se mueve. */
+  const [grande, setGrande] = useState(false);
+  useEffect(() => {
+    if (!grande) return;
+    const salir = (e: KeyboardEvent) => e.key === "Escape" && setGrande(false);
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", salir);
+    return () => {
+      document.body.style.overflow = antes;
+      window.removeEventListener("keydown", salir);
+    };
+  }, [grande]);
   const [error, setError] = useState<string>();
   const [falloDeLaApp, setFalloDeLaApp] = useState<string>();
   const [modelo, setModelo] = useState<string>();
@@ -547,29 +561,64 @@ function PantallaCode() {
             </button>
           </form>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="overflow-hidden rounded-2xl border border-line">
-              <Editor
-                valor={codigo}
-                onCambio={setCodigo}
-                lenguaje="html"
-                etiqueta={t("code.editor")}
-              />
+          {/* LA APP, GRANDE. Antes iba en media pantalla al lado del
+              código y apenas se veía. Ahora va primero y a todo lo ancho,
+              con un botón para verla a pantalla completa (y una X para
+              salir). El código queda debajo, para quien lo quiera tocar. */}
+          <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2">
+              <span className="text-[12.5px] text-faint">{t("code.preview")}</span>
+              <button
+                onClick={() => setGrande(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] text-muted transition hover:border-line-hi hover:text-fg"
+              >
+                <Expandir className="h-3.5 w-3.5" />
+                {t("code.full")}
+              </button>
             </div>
-
-            <div className="overflow-hidden rounded-2xl border border-line bg-white">
-              <div className="border-b border-line bg-panel px-4 py-2 text-[12.5px] text-faint">
-                {t("code.preview")}
-              </div>
+            {!grande && (
               <iframe
                 key={codigo}
                 title={t("code.preview")}
                 sandbox="allow-scripts allow-modals allow-forms"
                 srcDoc={paraVistaPrevia(codigo, true)}
-                className="h-[520px] w-full"
+                className="block h-[70vh] min-h-[420px] w-full"
               />
-            </div>
+            )}
           </div>
+
+          <details className="mt-4 overflow-hidden rounded-2xl border border-line">
+            <summary className="cursor-pointer select-none bg-panel px-4 py-2.5 text-[13px] text-muted transition hover:text-fg">
+              {t("code.editor")}
+            </summary>
+            <Editor
+              valor={codigo}
+              onCambio={setCodigo}
+              lenguaje="html"
+              etiqueta={t("code.editor")}
+            />
+          </details>
+
+          {grande && (
+            <div className="fixed inset-0 z-[100] bg-white" role="dialog" aria-modal="true" aria-label={t("code.preview")}>
+              <iframe
+                key={codigo}
+                title={t("code.preview")}
+                sandbox="allow-scripts allow-modals allow-forms"
+                srcDoc={paraVistaPrevia(codigo, true)}
+                className="block h-full w-full"
+              />
+              <button
+                onClick={() => setGrande(false)}
+                aria-label={t("code.exitFull")}
+                title={t("code.exitFull")}
+                className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur transition hover:bg-black/85"
+                style={{ top: "max(0.75rem, env(safe-area-inset-top))" }}
+              >
+                <Close className="h-5 w-5" />
+              </button>
+            </div>
+          )}
 
           <p className="mt-4 text-[11.5px] leading-relaxed text-faint">{t("code.note")}</p>
         </>
