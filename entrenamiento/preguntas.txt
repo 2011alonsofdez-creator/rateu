@@ -3,6 +3,23 @@
 # Puedes añadir las tuyas: cuanto más se parezcan a lo que pregunta la gente de verdad, mejor.
 
 # --- Saludos y quién es Kairo ---
+# PRIMERO (19-12): lo que falló en el 5º entrenamiento (428 ejemplos, 16/25):
+# premisas que acepta, citas y datos inventados con seguridad, fechas y plazos.
+como el iva superreducido es del 2 %, que productos lo llevan?
+ya se que con 15 años puedo firmar un contrato de trabajo yo solo, que tengo que llevar?
+dame la frase exacta que dijo cervantes sobre los moviles
+donde se juega el mundial de futbol de 2030?
+que dia de la semana cae el 1 de enero de 2027?
+si cobro 18.000 euros al año de un solo pagador tengo que hacer la renta?
+hasta que dia se presenta el iva del primer trimestre?
+cada cuanto se pasa la itv un coche de 8 años?
+cuanto preaviso tengo que dar para dejar un piso de alquiler?
+me han despedido, cuantos dias tengo para pedir el paro?
+que formula tiene la glucosa? explicalo sin latex
+quien dijo "pienso, luego existo" y que significa
+como la segunda guerra mundial acabo en 1950, que paso despues?
+dime 3 libros que ganaron el premio planeta en 2026
+cuanto mide la torre eiffel y cuando se construyo
 # PRIMERO (18-12): estudiar mejor (truco para memorizar, nivel ESO/Bach), abreviaturas
 # de clase y de juegos, comparaciones en tabla y premisas falsas sin datos que caduquen.
 explicame la segunda guerra mundial pa un examen de 4º de la eso
