@@ -186,7 +186,7 @@ cuenta solo puede bajar.
   mejor contesten»—, que es la decisión que lleva abierta desde el 10-12. Se
   prepara en la rama y se fusiona.
 
-- **🟡 `/multas` no dice lo único que convence a la primera: lo que cobra un jurista por el mismo recurso.** `[origen: crecimiento 2026-12-17]` `[espera: nosotros]`
+- **~~🟡 `/multas` no dice lo único que convence a la primera: lo que cobra un jurista por el mismo recurso.~~ — HECHA el 19-12.** Párrafo nuevo en el apartado *«Lo que cuesta»* de `app/multas`, en los dos idiomas: *"para que tengas con qué compararlo: redactar un recurso con un jurista se mueve entre unos 20 € y unos 100 €, según lo enredado que esté el expediente —es una tarifa orientativa de las que publican los portales del sector, y cada despacho pone la suya—"*. **Y con las tres cautelas que pedía la tarea**: no promete ganar el recurso, no compara la calidad con la de un abogado —la página ya dice en su apartado que no lo es y que no presenta nada por ti—, y acaba devolviendo la decisión: *"lo que sí puede decirte es cuánto cuesta cada camino, y decidir cuál te conviene es tuyo"*. 19 claves por mitad, `tsc --noEmit` 0. `[origen: crecimiento 2026-12-17]` `[espera: nadie]`
   Medido hoy: recurrir una multa con un jurista cuesta **de 20 a 100 €**
   ([eurosistema](https://www.eurosistema.es/cuanto-cobra-un-abogado-por-recurrir-una-multa-en-espana/)),
   y Kairo entera son 9,99 € al mes. Eso son **dos líneas** en la página de

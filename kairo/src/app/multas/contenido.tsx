@@ -85,6 +85,8 @@ const T = {
     costeTitulo: "Lo que cuesta",
     costeCuerpo:
       "Leer un papel con Paperwork cuesta lo mismo que mandarle un mensaje normal a Kairo: no tiene tarifa aparte. El plan gratuito trae créditos cada día, así que para una multa suelta no hace falta pagar nada. Lo que cuesta cada cosa está en la página de precios.",
+    costeComparacion:
+      "Y para que tengas con qué compararlo: redactar un recurso con un jurista se mueve entre unos 20 € y unos 100 €, según lo enredado que esté el expediente —es una tarifa orientativa de las que publican los portales del sector, y cada despacho pone la suya—. Kairo no hace lo mismo que un abogado y esta página ya dice lo que no hace; lo que sí puede decirte es cuánto cuesta cada camino, y decidir cuál te conviene es tuyo.",
     cierreTitulo: "Y lo que casi nadie hace a tiempo",
     cierreCuerpo:
       "Si el plazo todavía no se te echa encima, Kairo puede programarte un aviso para unos días antes. Eso es un Co-Work: se ejecuta solo, sin que tengas que acordarte tú.",
@@ -142,6 +144,8 @@ const T = {
     costeTitulo: "What it costs",
     costeCuerpo:
       "Reading a document with Paperwork costs the same as sending Kairo a normal message: there is no separate rate. The free plan comes with credits every day, so a one-off fine costs you nothing. What each thing costs is on the pricing page.",
+    costeComparacion:
+      "And so you have something to compare it with: having a legal professional draft an appeal runs from about 20 € to about 100 €, depending on how tangled the file is — an indicative rate of the kind industry sites publish, and every firm sets its own. Kairo does not do what a lawyer does, and this page already says what it does not do; what it can tell you is what each route costs, and which one suits you is your call.",
     cierreTitulo: "And the bit almost nobody does in time",
     cierreCuerpo:
       "If the deadline is still ahead of you, Kairo can schedule a reminder for a few days before. That is a Co-Work: it runs on its own, without you having to remember.",
@@ -228,6 +232,7 @@ export function MultasContenido() {
 
           <h2 className="mt-16 text-[24px] font-semibold tracking-tight">{c.costeTitulo}</h2>
           <p className="mt-5 text-[15px] leading-relaxed text-muted">{c.costeCuerpo}</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">{c.costeComparacion}</p>
 
           <div className="mt-16 rounded-2xl border border-line bg-panel p-6">
             <p className="text-[17px] font-semibold">{c.cierreTitulo}</p>
