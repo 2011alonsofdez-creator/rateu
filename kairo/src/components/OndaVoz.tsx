@@ -14,7 +14,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
  * Se pinta en un canvas y fuera de React: 60 veces por segundo, sin
  * repintar la página. */
 
-const BARRAS = 36;
+const BARRAS = 18;
 
 export type OndaVozRef = { empujon: () => void };
 
@@ -109,7 +109,7 @@ export const OndaVoz = forwardRef<OndaVozRef, { activa: boolean; etiqueta: strin
       const color = getComputedStyle(c).color;
       g.fillStyle = color;
       const paso = ancho / BARRAS;
-      const grueso = Math.max(2.5, Math.min(4, paso * 0.45));
+      const grueso = 2;
       historia.current.forEach((v, i) => {
         const hB = Math.max(grueso, v * alto);
         const x = i * paso + (paso - grueso) / 2;
@@ -137,9 +137,10 @@ export const OndaVoz = forwardRef<OndaVozRef, { activa: boolean; etiqueta: strin
 
   if (!activa) return null;
   return (
-    <div className="mt-2 flex flex-col items-center gap-1" role="status" aria-live="polite">
-      <canvas ref={lienzo} aria-hidden className="h-7 w-full max-w-[260px] text-acento" />
-      <p className="text-[12px] text-acento">{etiqueta}</p>
+    // Pequeñita (19-12): una línea de rayitas de 90 px, sin texto debajo.
+    <div className="mt-2 flex justify-center" role="status" aria-live="polite">
+      <canvas ref={lienzo} aria-hidden className="h-3.5 w-[90px] text-acento" />
+      <span className="sr-only">{etiqueta}</span>
     </div>
   );
 });

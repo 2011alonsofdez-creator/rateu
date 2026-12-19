@@ -49,7 +49,7 @@ export const hayMicrofono = () => Boolean(Motor());
  */
 export function escuchar(
   idioma: "es" | "en",
-  onTexto: (texto: string, definitivo: boolean) => void,
+  onTexto: (texto: string, definitivo: boolean, partes: { firmes: string[]; provisional: string }) => void,
   onFin: (motivo?: string) => void,
   /** Cada vez que el navegador oye voz o entiende algo (para la onda). */
   onActividad?: () => void,
@@ -90,7 +90,12 @@ export function escuchar(
     }
     // La primera letra en mayúscula: el navegador lo da todo en minúsculas.
     todo = todo.charAt(0).toLocaleUpperCase(idioma === "es" ? "es-ES" : "en-US") + todo.slice(1);
-    onTexto(todo, provisional === "");
+    let prov = provisional;
+    let fir = firmes;
+    if (ultimoFirme && ultimoFirme.length >= 8 && provisional && norm2(provisional).startsWith(norm2(ultimoFirme))) {
+      fir = firmes.slice(0, -1);
+    } else prov = provisional;
+    onTexto(todo, provisional === "", { firmes: fir, provisional: prov });
     onActividad?.();
   };
   const conActividad = escucha as Escucha & { onsoundstart?: () => void; onspeechstart?: () => void };

@@ -6,7 +6,7 @@ import { Descarga } from "./Icons";
 
 /* "Descargar" en cada respuesta (16-12): Word (.docx) o PDF.
    La conversión vive en lib/exportar.ts y se carga solo al pulsar. */
-export function DescargarRespuesta({ texto, titulo }: { texto: string; titulo?: string }) {
+export function DescargarRespuesta({ texto, titulo, soloIcono = false }: { texto: string; titulo?: string; soloIcono?: boolean }) {
   const { t } = useUi();
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -70,10 +70,16 @@ export function DescargarRespuesta({ texto, titulo }: { texto: string; titulo?: 
       <button
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
+        title={t("dl.boton")}
+        aria-label={t("dl.boton")}
+        className={
+          soloIcono
+            ? `grid h-8 w-8 place-items-center rounded-lg text-faint transition hover:bg-panel-hi hover:text-fg ${abierto ? "bg-panel-hi text-fg" : ""}`
+            : "inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
+        }
       >
-        <Descarga className="h-3.5 w-3.5" />
-        {t("dl.boton")}
+        <Descarga className={soloIcono ? "h-[15px] w-[15px]" : "h-3.5 w-3.5"} />
+        {!soloIcono && t("dl.boton")}
       </button>
       {abierto && (
         <div className="absolute bottom-full left-0 z-20 mb-1.5 w-56 rounded-xl border border-line bg-panel p-1 shadow-[var(--shadow)]">

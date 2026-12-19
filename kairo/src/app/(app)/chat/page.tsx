@@ -1706,14 +1706,28 @@ const KairoMessage = memo(function KairoMessage({
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            onClick={copy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
-          >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? t("app.copied") : t("app.copy")}
+        {/* LA FILA DE DEBAJO, LIMPIA (19-12). Antes eran siete botones con
+            borde y texto ("Copiar", "Descargar", "Leer en voz alta"…) y la
+            respuesta se quedaba enterrada debajo de ellos. Ahora son iconos
+            sueltos, sin caja, que dicen lo que hacen al pasar por encima;
+            y el modelo, en gris, al final. */}
+        <div className="mt-2 -ml-1.5 flex flex-wrap items-center gap-0.5">
+          <button onClick={copy} title={copied ? t("app.copied") : t("app.copy")} aria-label={t("app.copy")} className={ICONO}>
+            {copied ? <Check className="h-[15px] w-[15px] text-green" /> : <Copy className="h-[15px] w-[15px]" />}
           </button>
+          {hayVoz && (
+            <button
+              onClick={leer}
+              // Al apoyar el dedo ya se pide la voz: empieza a sonar antes.
+              onPointerDown={() => !leyendo && hayVoz && prepararLectura(paraLeer(sinCitas(texto)), lang)}
+              title={leyendo ? t("app.stopRead") : t("app.read")}
+              aria-label={leyendo ? t("app.stopRead") : t("app.read")}
+              aria-pressed={leyendo}
+              className={`${ICONO} ${leyendo ? "bg-acento/10 !text-acento" : ""}`}
+            >
+              {leyendo ? <Stop className="h-[15px] w-[15px]" /> : <Altavoz className="h-[15px] w-[15px]" />}
+            </button>
+          )}
           {!viva && (
             <>
               <button
@@ -1721,26 +1735,27 @@ const KairoMessage = memo(function KairoMessage({
                 title={voto === "buena" ? t("app.thanks") : t("app.good")}
                 aria-label={t("app.good")}
                 aria-pressed={voto === "buena"}
-                className={`kairo-pulgar grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
-                  voto === "buena" ? "border-acento/60 bg-acento/15" : "border-line text-muted hover:border-line-hi hover:text-fg"
-                }`}
+                className={`kairo-pulgar ${ICONO} ${voto === "buena" ? "!text-acento" : ""}`}
               >
-                <PulgarArriba className="h-3.5 w-3.5" />
+                <PulgarArriba className="h-[15px] w-[15px]" />
               </button>
               <button
                 onClick={() => votar("mala")}
                 title={voto === "mala" ? t("app.thanks") : t("app.bad")}
                 aria-label={t("app.bad")}
                 aria-pressed={voto === "mala"}
-                className={`kairo-pulgar grid h-[26px] w-[26px] place-items-center rounded-lg border transition ${
-                  voto === "mala" ? "border-acento/60 bg-acento/15" : "border-line text-muted hover:border-line-hi hover:text-fg"
-                }`}
+                className={`kairo-pulgar ${ICONO} ${voto === "mala" ? "!text-acento" : ""}`}
               >
-                <PulgarAbajo className="h-3.5 w-3.5" />
+                <PulgarAbajo className="h-[15px] w-[15px]" />
               </button>
             </>
           )}
-          {!viva && texto.trim() && <DescargarRespuesta texto={texto} titulo={titulo} />}
+          {onRegenerar && (
+            <button onClick={onRegenerar} title={t("app.regenWarn")} aria-label={t("app.regen")} className={ICONO}>
+              <Refresh className="h-[15px] w-[15px]" />
+            </button>
+          )}
+          {!viva && texto.trim() && <DescargarRespuesta texto={texto} titulo={titulo} soloIcono />}
           {/* (19-12) Estudiar esta respuesta: se lleva a Estudio como apuntes
               para hacer un test o tarjetas. Solo en respuestas con chicha. */}
           {!viva && texto.length > 400 && (
@@ -1754,50 +1769,26 @@ const KairoMessage = memo(function KairoMessage({
                 apuntar("estudiar_respuesta");
                 router.push("/estudio");
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
+              title={lang === "es" ? "Estudiar esto (test o tarjetas)" : "Study this (quiz or cards)"}
+              aria-label={lang === "es" ? "Estudiar esto" : "Study this"}
+              className={ICONO}
             >
-              <Birrete className="h-3.5 w-3.5" />
-              {lang === "es" ? "Estudiar esto" : "Study this"}
-            </button>
-          )}
-          {hayVoz && (
-            <button
-              onClick={leer}
-              // Al apoyar el dedo ya se pide la voz: empieza a sonar antes.
-              onPointerDown={() => !leyendo && hayVoz && prepararLectura(paraLeer(sinCitas(texto)), lang)}
-              title={leyendo ? t("app.stopRead") : t("app.read")}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[12px] transition ${
-                leyendo
-                  ? "border-acento/50 bg-acento/10 text-fg"
-                  : "border-line text-muted hover:border-line-hi hover:text-fg"
-              }`}
-            >
-              {leyendo ? <Stop className="h-3.5 w-3.5" /> : <Altavoz className="h-3.5 w-3.5" />}
-              {leyendo ? t("app.stopRead") : t("app.read")}
-            </button>
-          )}
-
-          {onRegenerar && (
-            <button
-              onClick={onRegenerar}
-              title={t("app.regenWarn")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
-            >
-              <Refresh className="h-3.5 w-3.5" />
-              {t("app.regen")}
+              <Birrete className="h-[15px] w-[15px]" />
             </button>
           )}
 
           {m.model && m.model !== "demo" && (
-            <span className="rounded-lg border border-line px-2 py-1 text-[11.5px] text-faint">
-              {m.model}
-            </span>
+            <span className="ml-1.5 text-[11.5px] text-faint/80">{m.model}</span>
           )}
         </div>
       </div>
     </div>
   );
 });
+
+/** Un botón de la fila de debajo de cada respuesta: solo el icono, sin caja. */
+const ICONO =
+  "grid h-8 w-8 place-items-center rounded-lg text-faint transition hover:bg-panel-hi hover:text-fg focus-visible:bg-panel-hi focus-visible:text-fg";
 
 function NoCreditsModal({ onClose }: { onClose: () => void }) {
   const { t } = useUi();

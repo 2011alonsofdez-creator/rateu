@@ -154,16 +154,52 @@ export function Composer({
        se robaba dos veces, incluso si mientras tanto te habías ido a
        pulsar otro botón. */
     let yaCerrado = false;
-    let dicho = "";
+    /* PUNTOS Y COMAS MIENTRAS HABLAS (19-12). Cada vez que haces una pausa,
+       el navegador da esa frase por buena: se le pone al momento su
+       mayúscula y su punto (o ¿…?), y se pide a la IA que le ponga las
+       comas de dentro sin tocar ni una palabra. Cuando llega, se cambia
+       en la caja. Lo que aún estás diciendo va detrás, tal cual. */
+    let partes = { firmes: [] as string[], provisional: "" };
+    const puntuadas = new Map<string, string>();
+    const pedidas = new Set<string>();
+    const pintar = () => {
+      if (vozId.current !== mia) return;
+      const hecho = partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang));
+      const sigue = partes.provisional.trim();
+      setText(yaEscrito.current + [...hecho, sigue].filter(Boolean).join(" "));
+    };
+    const pulir = (frase: string) => {
+      if (perfil.demo || pedidas.has(frase) || frase.trim().length < 3) return;
+      pedidas.add(frase);
+      fetch("/api/puntuar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ texto: frase }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { texto?: string | null } | null) => {
+          if (!j?.texto || vozId.current !== mia) return;
+          const antes = yaEscrito.current + partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang)).concat(partes.provisional.trim() || []).join(" ");
+          puntuadas.set(frase, j.texto);
+          // Solo si la caja sigue como la dejó el dictado (no has escrito tú).
+          setText((ahora) => {
+            if (ahora.trim() !== antes.trim()) return ahora;
+            const hecho = partes.firmes.map((f) => puntuadas.get(f) ?? puntuarYa(f, lang));
+            return yaEscrito.current + [...hecho, partes.provisional.trim()].filter(Boolean).join(" ");
+          });
+        })
+        .catch(() => {});
+    };
 
     const detener = escuchar(
       lang,
       // Solo si sigue siendo esta apertura del micro: lo que llegue de
       // una que ya se cerró al enviar no tiene dónde ir.
-      (dictado) => {
+      (_todo, _def, p) => {
         if (vozId.current !== mia) return;
-        dicho = dictado;
-        setText(yaEscrito.current + dictado);
+        partes = p;
+        pintar();
+        p.firmes.forEach(pulir);
       },
       (motivo) => {
         setEscuchando(false);
@@ -175,34 +211,17 @@ export function Composer({
         // porque el micro también se cierra solo —si te callas, si
         // envías, si se acaba el tiempo— y el aviso vale para todos.
         pitido("termina");
+        /* Lo que quedaba a medias al cerrar el micro, también se puntúa. */
+        if (partes.provisional.trim()) {
+          partes = { firmes: [...partes.firmes, partes.provisional.trim()], provisional: "" };
+          pintar();
+          partes.firmes.forEach(pulir);
+        }
         /* Y el foco vuelve al cuadro, que es lo que hace que puedas
            darle a Enter sin tocar el ratón. Salvo si el micro se cerró
            al ENVIAR: ahí el número ya ha subido, el cuadro está vacío, y
            moverte el foco te sacaría de donde hayas ido después. */
         if (vozId.current === mia) enfocarAlFinal();
-        /* PUNTOS Y COMAS (19-12). El dictado llega sin un signo. Al cerrar
-           el micro: al momento, mayúscula y su signo final (¿…? si es
-           pregunta); y en un segundo, la IA pone las comas y los puntos
-           de dentro, sin tocar ni una palabra. Si mientras tanto has
-           escrito algo o lo has enviado, no se toca. */
-        if (vozId.current === mia && dicho.trim()) {
-          const base = yaEscrito.current;
-          const rapido = base + puntuarYa(dicho, lang);
-          setText(rapido);
-          if (!perfil.demo) {
-            fetch("/api/puntuar", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ texto: dicho }),
-            })
-              .then((r) => (r.ok ? r.json() : null))
-              .then((j: { texto?: string | null } | null) => {
-                if (!j?.texto || vozId.current !== mia) return;
-                setText((ahora) => (ahora === rapido ? base + j.texto : ahora));
-              })
-              .catch(() => {});
-          }
-        }
         // "sin habla" y "cancelado" no son fallos: es que te has callado.
         if (motivo === "not-allowed" || motivo === "service-not-allowed") {
           setSinPermiso(true);
