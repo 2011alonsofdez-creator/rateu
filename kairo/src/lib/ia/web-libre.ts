@@ -108,7 +108,7 @@ async function tavily(consulta: string, plazo: number, soloOficial = false): Pro
       body: JSON.stringify({
         query: consulta,
         search_depth: "basic",
-        max_results: soloOficial ? 4 : 6,
+        max_results: soloOficial ? 6 : 20, // (19-12) más resultados: Tavily cobra igual por 6 que por 20
         include_answer: false,
         ...(soloOficial ? { include_domains: WEBS_OFICIALES } : {}),
       }),
@@ -147,7 +147,7 @@ export function leerBrave(datos: unknown): Resultado[] {
 async function brave(consulta: string, plazo: number): Promise<Resultado[]> {
   const clave = process.env.BRAVE_SEARCH_KEY?.trim();
   if (!clave) return [];
-  const q = new URLSearchParams({ q: consulta, country: "ES", search_lang: "es", count: "8", extra_snippets: "true" });
+  const q = new URLSearchParams({ q: consulta, country: "ES", search_lang: "es", count: "20", extra_snippets: "true" });
   try {
     const r = await fetch(`https://api.search.brave.com/res/v1/web/search?${q}`, {
       signal: AbortSignal.timeout(plazo),
@@ -203,7 +203,7 @@ export function leerDuckDuckGo(html: string): Resultado[] {
       fecha: null,
       leida: false,
     });
-    if (out.length >= 8) break;
+    if (out.length >= 30) break;
   }
   return out;
 }
@@ -463,14 +463,16 @@ export async function buscarYLeer(
     todos.push(r);
   }
 
-  // Leer las 3 mejores que se puedan leer (y las extra, hasta 3 en total).
+  /* MÁS FUENTES (19-12): se leen enteras las 6 mejores (antes 3), todas a
+     la vez, así que no tarda más; y de cada una solo los párrafos que más
+     contestan (BM25), para no llenar al modelo de paja. */
   const queda = Math.max(1500, Math.min(4000, plazo - (Date.now() - inicio)));
   const aLeer = [
     ...todos.filter((r) => !NO_LEER.test(r.dominio)).map((r) => r.url),
     ...extrasALeer.filter((u) => /^https?:\/\//.test(u) && !NO_LEER.test(dominioDe(u))),
   ]
     .filter((u, i, l) => l.indexOf(u) === i)
-    .slice(0, 3);
+    .slice(0, 6);
 
   const leidas = await Promise.all(aLeer.map((u) => leerPagina(u, clave, queda)));
   aLeer.forEach((url, i) => {
@@ -485,7 +487,11 @@ export async function buscarYLeer(
     }
   });
 
-  return todos.filter((r) => r.texto).slice(0, 8);
+  // Las leídas primero; luego los fragmentos de las demás.
+  return todos
+    .filter((r) => r.texto)
+    .sort((x, y) => Number(y.leida) - Number(x.leida))
+    .slice(0, 14);
 }
 
 /* LO FIABLE PRIMERO (27-11).
