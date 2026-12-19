@@ -217,7 +217,12 @@ export function mejorVoz(idioma: "es" | "en"): SpeechSynthesisVoice | null {
    los quince segundos y te deja la frase a medias. El apaño conocido es
    partirlo en trozos cortos y darle un empujón cada poco. */
 export function trocear(texto: string, max = 200): string[] {
-  const frases = texto.match(/[^.!?…\n]+[.!?…]*\s*/g) ?? [texto];
+  /* Una frase acaba en . ! ? … SEGUIDO DE ESPACIO (o en un salto de
+     línea): así "21.5" o "3.000" no se parten por la mitad. Y una frase
+     más larga que el trozo se parte por sus comas, no a lo bruto. */
+  const frases = (texto.match(/[^\n]+?(?:[.!?…]+(?=\s|$)|$)\s*/g) ?? [texto]).flatMap((f) =>
+    f.length <= max ? [f] : (f.match(/[^,;:]+(?:[,;:]+\s*|$)/g) ?? [f]),
+  );
   const trozos: string[] = [];
   let actual = "";
 
@@ -321,11 +326,15 @@ export function prepararLectura(texto: string, idioma: "es" | "en") {
   adelantado = { texto: primero, corte, respuesta: pedirAudio(primero, idioma, ESPERA_VOZ, corte) };
 }
 
-/** Los trozos: el primero corto (cuanto menos texto, antes empieza a
- *  sonar) y los demás largos, que se preparan mientras suena el primero. */
+/** Los trozos: POCOS Y LARGOS (19-12). Cada trozo es una petición aparte
+ *  a la voz, y en cada corte la entonación vuelve a empezar: con trozos
+ *  de 110 letras sonaba a frases sueltas. Ahora el primero llega hasta
+ *  ~240 letras (una o dos frases enteras, para que empiece pronto) y el
+ *  resto va en trozos de hasta 1.100, cortados siempre al final de una
+ *  frase. */
 function trozosParaLeer(texto: string): string[] {
-  const [primero, ...resto] = trocear(texto, 110);
-  return [primero, ...trocear(resto.join(" "), 600)].filter(Boolean);
+  const [primero, ...resto] = trocear(texto, 240);
+  return [primero, ...trocear(resto.join(" "), 1100)].filter(Boolean);
 }
 
 export function callar() {

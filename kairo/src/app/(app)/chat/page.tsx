@@ -1356,18 +1356,38 @@ function Chat() {
 
 /* Quita el formato de Markdown para que la voz no lea los asteriscos ni
    se ponga a deletrear un bloque de código entero. */
+/* EL TEXTO PARA LEER EN VOZ ALTA (19-12). La voz lee lo que le llega y
+   hace pausa donde hay un signo, así que se le deja prosa limpia: cada
+   línea (un punto de una lista, un título) acaba en su punto y se junta
+   con la siguiente, sin marcas de formato, emojis, enlaces ni tablas. Así
+   lee seguido, para en las comas y los puntos, y no en mitad de nada. */
 function paraLeer(md: string) {
   return md
-    .replace(/```[\s\S]*?```/g, ". Aquí hay un bloque de código. ")
+    .replace(/```[\s\S]*?```/g, "\nAquí hay un bloque de código.\n")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replace(/^\s{0,3}>\s?/gm, "")
-    .replace(/\*\*|__|\*|_|~~/g, "")
-    .replace(/^\s*[-*+]\s+/gm, "")
-    .replace(/\|/g, " ")
-    .replace(/\n{2,}/g, ". ")
+    .replace(/https?:\/\/\S+?(?=[.,;:!?)]?(\s|$))/g, "el enlace")
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
+    .split("\n")
+    .map((linea) =>
+      linea
+        .replace(/^\s*\|?\s*:?-{3,}.*$/, "") // la raya de debajo de la cabecera de una tabla
+        .replace(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/, "") // separadores
+        .replace(/^\s{0,3}#{1,6}\s+/, "")
+        .replace(/^\s{0,3}>\s?/, "")
+        .replace(/^\s*[-*+•]\s+/, "")
+        .replace(/\*\*|__|~~/g, "")
+        .replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=[\s.,;:!?)]|$)/g, "$1$2")
+        .replace(/\s*\|\s*/g, ", ")
+        .replace(/^,\s*|,\s*$/g, "")
+        .trim(),
+    )
+    .filter(Boolean)
+    // Cada línea con su signo al final: si no, la voz no sabe dónde acaba.
+    .map((l) => (/[.!?…:;]$/.test(l) ? l : `${l}.`))
+    .join(" ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
