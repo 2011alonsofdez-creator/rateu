@@ -208,9 +208,11 @@ async function buscarHechosAhora(
 
   const antes = Date.now();
   const quiereWiki = conWiki || corta || seguimiento || tema !== consulta;
+  // Corta y sin decir de qué: puede ser una persona… o una obra ("padre rico padre pobre").
+  const porCorta = corta && Boolean(clave.length) && !DE_OBRA.test(consulta) && !encargoDe(consulta);
   const sobreAlguien =
     /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de|situaci[oó]n actual|estado actual|qu[eé] (ha pasado|pasa|le pasa|le ha pasado) con|qu[eé] es de|[uú]ltimas noticias de|qu[eé] hace ahora|ya no sube|dej[oó] de subir|inactiv)/i.test(consulta) ||
-    (corta && Boolean(clave.length) && !DE_OBRA.test(consulta) && !encargoDe(consulta));
+    porCorta;
   /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS (6-12): su ficha de Wikidata
      (fundación, sede, empleados, edad, pareja, equipo…). Va en paralelo
      con todo lo demás, así que no hace esperar. */
@@ -270,11 +272,19 @@ async function buscarHechosAhora(
     /* (19-12) Si es de un libro, su ficha: autor, editorial, año y
        sinopsis de Google Books y Open Library. Sin esto, con pocas
        fuentes el modelo se inventaba el autor y el argumento. */
-    deLibro ? librosDe(tituloLibro, palabrasClave(tituloLibro), 5000).catch(() => []) : Promise.resolve([]),
+    deLibro || porCorta ? librosDe(tituloLibro, palabrasClave(tituloLibro), 5000).catch(() => []) : Promise.resolve([]),
   ]);
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
   const [todasNoticias, todosArticulos, webSola, canalesSolos, fichasLibro] = await libres;
-  const canales = [...fichasLibro, ...canalesSolos];
+  /* Si una pregunta corta resulta ser un libro (hay ficha cuyo título casa
+     con TODO lo preguntado), los canales de YouTube sobran. */
+  const sinTilde = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const esLibro =
+    porCorta &&
+    claveTema.length >= 2 &&
+    fichasLibro.some((f) => claveTema.every((w) => sinTilde(f.titulo).includes(w))) &&
+    !/youtuber|streamer|canal|subs\b|suscriptores/i.test(consulta);
+  const canales = [...fichasLibro, ...(esLibro ? [] : canalesSolos)];
   const laFicha = await ficha;
   const todasWeb = [...canales, ...webSola];
   const consultadas =

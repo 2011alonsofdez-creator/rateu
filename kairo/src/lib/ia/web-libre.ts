@@ -272,6 +272,9 @@ export function leerCanales(html: string, max = 3): Resultado[] {
   return out;
 }
 
+/** Palabras de las preguntas sobre youtubers que no son parte del nombre. */
+const GENERICAS = /^(subs?|suscriptores|seguidores|followers|canal|canales|youtube|youtuber|streamer|tiktoker|influencer|twitch|videos?|directos?|tiene|cuantos|cuantas|edad|anos|novia|novio|pareja|dinero|gana|vive|donde|quien|situacion|actual|ultimo|ultimas|noticias)$/;
+
 /** Busca canales de YouTube que casen con alguna palabra clave. Nunca lanza. */
 export async function canalesDe(consulta: string, clave: string[], plazo: number): Promise<Resultado[]> {
   if ((process.env.KAIRO_SIN_YOUTUBE ?? "").trim()) return [];
@@ -297,8 +300,10 @@ export async function canalesDe(consulta: string, clave: string[], plazo: number
     /* (19-12) Con UNA palabra en común no basta: "padre rico padre pobre"
        daba por bueno cualquier canal con "padre" en el nombre. Con dos o
        más palabras clave, el canal tiene que tener al menos dos. */
-    const hacen = Math.min(2, clave.length);
-    const buenos = canales.filter((c) => clave.filter((w) => norm(c.titulo + " " + c.url).includes(norm(w))).length >= hacen);
+    // Las palabras que no son del nombre ("subs", "canal", "edad") no cuentan.
+    const nombre = clave.filter((w) => !GENERICAS.test(norm(w)));
+    const hacen = Math.min(2, nombre.length);
+    const buenos = canales.filter((c) => nombre.filter((w) => norm(c.titulo + " " + c.url).includes(norm(w))).length >= Math.max(1, hacen));
     /* DE QUÉ VA SU CANAL (19-12). Con el nombre y los suscriptores solo,
        Kairo contestaba "tengo muy poco". Los títulos de sus últimos vídeos
        dicen de qué hace contenido, si sigue subiendo y cuánto se ve. */
@@ -364,7 +369,10 @@ export async function wikiDeYoutubers(clave: string[], plazo: number): Promise<R
     const titulos = (((await r.json()) as { query?: { search?: { title: string }[] } }).query?.search ?? [])
       .map((x) => x.title)
       // Igual que con los canales: con dos o más palabras clave, dos en el título.
-      .filter((t) => clave.filter((w) => norm(t).includes(norm(w)) || norm(w).includes(norm(t))).length >= Math.min(2, clave.length));
+      .filter((t) => {
+        const nombre = clave.filter((w) => !GENERICAS.test(norm(w)));
+        return nombre.filter((w) => norm(t).includes(norm(w)) || norm(w).includes(norm(t))).length >= Math.max(1, Math.min(2, nombre.length));
+      });
     const titulo = titulos[0];
     if (!titulo) return [];
     const p = new URLSearchParams({ action: "parse", page: titulo, prop: "text", format: "json", section: "0", redirects: "1" });
