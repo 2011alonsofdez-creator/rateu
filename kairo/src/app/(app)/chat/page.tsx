@@ -16,7 +16,7 @@ import { useCredits } from "@/lib/credits";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { useHistorial } from "@/lib/historial";
 import { saludarA } from "@/lib/saludos";
-import { callar, hayVozParaLeer, leerEnVozAlta, prepararVoces } from "@/lib/voz";
+import { callar, hayVozParaLeer, leerEnVozAlta, prepararLectura, prepararVoces } from "@/lib/voz";
 import { borrarDesde } from "@/app/(app)/actions";
 import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado } from "@/lib/tipos";
 import { sePuedeVer, VerAdjunto } from "@/components/VerAdjunto";
@@ -1763,6 +1763,8 @@ const KairoMessage = memo(function KairoMessage({
           {hayVoz && (
             <button
               onClick={leer}
+              // Al apoyar el dedo ya se pide la voz: empieza a sonar antes.
+              onPointerDown={() => !leyendo && hayVoz && prepararLectura(paraLeer(sinCitas(texto)), lang)}
               title={leyendo ? t("app.stopRead") : t("app.read")}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[12px] transition ${
                 leyendo

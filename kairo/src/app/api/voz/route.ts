@@ -1,8 +1,9 @@
 import { clienteServidor } from "@/lib/supabase/server";
-import { hablar } from "@/lib/ia/voz-gemini";
+import { hablar, hablarEnFlujo } from "@/lib/ia/voz-gemini";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
+export const preferredRegion = "fra1";
 
 /* Tope por persona: 60 trozos cada 10 minutos (unos 30.000 caracteres,
    muchas respuestas largas). La cuota de Gemini es UNA para todos: sin
@@ -35,6 +36,39 @@ export async function POST(req: Request) {
   const cuerpo = await req.json().catch(() => null);
   const texto = typeof cuerpo?.texto === "string" ? cuerpo.texto.trim().slice(0, 1200) : "";
   if (!texto) return Response.json({ error: "mal" }, { status: 400 });
+
+  /* En flujo (19-12): el audio sale según lo va haciendo Gemini, en crudo
+     (PCM de 16 bits), y el navegador lo va tocando según llega. */
+  if (cuerpo?.flujo) {
+    try {
+      const { hz, tipo, primero, resto } = await hablarEnFlujo(texto, cuerpo?.idioma === "en" ? "en" : "es");
+      // Si algún día lo manda ya empaquetado (wav, mp3), se junta y se manda tal cual.
+      if (/wav|mpeg|mp3|ogg/i.test(tipo)) {
+        const partes = [primero];
+        for await (const b of resto) partes.push(b);
+        return new Response(new Uint8Array(Buffer.concat(partes)), { headers: { "content-type": tipo, "cache-control": "no-store" } });
+      }
+      const cuerpoFlujo = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new Uint8Array(primero));
+        },
+        async pull(c) {
+          const paso = await resto.next();
+          if (paso.done) c.close();
+          else c.enqueue(new Uint8Array(paso.value));
+        },
+        async cancel() {
+          await resto.return(undefined);
+        },
+      });
+      return new Response(cuerpoFlujo, {
+        headers: { "content-type": `audio/L16; rate=${hz}`, "x-kairo-hz": String(hz), "cache-control": "no-store" },
+      });
+    } catch (e) {
+      // En flujo no ha podido: el modo de siempre, entero (el navegador también lo sabe tocar).
+      console.error("[kairo] voz en flujo:", e instanceof Error ? e.message.slice(0, 200) : e);
+    }
+  }
 
   try {
     const wav = await hablar(texto, cuerpo?.idioma === "en" ? "en" : "es");

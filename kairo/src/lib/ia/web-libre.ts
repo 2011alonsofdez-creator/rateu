@@ -34,6 +34,8 @@ export type Resultado = {
   fecha: string | null;
   /** Si `texto` sale de leer la página entera, no de un fragmento. */
   leida: boolean;
+  /** Solo en canales de YouTube: su id, para leer sus últimos vídeos. */
+  canalId?: string;
 };
 
 const UA = "Mozilla/5.0 (compatible; Kairo/1.0; +https://kairo.app)";
@@ -262,6 +264,7 @@ export function leerCanales(html: string, max = 3): Resultado[] {
       texto: limpio([`Canal de YouTube «${nombre}»`, arroba, subs, desc].filter(Boolean).join(" · ")).slice(0, 500),
       fecha: new Date().toISOString().slice(0, 10),
       leida: true,
+      canalId: id,
     });
     if (out.length >= max) break;
   }
@@ -290,10 +293,52 @@ export async function canalesDe(consulta: string, clave: string[], plazo: number
     let canales = await pedir("&sp=EgIQAg%253D%253D");
     if (!canales.length) canales = await pedir("");
     const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1+/g, "$1");
-    return canales.filter((c) => clave.some((w) => norm(c.titulo + " " + c.url).includes(norm(w))));
+    const buenos = canales.filter((c) => clave.some((w) => norm(c.titulo + " " + c.url).includes(norm(w))));
+    /* DE QUÉ VA SU CANAL (19-12). Con el nombre y los suscriptores solo,
+       Kairo contestaba "tengo muy poco". Los títulos de sus últimos vídeos
+       dicen de qué hace contenido, si sigue subiendo y cuánto se ve. */
+    if (buenos[0]?.canalId) {
+      const videos = await ultimosVideos(buenos[0].canalId, Math.min(4000, plazo)).catch(() => "");
+      if (videos) buenos[0] = { ...buenos[0], texto: `${buenos[0].texto}\n${videos}`.slice(0, 2200) };
+    }
+    return buenos;
   } catch {
     return [];
   }
+}
+
+/** Lee el XML de un feed de YouTube. Sin red, para probarlo. */
+export function leerFeedDeVideos(xml: string, max = 10): { titulo: string; fecha: string; vistas: number | null; desc: string }[] {
+  const ent = (t: string) =>
+    t.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  return xml
+    .split("<entry>")
+    .slice(1, max + 1)
+    .map((e) => ({
+      titulo: ent(/<title>([\s\S]*?)<\/title>/.exec(e)?.[1] ?? "").trim(),
+      fecha: (/<published>([^<]+)<\/published>/.exec(e)?.[1] ?? "").slice(0, 10),
+      vistas: Number(/<media:statistics views="(\d+)"/.exec(e)?.[1]) || null,
+      desc: ent(/<media:description>([\s\S]*?)<\/media:description>/.exec(e)?.[1] ?? "").replace(/\s+/g, " ").trim(),
+    }))
+    .filter((v) => v.titulo);
+}
+
+/** Los últimos vídeos de un canal, en texto para el modelo. "" si no hay. */
+export async function ultimosVideos(canalId: string, plazo: number): Promise<string> {
+  const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(canalId)}`, {
+    signal: AbortSignal.timeout(plazo),
+    headers: { "user-agent": UA, "accept-language": "es-ES,es;q=0.9" },
+    cache: "no-store",
+  });
+  if (!r.ok) return "";
+  const videos = leerFeedDeVideos(await r.text());
+  if (!videos.length) return "";
+  const miles = (n: number) => n.toLocaleString("es-ES");
+  const lineas = videos.map(
+    (v, i) =>
+      `- «${v.titulo}» (${v.fecha}${v.vistas !== null ? `, ${miles(v.vistas)} visualizaciones` : ""})${i < 3 && v.desc ? `: ${v.desc.slice(0, 160)}` : ""}`,
+  );
+  return `Sus últimos vídeos (del más nuevo al más viejo):\n${lineas.join("\n")}`;
 }
 
 /* ---------- La wiki de youtubers (Fandom) ---------- */

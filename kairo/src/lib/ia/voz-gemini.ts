@@ -148,3 +148,89 @@ export async function hablar(
   }
   throw ultimo;
 }
+
+/* LA VOZ EN FLUJO (19-12).
+ *
+ * `hablar` espera al audio ENTERO de un trozo antes de devolver nada: hasta
+ * que Gemini no acaba la frase, en tu móvil no suena ni una sílaba. Esto
+ * pide lo mismo pero en flujo y va soltando el audio según sale, como un
+ * vídeo que empieza antes de cargarse entero. Si Gemini lo manda todo de
+ * una vez, es igual que antes; si lo manda a trozos, suena antes.
+ *
+ * Devuelve el primer trozo ya recibido (para saber que este modelo
+ * funciona antes de contestar al navegador) y el resto como iterador.
+ * Lanza si ningún modelo ni clave ha podido. */
+export async function hablarEnFlujo(
+  texto: string,
+  idioma: "es" | "en" = "es",
+): Promise<{ hz: number; tipo: string; primero: Buffer; resto: AsyncGenerator<Buffer> }> {
+  const claves = clavesDeGemini();
+  if (!claves.length) throw new Error("sin clave de Gemini");
+
+  let ultimo: unknown = new Error("ningún modelo de voz disponible");
+  const hasta = Date.now() + 15_000;
+  for (const modelo of MODELOS) {
+    if (!disponible(modelo)) continue;
+    porClave: for (const clave of claves) porVoz: for (const voz of VOCES) for (const conIdioma of [true, false]) {
+      const queda = hasta - Date.now();
+      if (queda < 1000) throw ultimo;
+      try {
+        const flujo = await new GoogleGenAI({
+          apiKey: clave,
+          httpOptions: { timeout: Math.min(12_000, queda) },
+        }).models.generateContentStream({
+          model: modelo,
+          contents: [{ role: "user", parts: [{ text: idioma === "es" ? guion(texto) : texto }] }],
+          config: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              ...(conIdioma ? { languageCode: idioma === "es" ? "es-ES" : "en-US" } : {}),
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } },
+            },
+          },
+        });
+        let tipo = "";
+        const datosDe = (r: { candidates?: { content?: { parts?: { inlineData?: { data?: string; mimeType?: string } }[] } }[] }) => {
+          const parte = r.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+          if (parte?.inlineData?.mimeType && !tipo) tipo = parte.inlineData.mimeType;
+          return parte?.inlineData?.data ? Buffer.from(parte.inlineData.data, "base64") : null;
+        };
+        // Hasta el primer trozo con sonido: si falla aquí, se prueba el siguiente.
+        let primero: Buffer | null = null;
+        for (;;) {
+          const paso = await flujo.next();
+          if (paso.done) break;
+          primero = datosDe(paso.value);
+          if (primero?.length) break;
+        }
+        if (!primero?.length) throw new Error(`${modelo} no ha devuelto audio`);
+        const hz = Number(tipo.match(/rate=(\d+)/)?.[1]) || 24000;
+        async function* resto() {
+          try {
+            for await (const r of flujo) {
+              const b = datosDe(r);
+              if (b?.length) yield b;
+            }
+          } catch (e) {
+            // A medias: se queda con lo que ya ha sonado.
+            console.error("[kairo] voz en flujo cortada:", e instanceof Error ? e.message.slice(0, 160) : e);
+          }
+        }
+        return { hz, tipo, primero, resto: resto() };
+      } catch (e) {
+        ultimo = e;
+        // Sin "es-ES" puede que sí: la vuelta siguiente lo prueba sin idioma.
+        if (conIdioma && /language/i.test(String(e))) continue;
+        // Una voz que no existe no es culpa de la clave: se prueba la otra.
+        if (/voice|voz/i.test(String(e))) continue porVoz;
+        // Cualquier otro fallo (cuota, red): a la clave siguiente.
+        continue porClave;
+      }
+    }
+    /* Solo se aparta si es por cuota: si lo que falla es el FLUJO (que un
+       modelo no lo acepte), el modo de siempre (`hablar`) sí puede con él
+       y no hay que quitárselo. */
+    if (/\b429\b|quota|RESOURCE_EXHAUSTED|rate limit/i.test(String(ultimo))) apartar(modelo, ultimo);
+  }
+  throw ultimo;
+}

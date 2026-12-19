@@ -7,6 +7,8 @@ import { LEVELS, type Level, type Nivel } from "@/lib/mock";
 import { nivelesDe } from "@/lib/planes";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { escuchar, hayMicrofono } from "@/lib/voz";
+import { puntuarYa } from "@/lib/puntuar";
+import { OndaVoz, type OndaVozRef } from "./OndaVoz";
 import { pitido } from "@/lib/sonido";
 import { ADJUNTOS, ADJUNTOS_ACEPTADOS, esImagen, type Adjunto, type Mente } from "@/lib/tipos";
 import { prepararArchivo, pesoTotal, tamano, tipoDe, tipoAceptado } from "@/lib/archivos";
@@ -118,6 +120,7 @@ export function Composer({
    * rellenaba otra vez. La caja se vaciaba bien; lo que fallaba es que
    * alguien escribía en ella después. */
   const vozId = useRef(0);
+  const onda = useRef<OndaVozRef>(null);
 
   /* Al cuadro de escribir, y con el cursor al final de lo dictado: si
      el foco vuelve al principio, lo siguiente que escribas se cuela
@@ -151,13 +154,16 @@ export function Composer({
        se robaba dos veces, incluso si mientras tanto te habías ido a
        pulsar otro botón. */
     let yaCerrado = false;
+    let dicho = "";
 
     const detener = escuchar(
       lang,
       // Solo si sigue siendo esta apertura del micro: lo que llegue de
       // una que ya se cerró al enviar no tiene dónde ir.
       (dictado) => {
-        if (vozId.current === mia) setText(yaEscrito.current + dictado);
+        if (vozId.current !== mia) return;
+        dicho = dictado;
+        setText(yaEscrito.current + dictado);
       },
       (motivo) => {
         setEscuchando(false);
@@ -174,11 +180,35 @@ export function Composer({
            al ENVIAR: ahí el número ya ha subido, el cuadro está vacío, y
            moverte el foco te sacaría de donde hayas ido después. */
         if (vozId.current === mia) enfocarAlFinal();
+        /* PUNTOS Y COMAS (19-12). El dictado llega sin un signo. Al cerrar
+           el micro: al momento, mayúscula y su signo final (¿…? si es
+           pregunta); y en un segundo, la IA pone las comas y los puntos
+           de dentro, sin tocar ni una palabra. Si mientras tanto has
+           escrito algo o lo has enviado, no se toca. */
+        if (vozId.current === mia && dicho.trim()) {
+          const base = yaEscrito.current;
+          const rapido = base + puntuarYa(dicho, lang);
+          setText(rapido);
+          if (!perfil.demo) {
+            fetch("/api/puntuar", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ texto: dicho }),
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((j: { texto?: string | null } | null) => {
+                if (!j?.texto || vozId.current !== mia) return;
+                setText((ahora) => (ahora === rapido ? base + j.texto : ahora));
+              })
+              .catch(() => {});
+          }
+        }
         // "sin habla" y "cancelado" no son fallos: es que te has callado.
         if (motivo === "not-allowed" || motivo === "service-not-allowed") {
           setSinPermiso(true);
         }
       },
+      () => onda.current?.empujon(),
     );
 
     if (!detener) return;
@@ -1089,9 +1119,8 @@ export function Composer({
         {Boolean(adjuntos.length) && !avisoArchivo && !leyendo && (
           <p className="mt-2 text-center text-[11.5px] text-faint">{t("file.notKept")}</p>
         )}
-        {escuchando && (
-          <p className="mt-2 text-center text-[12px] text-acento">{t("app.listening")}</p>
-        )}
+        {/* La onda, debajo de la caja: puntitos que se hacen rayas al hablar */}
+        <OndaVoz ref={onda} activa={escuchando} etiqueta={t("app.listening")} />
         {sinPermiso && (
           <p className="mt-2 text-center text-[12px] leading-relaxed text-gold">
             {t("app.micDenied")}
