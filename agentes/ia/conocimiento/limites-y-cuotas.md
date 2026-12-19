@@ -1,7 +1,10 @@
 # Límites y cuotas de los motores de Kairo
 
-**Última revisión: 2026-12-11** (apartados 7 y 8, nuevos: el presupuesto de
-tiempo de una respuesta y la cuota de la voz; y el 10-12, los topes de OpenRouter
+**Última revisión: 2026-12-19** (apartado 9, nuevo, y es el que cambia la
+premisa de todo lo demás: **desde el 15-12 la cadena empieza por modelos DE
+PAGO**, así que el techo gratuito ya no es el techo del camino que contesta).
+Antes, el **2026-12-11** (apartados 7 y 8: el presupuesto de tiempo de una
+respuesta y la cuota de la voz; y el 10-12, los topes de OpenRouter
 comprobados). Antes, el **2026-12-02** (apartado 0, que cambia la conclusión
 práctica de todo lo demás). **Escrito el 2026-11-24.** Lo escribió `kairo-entrenador` (área 3) el
 2026-11-24, después de que el guardián encontrara a Kairo muda cuatro días
@@ -273,6 +276,28 @@ medido encaja con eso:
 | 32 (10-12) | `nemotron-3-ultra-550b:free`, respuesta incompleta | 50.000 ms |
 | 33 (11-12) | `ninguno` | 44.318 ms |
 
+**Al día 19-12, y la serie ha cambiado de forma.** Con los modelos de pago
+delante, esta pregunta **sale, cuatro veces seguidas**:
+
+| Examen | Quién | Tiempo | |
+|---|---|---|---|
+| 34 (12-12) | `super-vl:free` | 31.714 ms | ✅ |
+| 35 (13-12) | `ninguno` | 44.347 ms | ❌ |
+| 36 (14-12) | `lightning:free` | 50.001 ms | ❌ |
+| **43** (16-12, 04:17) | `qwen` | **29.226 ms** | ✅ |
+| **45** (16-12, 19:25) | `qwen` | **37.636 ms** | ✅ |
+| **46** (17-12, 15:46) | `qwen` | **29.981 ms** | ✅ |
+| **47** (18-12, 15:43) | `qwen` | **45.825 ms** | ✅ |
+
+**Y hay que leer esa columna con cuidado, porque esta mañana yo la leí mal.** El
+guardián del 19-12 escribió *"29,2 → 37,6 → 45,8, tres puntos y subiendo"*, y eso
+**no es lo que dicen los cuatro datos**: entre el 37,6 y el 45,8 está el run 46
+con **29,9**, que baja. Lo que hay no es una subida: son **cuatro medidas entre
+29 y 46 segundos, las cuatro aprobando**, contra un corte de 50. Lo que sigue
+siendo verdad es lo otro: **el peor día deja 4,2 s de margen**, y el presupuesto
+de tiempo de la función no ha cambiado —lo que ha cambiado es que ahora hay un
+modelo que **empieza**—.
+
 **44.318 ms son casi exactamente dos esperas de 20 s más lo que tarda en
 rendirse.** Y entre el 32 y el 33 el dueño cambió el suplente del especialista
 —Gemma 4 31B en vez del Ultra—, o sea que **con tres configuraciones distintas
@@ -317,3 +342,83 @@ Y un tope que sí está medido y es del propio código: **60 trozos cada 10 minu
 por persona**, unos 30.000 caracteres, con el motivo escrito al lado —la cuota de
 voz es una para todos, así que sin tope una sola cuenta podía dejar sin voz a
 todo el mundo—.
+
+---
+
+## 9. DESDE EL 15-12 LA CADENA EMPIEZA POR MODELOS DE PAGO, Y ESO CAMBIA LA PREMISA DE ESTE ARCHIVO (19-12)
+
+**Lo que hay que leer antes que los apartados 1 a 6**, igual que el apartado 0 en
+su día. Este archivo se escribió para un mundo en el que **todo lo que contestaba
+era gratis y tenía tope**. Ese mundo se acabó el 15-12 a las 17:34.
+
+### Qué cambió, con su línea
+
+`lib/ia/proveedores.ts` (commit `58a4916`, *"Paid OpenRouter models first,
+credit-safe"*):
+
+```
+const DE_PAGO = ["qwen/qwen3.8-flash", "anthropic/claude-haiku-5.5"];
+```
+
+Van **por delante** de `PREFERIDOS` y de los `:free`, y se apagan sin tocar
+código con `KAIRO_EXTRA_SIN_PAGO=1` en Vercel. El 16-12 a las 18:27 (`99134ab`)
+añadió además un **tope de gasto**: solo los gratis y esos dos de pago baratos.
+
+### Lo que eso significa para los apartados anteriores
+
+| Apartado | Qué decía | Qué hay que leer hoy |
+|---|---|---|
+| **4** (OpenRouter `:free`) | el techo es **50 peticiones al día** sin compra, 1.000 con saldo | **ya no es el techo del camino que contesta**: contestan los de pago, que no tienen ese tope. El 50/día sigue valiendo para lo que caiga a los `:free`, que ahora es el último escalón |
+| **0** (se acabó el cupo ≠ Kairo muda) | sigue en pie | y se refuerza: ahora hay un escalón **antes** de los gratis |
+| **6** (qué dice Kairo sin cupo) | sigue en pie | pero el caso es menos probable |
+
+**Y una cosa que NO cambia y conviene no confundir**: los 10 $ de OpenRouter no
+se pidieron para subir el tope gratuito, sino para que hubiera un camino sin
+tope. Eso ya está: **un modelo de pago no contesta sin saldo**, y lleva cuatro
+exámenes contestando.
+
+### Lo medido, que es lo que convierte esto en conocimiento y no en una nota
+
+**Cuatro exámenes seguidos** —runs **43** (16-12), **45** (16-12), **46**
+(17-12) y **47** (18-12)— los ha contestado **`qwen/qwen3.8-flash`**, todas las
+preguntas salvo las que resuelve la calculadora. Y los tiempos cayeron a la
+mitad: de 11-33 s con los `:free` a **3,8-21,6 s**.
+
+### Lo que cuesta una respuesta, con la aritmética a la vista
+
+Precio de `qwen3.8-flash`, **bajado el 9-12** de 0,15/0,47 a **0,113 / 0,382 $**
+por millón de tokens (entrada/salida) *(de resultados de búsqueda; varios
+agregadores siguen publicando la tarifa vieja, así que la cifra buena la dice la
+factura)*:
+
+| | Tokens | Coste |
+|---|---|---|
+| El prompt maestro | **~6.200** (21.603 caracteres medidos el 16-12 ÷ 3,5) | 0,0007 $ |
+| Resultados de búsqueda, cuando los hay | +4.000 aprox. | 0,0005 $ |
+| La respuesta | ~800 | 0,0003 $ |
+| **Por respuesta** | | **0,001-0,0015 $** |
+
+**Entre 700 y 1.000 respuestas por dólar.** Es una estimación —los tokens salen
+de dividir caracteres, no de contarlos— y se escribe con su aritmética para que
+cualquiera la rehaga. El orden de magnitud es lo que importa: **el motor ha
+dejado de ser el problema económico de Kairo**.
+
+### El escalón de Haiku, que es el número que hay que tener escrito antes de necesitarlo
+
+`anthropic/claude-haiku-5.5`, el segundo de pago, cuesta **0,10 / 0,50 $** por
+millón **hasta 100.000 tokens de prompt** y **×5 por encima** (0,50 / 2,50 $)
+*(de resultados de búsqueda, sin abrir la página oficial)*. Una respuesta normal
+anda por los 10.000 tokens: **diez veces por debajo**. Dónde puede acercarse: un
+papel largo en Paperwork, un Gist de una página muy larga, o una conversación de
+muchas vueltas.
+
+Y la lectura de **caché** cuesta **0,01 $ por millón**, una décima parte de la
+entrada. Kairo manda **los mismos 6.200 tokens de prompt maestro en todas y cada
+una de las respuestas**, que es el caso de libro de la caché, y hoy no se usa.
+
+### Lo que sigue sin poderse saber desde la sede
+
+Cuánto saldo hay. El apartado 5 vale igual: eso solo lo ve él en OpenRouter. Lo
+que sí se puede ver desde aquí, y es lo que hay que mirar, es **qué modelo firma
+cada respuesta en el log del examen**: el día que vuelva a aparecer un `:free`
+delante, o el saldo se ha acabado o alguien ha puesto `KAIRO_EXTRA_SIN_PAGO`.

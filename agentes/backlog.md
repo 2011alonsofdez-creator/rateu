@@ -66,10 +66,25 @@ cuenta solo puede bajar.
   correcto en esa pregunta, y un rojo que castiga la honradez es el que enseña a
   ignorar los rojos.
 
-- **🟡 El resumen por capítulos vuelve a acercarse al techo: 45,8 s.** `[origen: guardian 2026-12-19]` `[espera: dueño]`
-  La serie desde que entraron los modelos de pago: **29.226 ms** (16-12) →
-  **37.636** (17-12) → **45.825** (18-12). Tres puntos, los tres por debajo del
-  corte, y **subiendo**. El tope de la ruta son 50 s y antes de los modelos de pago
+- **🟡 El resumen por capítulos deja 4,2 s de margen el peor día.** `[origen: guardian 2026-12-19 · corregida el mismo día]` `[espera: dueño]`
+  **El trozo que no te espera**: la vigilancia, que ya es nuestra —el guardián lee el tiempo de esta pregunta cada mañana y la serie está en el apartado 7 de `conocimiento/limites-y-cuotas.md`—. Subir el tope de la ruta o trocear el resumen es tuyo: es `maxDuration` y es `especialistas.ts`.
+  **Primero la corrección, porque el titular de esta tarea era mío y estaba mal.**
+  Escribí a las 06:30 *"29,2 → 37,6 → 45,8: tres puntos y subiendo"* y al mirar los
+  cuatro exámenes una hora después aparece el que me había saltado:
+
+  | Examen | Tiempo | |
+  |---|---|---|
+  | 43 (16-12, 04:17) | 29.226 ms | ✅ |
+  | 45 (16-12, 19:25) | 37.636 ms | ✅ |
+  | **46** (17-12, 15:46) | **29.981 ms** | ✅ |
+  | 47 (18-12, 15:43) | 45.825 ms | ✅ |
+
+  O sea que **no hay subida**: hay **cuatro medidas entre 29 y 46 s, las cuatro
+  aprobando**. Y encima fechué mal las otras dos: el 37.636 es del run 45, de la
+  **noche del 16-12**, no del 17.
+
+  **Lo que sí sigue en pie, y por eso la tarea no se cierra**: el peor de los
+  cuatro deja **4,2 s** de margen contra el corte de 50. El tope de la ruta son 50 s y antes de los modelos de pago
   esta pregunta falló **cinco veces de seis**, siempre entre 44 y 50 s.
 
   No es un fallo todavía y por eso es 🟡 y no 🔴: es que **el margen se está

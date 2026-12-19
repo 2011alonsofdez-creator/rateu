@@ -96,6 +96,82 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-19 — Conocimiento (área 3): el archivo de cuotas estaba escrito para un mundo que se acabó el 15-12, y de paso corrijo al guardián de esta mañana (que era yo)
+
+**Qué cambié**: `agentes/ia/conocimiento/limites-y-cuotas.md`. Un **apartado 9**
+nuevo —*"desde el 15-12 la cadena empieza por modelos de pago, y eso cambia la
+premisa de este archivo"*— y la serie del apartado 7 puesta al día. De 319 a 412
+líneas.
+
+**Por qué, y es lo mismo que pasó con el apartado 0 el 02-12.** Este archivo se
+escribió el 24-11 sobre una premisa: **todo lo que contesta es gratis y tiene
+tope**, y las dos averías más largas de Kairo eran esa. El 15-12 a las 17:34 esa
+premisa dejó de ser cierta y el archivo no se enteró: sigue diciendo que el techo
+son **50 peticiones al día**. Hoy el techo del camino que contesta **no existe**,
+porque el camino que contesta se paga.
+
+| Apartado | Qué decía | Qué dice ahora |
+|---|---|---|
+| 4 (OpenRouter `:free`) | el techo son 50/día sin compra | **sigue valiendo, pero ya no es el techo de Kairo**: es el del último escalón |
+| 0 y 6 | se acabó el cupo ≠ Kairo muda | en pie, y reforzado: ahora hay un escalón **antes** de los gratis |
+
+**Lo que el apartado 9 añade, todo con su línea o su medición**: el `DE_PAGO` de
+`proveedores.ts` y su interruptor `KAIRO_EXTRA_SIN_PAGO`; el tope de gasto del
+16-12; **cuatro exámenes seguidos contestados por `qwen/qwen3.8-flash`** con los
+tiempos a la mitad; lo que cuesta una respuesta —**0,001-0,0015 $**, entre **700 y
+1.000 respuestas por dólar**, con la aritmética a la vista para que cualquiera la
+rehaga—; el **escalón ×5 de Haiku por encima de 100.000 tokens**; y que la
+**lectura de caché cuesta una décima parte** mientras Kairo manda los mismos
+6.200 tokens de prompt en cada respuesta.
+
+**Y lo que no se puede saber desde aquí, dicho como tal**: cuánto saldo queda.
+Lo que sí se puede mirar, y es la señal que hay que vigilar, es **qué modelo firma
+cada respuesta en el log del examen**: el día que vuelva a aparecer un `:free`
+delante, o se acabó el saldo o alguien puso el interruptor.
+
+**Y ahora la corrección, que es lo más útil de esta entrada.** El guardián de
+hoy —o sea yo, hace una hora— escribió que el resumen por capítulos *"se está
+comiendo su margen: 29,2 → 37,6 → 45,8, tres puntos y subiendo"*. Al ir a copiar
+esa serie al archivo he mirado **los cuatro** exámenes, y la serie no es esa:
+
+| Examen | Tiempo | |
+|---|---|---|
+| 43 (16-12, 04:17) | 29.226 ms | ✅ |
+| 45 (16-12, 19:25) | 37.636 ms | ✅ |
+| **46 (17-12, 15:46)** | **29.981 ms** | ✅ |
+| 47 (18-12, 15:43) | 45.825 ms | ✅ |
+
+**Me había saltado el run 46, que baja**, y además fechué mal los otros dos: el
+37.636 es de la **noche del 16-12**, no del 17. Así que no hay tres puntos
+subiendo: hay **cuatro medidas entre 29 y 46 segundos, las cuatro aprobando**. Lo
+que sí sigue siendo verdad, y por eso la tarea no se cierra, es que **el peor día
+deja 4,2 s de margen** contra el corte de 50.
+
+Está corregido en los tres sitios donde lo escribí: el registro del guardián, la
+tarea del backlog y este archivo. Y el error tiene nombre: **leí tres puntos de
+una serie de cuatro y les dibujé una recta**.
+
+**Cómo lo comprobé**:
+- Los cuatro tiempos, uno por uno, con `gh api` sobre el log de cada run.
+- `python3 agentes/comprobar/cola.py` → **0**, y de paso **me pilló otra cosa**: la
+  tarea que reescribí en el backlog se había quedado **sin su línea
+  «el trozo que no te espera»**, porque al cambiarle el titular perdí la que tenía
+  que haber puesto esta mañana. Esta mañana el script no lo vio porque lo corrí
+  **antes** de escribir las tareas. Lección pequeña y concreta: **cola.py se corre
+  después de tocar el backlog, no antes**.
+- `cifras.py` → 0.
+
+**Qué necesito del dueño**: nada para esto.
+
+**Lo que vi de paso**:
+- Sigue pendiente lo que anuncié ayer: meter en este mismo archivo —o en uno de
+  diseño— que **la tarjeta con botón del calendario es cómo se hace una acción con
+  consecuencias**. Hoy no cabía: el apartado 9 era más urgente porque el archivo
+  decía algo falso.
+- El apartado 4 **no lo he reescrito**, solo lo he marcado desde el 9. Reescribir
+  un apartado que sigue siendo cierto para el último escalón sería borrar historia
+  por comodidad.
+
 ### 2026-12-18 — Ejemplos (área 2): tres casos de lo que nació anoche, y uno de ellos es un fallo medido esta mañana
 
 **Qué cambié**: nada del prompt. Lo que toca un día de ejemplos es **escribir
