@@ -45,6 +45,9 @@ const CONTROLES: Control[] = [
   { pregunta: "curiosidades de la casa d los gemelos", busca: true, debe: /casa de los gemelos/i },
   { pregunta: "plazo para presentar la declaración de la renta", busca: true, debe: /renta/i },
   { pregunta: "resumen del principito por capitulos", busca: true, debe: /principito/i },
+  // (19-12) Se inventó que era de Elvira Sastre: es de Rosa Huertas (fichas de libros).
+  { pregunta: "mala luna libro", busca: true, debe: /huertas/i },
+  { pregunta: "padre rico padre pobre", busca: true, debe: /kiyosaki/i },
   { pregunta: "qn gano las elecciones", busca: true, debe: /elecciones/i },
   { pregunta: "cuántos empleados tiene amazon", busca: true, debe: /amazon/i },
   { pregunta: "es fiable temu", busca: true, debe: /temu/i },

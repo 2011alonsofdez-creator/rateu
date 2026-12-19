@@ -13,6 +13,7 @@ import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, c
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
 import { esPrueba, buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
 import { encargoDe } from "./especialistas";
+import { librosDe } from "./libros";
 import type { ModoEdad } from "@/lib/planes";
 
 /* (19-12) Una pregunta corta suele ser sobre alguien ("djmario", "anas
@@ -237,6 +238,11 @@ async function buscarHechosAhora(
           })
           .catch(() => null)
       : Promise.resolve(null);
+  const deLibro = encargoDe(consulta) === "libros" || /\b(libro|novela|poemario|lectura obligatoria|autor[a]? de)\b/i.test(consulta);
+  const tituloLibro = tema
+    .replace(/\b(el |la |los |las )?(libro|novela|poemario|resumen|res[uú]meme|sinopsis|argumento|de qu[eé] (va|trata)|por cap[ií]tulos|personajes|autor[a]?|qui[eé]n escribi[oó])\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim() || tema;
   const libres = Promise.all([
     noticiasDe(tema, 5000, sobreAlguien ? 30 : 3).catch(() => []),
     /* Wikipedia en español y, si no tiene nada, en inglés: de muchos
@@ -260,9 +266,15 @@ async function buscarHechosAhora(
           wikiDeYoutubers(claveTema, 5000).catch(() => []),
         ]).then(([c, w]) => [...w, ...c])
       : Promise.resolve([]),
+
+    /* (19-12) Si es de un libro, su ficha: autor, editorial, año y
+       sinopsis de Google Books y Open Library. Sin esto, con pocas
+       fuentes el modelo se inventaba el autor y el argumento. */
+    deLibro ? librosDe(tituloLibro, palabrasClave(tituloLibro), 5000).catch(() => []) : Promise.resolve([]),
   ]);
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
-  const [todasNoticias, todosArticulos, webSola, canales] = await libres;
+  const [todasNoticias, todosArticulos, webSola, canalesSolos, fichasLibro] = await libres;
+  const canales = [...fichasLibro, ...canalesSolos];
   const laFicha = await ficha;
   const todasWeb = [...canales, ...webSola];
   const consultadas =

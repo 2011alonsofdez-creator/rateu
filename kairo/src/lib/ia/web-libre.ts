@@ -508,7 +508,7 @@ export async function buscarYLeer(
  * que el modelo no se fíe de ellas sin que otra lo confirme. */
 const OFICIAL = /(\.gob\.es|\.gov(\.[a-z]{2})?|boe\.es|europa\.eu|bde\.es|agenciatributaria\.(es|gob\.es)|seg-social\.(es|gob\.es)|sepe\.es|dgt\.es|ine\.es|\.edu|\.ac\.[a-z]{2}|who\.int|un\.org|aemet\.es|cnmc\.es)$/i;
 const BUENA =
-  /(^|\.)(wikipedia\.org|rtve\.es|elpais\.com|elmundo\.es|abc\.es|lavanguardia\.com|elconfidencial\.com|20minutos\.es|europapress\.es|efe\.com|eldiario\.es|elespanol\.com|xataka\.com|ign\.com|3djuegos\.com|vandal\.elespanol\.com|marca\.com|as\.com|mundodeportivo\.com|expansion\.com|cincodias\.elpais\.com|ocu\.org|bbc\.com|reuters\.com|apnews\.com|theverge\.com|youtube\.com|socialblade\.com|rockstargames\.com|metacritic\.com|opencritic\.com)$/i;
+  /(^|\.)(wikipedia\.org|rtve\.es|elpais\.com|elmundo\.es|abc\.es|lavanguardia\.com|elconfidencial\.com|20minutos\.es|europapress\.es|efe\.com|eldiario\.es|elespanol\.com|xataka\.com|ign\.com|3djuegos\.com|vandal\.elespanol\.com|marca\.com|as\.com|mundodeportivo\.com|expansion\.com|cincodias\.elpais\.com|ocu\.org|bbc\.com|reuters\.com|apnews\.com|theverge\.com|youtube\.com|socialblade\.com|rockstargames\.com|metacritic\.com|opencritic\.com|books\.google\.com|openlibrary\.org)$/i;
 const DUDOSA =
   /(^|\.)(famousbirthdays\.com|ifann\.net|tunota\.com|biografiasyvidas\.com|celebsnetworth|networth|wikiwand|quora\.com|answers\.|brainly|pinterest\.|scribd\.com|medium\.com|blogspot\.|wordpress\.com)/i;
 
