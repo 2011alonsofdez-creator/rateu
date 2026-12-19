@@ -50,7 +50,7 @@ import type { Level } from "@/lib/mock";
 import type { ModoEdad, PlanId } from "@/lib/planes";
 import type { Fuente, Mente } from "@/lib/tipos";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
-import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialistas";
+import { conEspecialistas, encargoDe, pensarPara, salidaMinima } from "@/lib/ia/especialistas";
 import { asomarse, pareceElPrompt } from "@/lib/ia/eco";
 
 export const runtime = "nodejs";
@@ -1046,7 +1046,7 @@ export async function POST(req: Request) {
                 maxSalida: Math.max(MAX_SALIDA[nivel], salidaMinima(encargo)),
                 esfuerzo: ESFUERZO[nivel],
                 modoEdad: perfil.modo_edad,
-                pensar: RAZONAMIENTO[nivel],
+                pensar: pensarPara(encargo, partir(candidato).proveedor, RAZONAMIENTO[nivel]),
                 /* Con datos buscados delante, o preguntando por algo de
                    hoy, se le pide que se ciña. Lo que se gana no es que
                    acierte más: es que no cambie una cifra o un año cada

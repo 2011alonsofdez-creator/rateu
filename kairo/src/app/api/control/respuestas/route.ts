@@ -3,7 +3,7 @@ import { bloqueSiglas, conSiglasParaBuscar } from "@/lib/ia/siglas";
 import { timingSafeEqual } from "node:crypto";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
 import { resumir } from "@/lib/ia/gist";
-import { conEspecialistas, encargoDe, salidaMinima } from "@/lib/ia/especialistas";
+import { conEspecialistas, encargoDe, pensarPara, salidaMinima } from "@/lib/ia/especialistas";
 import { pareceElPrompt } from "@/lib/ia/eco";
 import { buscarHechos } from "@/lib/ia/buscar";
 import { decidirBusqueda } from "@/lib/ia/decidir-busqueda";
@@ -123,7 +123,7 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
         maxSalida: Math.max(2048, salidaMinima(encargo)),
         esfuerzo: ESFUERZO[nivel],
         modoEdad: "adulto",
-        pensar: RAZONAMIENTO[nivel],
+        pensar: pensarPara(encargo, partir(id).proveedor, RAZONAMIENTO[nivel]),
         temperatura: 0.3,
       });
       let texto = primero && "texto" in primero ? primero.texto : "";

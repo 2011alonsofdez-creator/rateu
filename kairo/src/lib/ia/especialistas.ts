@@ -62,3 +62,16 @@ export function conEspecialistas(cadena: string[], encargo: Encargo | null, pued
 export function salidaMinima(encargo: Encargo | null): number {
   return encargo === "libros" ? 16000 : 0;
 }
+
+/** Cuánto puede pensar antes de escribir (19-12).
+ *  Con un resumen por capítulos el techo es 16.000 y, sin decirle nada,
+ *  un modelo de OpenRouter piensa hasta un tercio de eso: 5.000 fichas,
+ *  más de veinte segundos callado. Por la tarde, sin cuota de Gemini,
+ *  el plazo para empezar se agotaba en todos y no salía nada. Así que
+ *  para estos encargos largos se le pone un tope corto: lo largo es
+ *  escribir, no pensar. Si el nivel ya pide un número (Forja, MEGA),
+ *  manda el nivel. */
+export function pensarPara(encargo: Encargo | null, proveedor: string, delNivel: number): number {
+  if (encargo === "libros" && proveedor !== "gemini" && delNivel <= 0) return 1024;
+  return delNivel;
+}
