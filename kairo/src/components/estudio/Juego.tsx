@@ -11,8 +11,10 @@ import { Check, Close, Refresh, Trofeo } from "@/components/Icons";
 
 /** Se llama una vez al acabar cada ronda (para las rachas de Estudio). */
 type AlAcabar = (bien: number, total: number) => void;
+/** Cada respuesta, con su nota de 0 a 5 (para el repaso inteligente, SM-2). */
+export type AlResponder = (tipo: "test" | "tarjetas", contenido: Pregunta | Tarjeta, nota: number) => void;
 
-export function Test({ preguntas, es, onAcabar }: { preguntas: Pregunta[]; es: boolean; onAcabar?: AlAcabar }) {
+export function Test({ preguntas, es, onAcabar, onResponder }: { preguntas: Pregunta[]; es: boolean; onAcabar?: AlAcabar; onResponder?: AlResponder }) {
   const [lista, setLista] = useState(preguntas);
   const [elegidas, setElegidas] = useState<(number | null)[]>(() => preguntas.map(() => null));
   const contestadas = elegidas.filter((e) => e !== null).length;
@@ -69,7 +71,10 @@ export function Test({ preguntas, es, onAcabar }: { preguntas: Pregunta[]; es: b
                   <button
                     key={k}
                     disabled={elegida !== null}
-                    onClick={() => setElegidas((e) => e.map((x, j) => (j === i ? k : x)))}
+                    onClick={() => {
+                      setElegidas((e) => e.map((x, j) => (j === i ? k : x)));
+                      onResponder?.("test", p, k === p.correcta ? 4 : 1);
+                    }}
                     className={`rounded-xl border px-3 py-2 text-left text-[14px] transition ${color}`}
                   >
                     <span className="mr-2 font-semibold text-faint">{"ABCDE"[k]}</span>
@@ -119,7 +124,7 @@ export function Test({ preguntas, es, onAcabar }: { preguntas: Pregunta[]; es: b
 
 /* ---------- Tarjetas ---------- */
 
-export function Tarjetas({ tarjetas, es, onAcabar }: { tarjetas: Tarjeta[]; es: boolean; onAcabar?: AlAcabar }) {
+export function Tarjetas({ tarjetas, es, onAcabar, onResponder }: { tarjetas: Tarjeta[]; es: boolean; onAcabar?: AlAcabar; onResponder?: AlResponder }) {
   // La cola: las que no te sabes vuelven al final.
   const [cola, setCola] = useState(tarjetas);
   const [vuelta, setVuelta] = useState(false);
@@ -138,6 +143,12 @@ export function Tarjetas({ tarjetas, es, onAcabar }: { tarjetas: Tarjeta[]; es: 
 
   const siguiente = (laSe: boolean) => {
     setVuelta(false);
+    if (actual) {
+      const dudada = dudas.has(actual.frente);
+      // "Me la sé" a la primera: 5; después de haber dudado: 3. "Repasar": 1, una vez.
+      if (laSe) onResponder?.("tarjetas", actual, dudada ? 3 : 5);
+      else if (!dudada) onResponder?.("tarjetas", actual, 1);
+    }
     if (!laSe && actual) setDudas((d) => new Set(d).add(actual.frente));
     setCola((c) => (laSe ? c.slice(1) : [...c.slice(1), c[0]]));
     if (laSe) setSabidas((n) => n + 1);

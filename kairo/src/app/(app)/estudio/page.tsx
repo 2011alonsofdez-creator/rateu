@@ -14,6 +14,8 @@ import { RepasosCalendario } from "@/components/RepasosCalendario";
 import { Tarjetas, Test } from "@/components/estudio/Juego";
 import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
 import { ProgresoEstudio } from "@/components/estudio/Progreso";
+import { RepasoDeHoy } from "@/components/estudio/Repaso";
+import type { AlResponder } from "@/components/estudio/Juego";
 import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
@@ -92,6 +94,51 @@ export default function EstudioPage() {
     },
     [demo, idActual],
   );
+  /* REPASO INTELIGENTE (19-12): cada respuesta va a una cola y se manda
+     en bloque cada poco (y al salir de la página), no una por una. */
+  const cola = useRef<{ tipo: string; contenido: unknown; nota: number; estudioId: string | null }[]>([]);
+  const reloj = useRef<number | undefined>(undefined);
+  const mandarCola = useCallback(() => {
+    window.clearTimeout(reloj.current);
+    const lote = cola.current.splice(0);
+    if (!lote.length) return;
+    void fetch("/api/estudio/repaso", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ respuestas: lote }),
+      keepalive: true,
+    })
+      .then(() => setApuntadas((n) => n + 1))
+      .catch(() => {});
+  }, []);
+  const responder: AlResponder = useCallback(
+    (tipo, contenido, nota) => {
+      if (demo) return;
+      cola.current.push({ tipo, contenido, nota, estudioId: idActual });
+      window.clearTimeout(reloj.current);
+      reloj.current = window.setTimeout(mandarCola, 2500);
+    },
+    [demo, idActual, mandarCola],
+  );
+  useEffect(() => {
+    const fuera = () => document.visibilityState === "hidden" && mandarCola();
+    document.addEventListener("visibilitychange", fuera);
+    return () => {
+      document.removeEventListener("visibilitychange", fuera);
+      mandarCola();
+    };
+  }, [mandarCola]);
+  const [esRepaso, setEsRepaso] = useState(false);
+  const empezarRepaso = (r: Resultado) => {
+    mandarCola();
+    setResultado(r);
+    setIdActual(null);
+    setEsRepaso(true);
+    setCompartiendo(false);
+    setVez((v) => v + 1);
+    ponerEnDireccion(null);
+    window.scrollTo({ top: 0 });
+  };
   const acabarTest = useCallback((b: number, t: number) => alAcabar("test")(b, t), [alAcabar]);
   const acabarTarjetas = useCallback((b: number, t: number) => alAcabar("tarjetas")(b, t), [alAcabar]);
 
@@ -111,6 +158,7 @@ export default function EstudioPage() {
     setAbriendo(false);
     if (j?.estudio?.contenido) {
       setResultado(j.estudio.contenido);
+      setEsRepaso(false);
       setVez((v) => v + 1);
       setCompartiendo(false);
       setIdActual(id);
@@ -202,6 +250,7 @@ export default function EstudioPage() {
     if (r?.ok && j?.resultado) {
       if (j.saldo) sincronizar(Number(j.saldo.creditos ?? 0), Number(j.saldo.creditosExtra ?? 0));
       setResultado(j.resultado);
+      setEsRepaso(false);
       setVez((v) => v + 1);
       setCompartiendo(false);
       setIdActual(j.id ?? null);
@@ -261,8 +310,8 @@ export default function EstudioPage() {
           <PanelCompartir key={idActual} id={idActual} titulo={resultado.titulo} tipo={resultado.tipo} es={es} onCerrar={() => setCompartiendo(false)} />
         )}
         <div className="mt-6">
-          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} />}
-          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} />}
+          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} onResponder={responder} />}
+          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} onResponder={responder} />}
           {resultado.tipo === "esquema" && (
             <div className="rounded-2xl border border-line bg-panel p-5">
               <Markdown text={resultado.esquema} />
@@ -273,7 +322,7 @@ export default function EstudioPage() {
           )}
         </div>
         {!perfil.demo && apuntadas > 0 && <ProgresoEstudio key={apuntadas} es={es} refrescar={apuntadas} compacto />}
-        {!perfil.demo && <RepasosCalendario key={vez} titulo={resultado.titulo} es={es} id={idActual} />}
+        {!perfil.demo && !esRepaso && <RepasosCalendario key={vez} titulo={resultado.titulo} es={es} id={idActual} />}
 
         <p className="mt-10 text-[13px] font-medium text-muted">{es ? "¿Otra cosa con los mismos apuntes?" : "Something else with the same notes?"}</p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -335,6 +384,7 @@ export default function EstudioPage() {
       </div>
 
       {!perfil.demo && !trabajando && <ProgresoEstudio es={es} refrescar={apuntadas} />}
+      {!perfil.demo && !trabajando && <RepasoDeHoy es={es} refrescar={apuntadas} onEmpezar={empezarRepaso} />}
 
       {trabajando ? (
         /* Preparando: un panel que se ve que trabaja, en vez de un texto suelto */
