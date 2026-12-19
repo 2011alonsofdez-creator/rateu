@@ -12,7 +12,13 @@ import { fichaDe, type Ficha } from "./wikidata";
 import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, consultaDe, noticiasDe } from "./noticias";
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
 import { esPrueba, buscarYLeer, canalesDe, wikiDeYoutubers, comoFuentes as webComoFuentes, comoHechos as webComoHechos, hayBuscadorLibre } from "./web-libre";
+import { encargoDe } from "./especialistas";
 import type { ModoEdad } from "@/lib/planes";
+
+/* (19-12) Una pregunta corta suele ser sobre alguien ("djmario", "anas
+   andaloussi")… salvo que sea una obra: "padre rico padre pobre" traía
+   canales de YouTube y la wiki de youtubers en vez del libro. */
+const DE_OBRA = /\b(libro|novela|pel[ií]cula|peli|serie|temporada|cap[ií]tulo|saga|disco|[aá]lbum|canci[oó]n|videojuego|juego|obra|autor|escritor)\b/i;
 import type { Fuente } from "@/lib/tipos";
 
 /* Buscar ANTES de contestar.
@@ -203,7 +209,7 @@ async function buscarHechosAhora(
   const quiereWiki = conWiki || corta || seguimiento || tema !== consulta;
   const sobreAlguien =
     /(qui[eé]n(es)? (es|son|era|fue)|youtuber|streamer|tiktoker|influencer|canal|subs\b|suscriptores|seguidores|sabes (de|qui[eé]n)|conoces a|cu[eé]ntame de|h[aá]blame de|situaci[oó]n actual|estado actual|qu[eé] (ha pasado|pasa|le pasa|le ha pasado) con|qu[eé] es de|[uú]ltimas noticias de|qu[eé] hace ahora|ya no sube|dej[oó] de subir|inactiv)/i.test(consulta) ||
-    (corta && Boolean(clave.length));
+    (corta && Boolean(clave.length) && !DE_OBRA.test(consulta) && !encargoDe(consulta));
   /* EMPRESAS, MARCAS, TIENDAS Y FAMOSOS (6-12): su ficha de Wikidata
      (fundación, sede, empleados, edad, pareja, equipo…). Va en paralelo
      con todo lo demás, así que no hace esperar. */

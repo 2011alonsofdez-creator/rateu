@@ -294,7 +294,11 @@ export async function canalesDe(consulta: string, clave: string[], plazo: number
     let canales = await pedir("&sp=EgIQAg%253D%253D");
     if (!canales.length) canales = await pedir("");
     const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1+/g, "$1");
-    const buenos = canales.filter((c) => clave.some((w) => norm(c.titulo + " " + c.url).includes(norm(w))));
+    /* (19-12) Con UNA palabra en común no basta: "padre rico padre pobre"
+       daba por bueno cualquier canal con "padre" en el nombre. Con dos o
+       más palabras clave, el canal tiene que tener al menos dos. */
+    const hacen = Math.min(2, clave.length);
+    const buenos = canales.filter((c) => clave.filter((w) => norm(c.titulo + " " + c.url).includes(norm(w))).length >= hacen);
     /* DE QUÉ VA SU CANAL (19-12). Con el nombre y los suscriptores solo,
        Kairo contestaba "tengo muy poco". Los títulos de sus últimos vídeos
        dicen de qué hace contenido, si sigue subiendo y cuánto se ve. */
@@ -359,7 +363,8 @@ export async function wikiDeYoutubers(clave: string[], plazo: number): Promise<R
     if (!r.ok) return [];
     const titulos = (((await r.json()) as { query?: { search?: { title: string }[] } }).query?.search ?? [])
       .map((x) => x.title)
-      .filter((t) => clave.some((w) => norm(t).includes(norm(w)) || norm(w).includes(norm(t))));
+      // Igual que con los canales: con dos o más palabras clave, dos en el título.
+      .filter((t) => clave.filter((w) => norm(t).includes(norm(w)) || norm(w).includes(norm(t))).length >= Math.min(2, clave.length));
     const titulo = titulos[0];
     if (!titulo) return [];
     const p = new URLSearchParams({ action: "parse", page: titulo, prop: "text", format: "json", section: "0", redirects: "1" });
