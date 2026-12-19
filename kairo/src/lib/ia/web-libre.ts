@@ -1,3 +1,4 @@
+import { mejoresBloques } from "./bm25";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Fuente } from "@/lib/tipos";
 import { traerPublica } from "@/lib/red-segura";
@@ -403,24 +404,21 @@ export function parrafosDe(html: string, clave: string[], max = 1400): string {
     )
     .filter((t) => t.length >= 40 && !/cookies|suscr[ií]bete|newsletter|todos los derechos|inicia sesi[oó]n/i.test(t));
 
-  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1+/g, "$1");
-  const puntos = (t: string) => clave.filter((w) => norm(t).includes(norm(w))).length;
-  // Los que nombran el tema, en el orden de la página; si ninguno, los primeros.
-  const buenos = clave.length ? bloques.filter((b) => puntos(b) > 0) : bloques;
-  const elegidos = (buenos.length ? buenos : bloques.slice(0, 4));
-
-  let out = "";
-  const vistos = new Set<string>();
-  for (const b of elegidos) {
-    if (vistos.has(b)) continue;
-    vistos.add(b);
-    if (out.length + b.length > max) {
-      if (!out) out = b.slice(0, max);
-      break;
+  // Sin palabras clave (leer una página entera), en el orden de la página.
+  const unicos = [...new Set(bloques)];
+  if (!clave.length) {
+    let out = "";
+    for (const b of unicos) {
+      if (out.length + b.length > max) {
+        if (!out) out = b.slice(0, max);
+        break;
+      }
+      out += (out ? "\n" : "") + b;
     }
-    out += (out ? "\n" : "") + b;
+    return out;
   }
-  return out;
+  // Con palabras clave, los párrafos que MÁS contestan (BM25, ver bm25.ts).
+  return mejoresBloques(unicos, clave, max).join("\n");
 }
 
 async function leerPagina(url: string, clave: string[], plazo: number): Promise<string> {
