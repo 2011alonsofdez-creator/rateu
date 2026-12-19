@@ -45,6 +45,7 @@ const MOTIVOS: { t: TKey; d: TKey }[] = [
 
 const DENTRO: { t: TKey; ej: TKey; d: TKey }[] = [
   { t: "land.chatT", ej: "land.chatEx", d: "land.chatD" },
+  { t: "land.estudioT", ej: "land.estudioEx", d: "land.estudioD" },
   { t: "land.paperworkT", ej: "land.paperworkEx", d: "land.paperworkD" },
   { t: "land.gistT", ej: "land.gistEx", d: "land.gistD" },
   { t: "land.codeT", ej: "land.codeEx", d: "land.codeD" },
@@ -256,8 +257,12 @@ export default function Landing() {
               {t("land.insideTitle")}
             </h2>
             <div className="mt-12 grid gap-5 md:grid-cols-2">
-              {DENTRO.map((s) => (
-                <div key={s.t} className="rounded-2xl border border-line bg-panel p-7">
+              {DENTRO.map((s, i) => (
+                <div
+                  key={s.t}
+                  // Si quedan impares, el último ocupa las dos columnas.
+                  className={`rounded-2xl border border-line bg-panel p-7 ${DENTRO.length % 2 && i === DENTRO.length - 1 ? "md:col-span-2" : ""}`}
+                >
                   <h3 className="text-[22px] font-bold">{t(s.t)}</h3>
                   <p className="mt-3 w-fit rounded-2xl bg-panel-hi px-4 py-2 text-[15px] font-semibold text-acento">
                     {t(s.ej)}

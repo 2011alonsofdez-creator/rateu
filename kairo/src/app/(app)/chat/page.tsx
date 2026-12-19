@@ -1566,6 +1566,7 @@ const KairoMessage = memo(function KairoMessage({
   pregunta?: string;
 }) {
   const { t, lang } = useUi();
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
   const [leyendo, setLeyendo] = useState(false);
   const texto = pick(m.content, lang);
@@ -1740,6 +1741,25 @@ const KairoMessage = memo(function KairoMessage({
             </>
           )}
           {!viva && texto.trim() && <DescargarRespuesta texto={texto} titulo={titulo} />}
+          {/* (19-12) Estudiar esta respuesta: se lleva a Estudio como apuntes
+              para hacer un test o tarjetas. Solo en respuestas con chicha. */}
+          {!viva && texto.length > 400 && (
+            <button
+              onClick={() => {
+                try {
+                  sessionStorage.setItem("kairo.estudio.nuevo", texto.slice(0, 30000));
+                } catch {
+                  /* sin almacenamiento: se abre Estudio vacío */
+                }
+                apuntar("estudiar_respuesta");
+                router.push("/estudio");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-[12px] text-muted transition hover:border-line-hi hover:text-fg"
+            >
+              <Birrete className="h-3.5 w-3.5" />
+              {lang === "es" ? "Estudiar esto" : "Study this"}
+            </button>
+          )}
           {hayVoz && (
             <button
               onClick={leer}

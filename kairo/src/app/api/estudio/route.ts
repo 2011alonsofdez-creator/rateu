@@ -4,9 +4,13 @@ import { CREDITOS } from "@/lib/ia/config";
 import { revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { estudiar, type Tipo } from "@/lib/ia/estudio";
 import { limpiarFallo } from "@/lib/ia/fallos";
+import { resumir, tipoDeUrl } from "@/lib/ia/gist";
+import { limpiaDeYoutube } from "@/lib/fichas";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+/* (19-12) 120 s: con un enlace (vídeo de YouTube o página) primero se
+   mira el enlace (Gist) y luego se hace el test. */
+export const maxDuration = 120;
 export const preferredRegion = "fra1";
 
 /* Modo estudio (17-12):
@@ -29,6 +33,19 @@ export async function POST(req: Request) {
   const tipo = TIPOS.find((t) => t === cuerpo?.tipo);
   if (!tipo) return fallo(400, "tipo");
   const escrito = typeof cuerpo?.texto === "string" ? cuerpo.texto.slice(0, 60000) : "";
+  /* UN ENLACE EN VEZ DE APUNTES (19-12): "https://youtu.be/…" de un vídeo
+     de clase, o una página. Se mira como en Gist (Gemini VE el vídeo) y lo
+     que sale son los apuntes. Solo si el texto es el enlace y poco más. */
+  const enlace = /^\s*(https?:\/\/\S+)\s*$/.exec(escrito)?.[1] ?? "";
+  const tipoEnlace = enlace ? tipoDeUrl(enlace) : null;
+  if (tipoEnlace) {
+    try {
+      const host = new URL(enlace).hostname.replace(/^(www|m|vm|vt)\./, "");
+      if (/^(tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/i.test(host)) return fallo(400, "red_social");
+    } catch {
+      /* lo valida tipoDeUrl */
+    }
+  }
   const archivos = revisarAdjuntos(cuerpo?.adjuntos);
   const texto = `${escrito}${archivos.texto}`.trim();
   if (texto.length < 3 && !archivos.adjuntos.length) return fallo(400, "vacio");
@@ -44,9 +61,25 @@ export async function POST(req: Request) {
   const coste = CREDITOS.normal;
   if (perfil.creditos + perfil.creditos_extra < coste) return fallo(402, "sin_creditos");
 
+  let apuntes = texto;
+  let plazo = 52_000;
+  if (tipoEnlace) {
+    const empezo = Date.now();
+    try {
+      const url = tipoEnlace === "video" ? limpiaDeYoutube(enlace) : enlace;
+      const { ficha } = await resumir(url, tipoEnlace, perfil.modo_edad, "es");
+      const puntos = ficha.puntos.map((p) => `- ${p.titulo ? `${p.titulo}: ` : ""}${p.texto}`).join("\n");
+      apuntes = `Apuntes sacados de ${tipoEnlace === "video" ? "un vídeo" : "una página"}: «${ficha.titulo}»${ficha.autor ? ` (${ficha.autor})` : ""}\n\n${ficha.resumen}\n\n${puntos}`.slice(0, 60000);
+    } catch (e) {
+      console.error("[kairo] estudio con enlace:", limpiarFallo(e).slice(0, 300));
+      return fallo(502, "enlace");
+    }
+    plazo = Math.max(30_000, 105_000 - (Date.now() - empezo));
+  }
+
   let hecho;
   try {
-    hecho = await estudiar(tipo, texto, archivos.adjuntos, perfil.modo_edad);
+    hecho = await estudiar(tipo, apuntes, archivos.adjuntos, perfil.modo_edad, plazo);
   } catch (e) {
     console.error("[kairo] estudio:", limpiarFallo(e).slice(0, 600));
     return fallo(e instanceof Error && e.message === "sin_modelo" ? 503 : 502, "no_ha_salido");

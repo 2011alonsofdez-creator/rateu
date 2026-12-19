@@ -46,6 +46,8 @@ const FALLOS: Record<string, { es: string; en: string }> = {
   demo: { es: "En la demo no se puede. Crea una cuenta gratis y pruébalo.", en: "Not available in the demo. Create a free account to try it." },
   sin_creditos: { es: "No te quedan créditos para esto.", en: "You don't have enough credits." },
   vacio: { es: "Pega tus apuntes, sube un archivo o escribe el tema.", en: "Paste your notes, upload a file or type the topic." },
+  enlace: { es: "No he podido ver ese enlace. Si es un vídeo de YouTube, tiene que ser público; si es una página, puede que no deje leerla.", en: "I couldn't open that link. YouTube videos must be public; some pages can't be read." },
+  red_social: { es: "Los vídeos de TikTok, Instagram o X no se pueden ver desde el enlace. Prueba con uno de YouTube o pega los apuntes.", en: "TikTok, Instagram or X videos can't be opened from a link. Try YouTube or paste your notes." },
   no_ha_salido: { es: "No ha salido bien esta vez. Vuelve a probar en un momento (no se te ha cobrado).", en: "It didn't work this time. Try again in a moment (you were not charged)." },
 };
 
@@ -108,7 +110,18 @@ export default function EstudioPage() {
   // Al entrar: el que pide la dirección, o lo último de esta pestaña; y la lista.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("id");
-    if (id && /^[0-9a-f-]{36}$/i.test(id)) void abrir(id);
+    // (19-12) Viene de "Estudiar esto" en el chat: esa respuesta son los apuntes.
+    let nuevo: string | null = null;
+    try {
+      nuevo = sessionStorage.getItem("kairo.estudio.nuevo");
+      /* Se borra un poco después, no al momento: la página puede montarse
+         dos veces al entrar y la segunda se quedaba sin los apuntes. */
+      if (nuevo) setTimeout(() => sessionStorage.removeItem("kairo.estudio.nuevo"), 3000);
+    } catch {
+      /* sin almacenamiento */
+    }
+    if (nuevo) setTexto(nuevo);
+    else if (id && /^[0-9a-f-]{36}$/i.test(id)) void abrir(id);
     else {
       try {
         const g = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null");
@@ -287,8 +300,8 @@ export default function EstudioPage() {
         </div>
         <p className="relative mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted">
           {es
-            ? "Tus apuntes convertidos en un test, tarjetas para memorizar o un esquema. En unos 20 segundos."
-            : "Your notes turned into a quiz, flashcards or an outline. In about 20 seconds."}
+            ? "Tus apuntes, un PDF, una foto de la pizarra o un vídeo de YouTube, convertidos en un test, tarjetas para memorizar o un esquema."
+            : "Your notes, a PDF, a photo of the board or a YouTube video, turned into a quiz, flashcards or an outline."}
         </p>
         <ol className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-faint">
           {(es ? ["Pon tus apuntes o el tema", "Elige cómo estudiar", "¡A por el examen!"] : ["Add your notes or topic", "Choose how to study", "Ace the exam!"]).map((paso, i) => (
@@ -313,7 +326,15 @@ export default function EstudioPage() {
           <p className="mt-4 text-[16px] font-semibold">
             {es ? `Preparando tu ${accion?.es[0].toLowerCase()}…` : `Preparing your ${accion?.en[0].toLowerCase()}…`}
           </p>
-          <FraseQueCambia frases={MIENTRAS[es ? "es" : "en"]} />
+          <FraseQueCambia
+            frases={
+              /^\s*https?:\/\/\S+\s*$/.test(texto)
+                ? es
+                  ? ["Abriendo el enlace…", "Viendo el vídeo entero (puede tardar un minuto)…", "Sacando los apuntes…", "Preparando las preguntas…"]
+                  : ["Opening the link…", "Watching the whole video (up to a minute)…", "Taking notes…", "Writing the questions…"]
+                : MIENTRAS[es ? "es" : "en"]
+            }
+          />
           <div className="mx-auto mt-5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line">
             <div className="kairo-estudio-barra h-full rounded-full" style={{ background: accion?.color ?? "var(--acento)" }} />
           </div>
@@ -338,7 +359,7 @@ export default function EstudioPage() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               rows={7}
-              placeholder={es ? "Pega aquí tus apuntes… o escribe solo el tema" : "Paste your notes here… or just type the topic"}
+              placeholder={es ? "Pega aquí tus apuntes, escribe el tema… o pega el enlace de un vídeo de YouTube" : "Paste your notes, type the topic… or paste a YouTube link"}
               className="block w-full resize-y rounded-t-3xl bg-transparent px-5 pt-5 pb-3 text-[15px] leading-relaxed outline-none placeholder:text-faint"
             />
             {adjuntos.length > 0 && (

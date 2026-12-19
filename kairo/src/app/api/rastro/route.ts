@@ -43,6 +43,8 @@ const EVENTOS = new Set([
   // Los pulgares de las respuestas: solo se cuenta el voto y el modo,
   // nunca la pregunta ni la respuesta.
   "respuesta_buena", "respuesta_mala",
+  // (19-12) "Estudiar esto" debajo de una respuesta.
+  "estudiar_respuesta",
 ]);
 
 /** Solo el dominio de donde viene, nunca el enlace entero. */
