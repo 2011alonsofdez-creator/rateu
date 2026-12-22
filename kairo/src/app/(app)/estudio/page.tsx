@@ -15,6 +15,7 @@ import { Tarjetas, Test } from "@/components/estudio/Juego";
 import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
 import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { RepasoDeHoy } from "@/components/estudio/Repaso";
+import { Examen as ModoExamen } from "@/components/estudio/Examen";
 import type { AlResponder } from "@/components/estudio/Juego";
 import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
@@ -129,6 +130,10 @@ export default function EstudioPage() {
     };
   }, [mandarCola]);
   const [esRepaso, setEsRepaso] = useState(false);
+  /* (22-12) Modo examen: el mismo test con cuenta atrás y nota al final.
+     Se vuelve a práctica con cada estudio nuevo. */
+  const [modoExamen, setModoExamen] = useState(false);
+  useEffect(() => setModoExamen(false), [vez]);
   const empezarRepaso = (r: Resultado) => {
     mandarCola();
     setResultado(r);
@@ -310,7 +315,40 @@ export default function EstudioPage() {
           <PanelCompartir key={idActual} id={idActual} titulo={resultado.titulo} tipo={resultado.tipo} es={es} onCerrar={() => setCompartiendo(false)} />
         )}
         <div className="mt-6">
-          {resultado.tipo === "test" && <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} onResponder={responder} />}
+          {resultado.tipo === "test" && (
+            <>
+              {/* Práctica (ves si aciertas al momento) o examen (cronometrado, nota al final) */}
+              <div className="mb-4 inline-flex rounded-xl border border-line bg-panel p-1" role="tablist" aria-label={es ? "Modo" : "Mode"}>
+                {([false, true] as const).map((ex) => (
+                  <button
+                    key={String(ex)}
+                    role="tab"
+                    aria-selected={modoExamen === ex}
+                    onClick={() => setModoExamen(ex)}
+                    className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition ${
+                      modoExamen === ex ? "bg-panel-hi text-fg shadow-sm" : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {ex
+                      ? es ? `Examen · ${resultado.preguntas.length} min` : `Exam · ${resultado.preguntas.length} min`
+                      : es ? "Práctica" : "Practice"}
+                  </button>
+                ))}
+              </div>
+              {modoExamen ? (
+                <ModoExamen
+                  key={`examen-${vez}`}
+                  preguntas={resultado.preguntas}
+                  es={es}
+                  onAcabar={acabarTest}
+                  onResponder={responder}
+                  onPracticar={() => setModoExamen(false)}
+                />
+              ) : (
+                <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} onResponder={responder} />
+              )}
+            </>
+          )}
           {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} onResponder={responder} />}
           {resultado.tipo === "esquema" && (
             <div className="rounded-2xl border border-line bg-panel p-5">
