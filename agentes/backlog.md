@@ -27,6 +27,37 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔴 Tus comprobadores no tienen `schedule`: los lanza el guardián, así que los tres días que faltó el guardián no vigiló nadie.** `[origen: radar 2026-12-22]` `[espera: dueño]`
+  **El trozo que no te espera**: medirlo, que es lo de hoy, y lanzar el que no
+  gasta. Escribir dos líneas de `cron:` en tus workflows **no es nuestro**: el
+  protocolo dice que `.github/workflows/` no lo tocan los agentes, se pide.
+
+  **Lo que he medido esta mañana**, en las veinte últimas ejecuciones de cada uno:
+
+  | Comprobador | `schedule` | Cómo arranca | Días sin correr |
+  |---|---|---|---|
+  | `probar-portada.yml` | **no** | `workflow_dispatch` a las **06:13** | — *(corrió hoy)* |
+  | `revisar.yml` | **no** | `workflow_dispatch` a las **06:13** | — *(corrió hoy)* |
+  | `probar-fichas.yml` | **no** | solo a mano | **17** *(último: 05-12)* |
+
+  Las 06:13 son la hora del guardián. O sea que **los lanza él**, y eso se ve en
+  los huecos: `probar-portada` y `revisar.yml` **no corrieron el 14-12, ni el
+  20-12, ni el 21-12**, que son exactamente los tres días que el guardián no se
+  ejecutó. **Tus vigilantes heredan nuestras averías.** El 20 y el 21 no solo
+  faltaron los partes: faltó la vigilancia, y por eso tu control diario estuvo
+  dos días en rojo sin que nadie lo viera.
+
+  **Lo que pido, y son dos líneas por archivo**: un `schedule` propio en
+  `probar-portada.yml` y en `revisar.yml`, a una hora que no dependa de nosotros.
+  Y un tercero en `probar-fichas.yml`, que es el más fácil de justificar: **no
+  gasta saldo** —solo llama a Wikipedia y a Wikidata, sin modelos— y cubre
+  justo el área que tocaron tus commits del 19-12.
+
+  **Y una cosa que sí he hecho hoy**: lanzar `probar-fichas` una vez (run 6), por
+  eso mismo, porque no cuesta nada. Resultado: **12 de 12 con ficha**, entre 0,6 y
+  1,5 s, *"es fiable temu"* incluida. Eso acota el rojo de tu control diario: la
+  capa de fichas está sana y lo que cambió es **el enrutado** de esa pregunta.
+
 - **🟡 La pregunta del resumen por capítulos se ha comido su margen: de los últimos cuatro exámenes, tres pasan de 45 s y uno no contestó.** `[origen: constructor 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy, que era medirlo. Los nueve tiempos
   están abajo, sacados de los logs de los runs 33 a 50 al alimentar el registro
@@ -203,7 +234,7 @@ cuenta solo puede bajar.
   correcto en esa pregunta, y un rojo que castiga la honradez es el que enseña a
   ignorar los rojos.
 
-- **🟡 El resumen por capítulos deja 4,2 s de margen el peor día.** `[origen: guardian 2026-12-19 · corregida el mismo día]` `[espera: dueño]`
+- **~~🟡 El resumen por capítulos deja 4,2 s de margen el peor día.~~ — SUPERADA el 22-12 por la de arriba, y la predicción se cumplió el mismo día.** Esta tarea acababa diciendo *«el día que un modelo tarde dos segundos más, vuelve la serie de antes»*. Pues fue **esa misma tarde**: el run 48 (19-12, 14:57) cerró con `ninguno` a los 48.001 ms. La serie completa de catorce medidas y lo que hay que decidir están en la tarea del **22-12**, arriba del todo. Se queda aquí sin borrar porque el aviso estaba bien dado. `[origen: guardian 2026-12-19 · superada 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: la vigilancia, que ya es nuestra —el guardián lee el tiempo de esta pregunta cada mañana y la serie está en el apartado 7 de `conocimiento/limites-y-cuotas.md`—. Subir el tope de la ruta o trocear el resumen es tuyo: es `maxDuration` y es `especialistas.ts`.
   **Primero la corrección, porque el titular de esta tarea era mío y estaba mal.**
   Escribí a las 06:30 *"29,2 → 37,6 → 45,8: tres puntos y subiendo"* y al mirar los
