@@ -14,9 +14,33 @@ type AlAcabar = (bien: number, total: number) => void;
 /** Cada respuesta, con su nota de 0 a 5 (para el repaso inteligente, SM-2). */
 export type AlResponder = (tipo: "test" | "tarjetas", contenido: Pregunta | Tarjeta, nota: number) => void;
 
-export function Test({ preguntas, es, onAcabar, onResponder }: { preguntas: Pregunta[]; es: boolean; onAcabar?: AlAcabar; onResponder?: AlResponder }) {
+/** Por dónde ibas (22-12): para "Seguir donde lo dejaste". */
+export type ProgresoTest = { elegidas: (number | null)[] };
+export type ProgresoTarjetas = { pendientes: number[]; sabidas: number; dudas: string[] };
+
+export function Test({
+  preguntas,
+  es,
+  onAcabar,
+  onResponder,
+  inicial,
+  onProgreso,
+}: {
+  preguntas: Pregunta[];
+  es: boolean;
+  onAcabar?: AlAcabar;
+  onResponder?: AlResponder;
+  inicial?: ProgresoTest;
+  onProgreso?: (p: ProgresoTest) => void;
+}) {
   const [lista, setLista] = useState(preguntas);
-  const [elegidas, setElegidas] = useState<(number | null)[]>(() => preguntas.map(() => null));
+  const [elegidas, setElegidas] = useState<(number | null)[]>(() =>
+    inicial?.elegidas?.length === preguntas.length ? inicial.elegidas : preguntas.map(() => null),
+  );
+  // Se guarda por dónde vas en la ronda entera (no en la de repetir falladas).
+  useEffect(() => {
+    if (lista === preguntas) onProgreso?.({ elegidas });
+  }, [elegidas, lista, preguntas, onProgreso]);
   const contestadas = elegidas.filter((e) => e !== null).length;
   const bien = elegidas.filter((e, i) => e === lista[i]?.correcta).length;
   const acabado = contestadas === lista.length;
@@ -124,14 +148,34 @@ export function Test({ preguntas, es, onAcabar, onResponder }: { preguntas: Preg
 
 /* ---------- Tarjetas ---------- */
 
-export function Tarjetas({ tarjetas, es, onAcabar, onResponder }: { tarjetas: Tarjeta[]; es: boolean; onAcabar?: AlAcabar; onResponder?: AlResponder }) {
+export function Tarjetas({
+  tarjetas,
+  es,
+  onAcabar,
+  onResponder,
+  inicial,
+  onProgreso,
+}: {
+  tarjetas: Tarjeta[];
+  es: boolean;
+  onAcabar?: AlAcabar;
+  onResponder?: AlResponder;
+  inicial?: ProgresoTarjetas;
+  onProgreso?: (p: ProgresoTarjetas) => void;
+}) {
   // La cola: las que no te sabes vuelven al final.
-  const [cola, setCola] = useState(tarjetas);
+  const [cola, setCola] = useState(() => {
+    const vuelven = (inicial?.pendientes ?? []).map((i) => tarjetas[i]).filter(Boolean);
+    return vuelven.length ? vuelven : tarjetas;
+  });
   const [vuelta, setVuelta] = useState(false);
-  const [sabidas, setSabidas] = useState(0);
+  const [sabidas, setSabidas] = useState(() => (inicial?.pendientes?.length ? inicial.sabidas ?? 0 : 0));
   const actual = cola[0];
   // Las que alguna vez dijiste "Repasar": esas no cuentan como sabidas a la primera.
-  const [dudas, setDudas] = useState<Set<string>>(() => new Set());
+  const [dudas, setDudas] = useState<Set<string>>(() => new Set(inicial?.pendientes?.length ? inicial.dudas ?? [] : []));
+  useEffect(() => {
+    onProgreso?.({ pendientes: cola.map((t) => tarjetas.indexOf(t)).filter((i) => i >= 0), sabidas, dudas: [...dudas] });
+  }, [cola, sabidas, dudas, tarjetas, onProgreso]);
   const avisado = useRef(false);
   useEffect(() => {
     if (actual) avisado.current = false;

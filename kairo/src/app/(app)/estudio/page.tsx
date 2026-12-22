@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { useCredits } from "@/lib/credits";
@@ -17,7 +17,7 @@ import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { RepasoDeHoy } from "@/components/estudio/Repaso";
 import { ExamenesProximos } from "@/components/estudio/ExamenesProximos";
 import { Examen as ModoExamen } from "@/components/estudio/Examen";
-import type { AlResponder } from "@/components/estudio/Juego";
+import type { AlResponder, ProgresoTarjetas, ProgresoTest } from "@/components/estudio/Juego";
 import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
@@ -55,6 +55,36 @@ const FALLOS: Record<string, { es: string; en: string }> = {
   red_social: { es: "Los vídeos de TikTok, Instagram o X no se pueden ver desde el enlace. Prueba con uno de YouTube o pega los apuntes.", en: "TikTok, Instagram or X videos can't be opened from a link. Try YouTube or paste your notes." },
   no_ha_salido: { es: "No ha salido bien esta vez. Vuelve a probar en un momento (no se te ha cobrado).", en: "It didn't work this time. Try again in a moment (you were not charged)." },
 };
+
+/* SEGUIR DONDE LO DEJASTE (22-12). Por dónde vas en el último estudio a
+   medias: qué has contestado en el test o qué tarjetas te quedan. Se guarda
+   en este navegador (se borra al cambiar de cuenta) y se quita al acabar. */
+const SEGUIR = "kairo.estudio.seguir";
+type Seguir = {
+  id: string;
+  titulo: string;
+  tipo: "test" | "tarjetas";
+  hechas: number;
+  total: number;
+  cuando: number;
+  estado: ProgresoTest | ProgresoTarjetas;
+};
+function leerSeguir(): Seguir | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(SEGUIR) ?? "null") as Seguir | null;
+    // Más de dos semanas: ya no vale la pena.
+    return s?.id && Date.now() - s.cuando < 14 * 86_400_000 ? s : null;
+  } catch {
+    return null;
+  }
+}
+function quitarSeguir(id?: string | null) {
+  try {
+    if (!id || leerSeguir()?.id === id) localStorage.removeItem(SEGUIR);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
 
 export default function EstudioPage() {
   const { lang } = useUi();
@@ -131,6 +161,41 @@ export default function EstudioPage() {
     };
   }, [mandarCola]);
   const [esRepaso, setEsRepaso] = useState(false);
+  const [seguir, setSeguir] = useState<Seguir | null>(null);
+  useEffect(() => setSeguir(leerSeguir()), [vez]);
+  // Lo que ya llevabas, si este es el estudio a medias (se lee al abrirlo).
+  const inicial = useMemo(() => {
+    const s = leerSeguir();
+    return s && s.id === idActual ? s.estado : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vez, idActual]);
+  const guardarPorDonde = useCallback(
+    (tipo: "test" | "tarjetas", estado: ProgresoTest | ProgresoTarjetas, hechas: number, total: number) => {
+      if (!idActual || esRepaso || !resultado) return;
+      try {
+        if (hechas <= 0 || hechas >= total) {
+          if (hechas >= total) quitarSeguir(idActual);
+          return;
+        }
+        const s: Seguir = { id: idActual, titulo: resultado.titulo, tipo, hechas, total, cuando: Date.now(), estado };
+        localStorage.setItem(SEGUIR, JSON.stringify(s));
+      } catch {
+        /* sin almacenamiento */
+      }
+    },
+    [idActual, esRepaso, resultado],
+  );
+  const progresoTest = useCallback(
+    (p: ProgresoTest) => guardarPorDonde("test", p, p.elegidas.filter((e) => e !== null).length, p.elegidas.length),
+    [guardarPorDonde],
+  );
+  const progresoTarjetas = useCallback(
+    (p: ProgresoTarjetas) => {
+      const total = resultado?.tipo === "tarjetas" ? resultado.tarjetas.length : 0;
+      guardarPorDonde("tarjetas", p, total - p.pendientes.length, total);
+    },
+    [guardarPorDonde, resultado],
+  );
   /* (22-12) "Prepararlo" en un examen del calendario: rellena la caja de
      apuntes con el examen y deja el cursor donde van los temas. */
   const cajaApuntes = useRef<HTMLTextAreaElement>(null);
@@ -192,6 +257,8 @@ export default function EstudioPage() {
 
   const borrar = async (id: string) => {
     setGuardados((l) => l.filter((g) => g.id !== id));
+    quitarSeguir(id);
+    setSeguir((x) => (x?.id === id ? null : x));
     await fetch(`/api/estudio?id=${id}`, { method: "DELETE" }).catch(() => null);
   };
 
@@ -360,11 +427,11 @@ export default function EstudioPage() {
                   onPracticar={() => setModoExamen(false)}
                 />
               ) : (
-                <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} onResponder={responder} />
+                <Test key={vez} preguntas={resultado.preguntas} es={es} onAcabar={acabarTest} onResponder={responder} inicial={inicial as ProgresoTest | undefined} onProgreso={progresoTest} />
               )}
             </>
           )}
-          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} onResponder={responder} />}
+          {resultado.tipo === "tarjetas" && <Tarjetas key={vez} tarjetas={resultado.tarjetas} es={es} onAcabar={acabarTarjetas} onResponder={responder} inicial={inicial as ProgresoTarjetas | undefined} onProgreso={progresoTarjetas} />}
           {resultado.tipo === "esquema" && (
             <div className="rounded-2xl border border-line bg-panel p-5">
               <Markdown text={resultado.esquema} />
@@ -436,6 +503,28 @@ export default function EstudioPage() {
         </ol>
       </div>
 
+      {/* Seguir donde lo dejaste: el último test o mazo a medias */}
+      {!trabajando && seguir && (
+        <button
+          onClick={() => abrir(seguir.id)}
+          disabled={abriendo}
+          className="mt-4 flex w-full items-center gap-3 rounded-3xl border border-acento/40 bg-panel p-4 text-left transition hover:bg-panel-hi disabled:opacity-60"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12.5px] font-semibold text-acento">{es ? "Seguir donde lo dejaste" : "Pick up where you left off"}</span>
+            <span className="block truncate text-[15px] font-medium">{seguir.titulo}</span>
+            <span className="block text-[12.5px] text-muted">
+              {seguir.tipo === "test"
+                ? es ? `${seguir.hechas} de ${seguir.total} contestadas` : `${seguir.hechas} of ${seguir.total} answered`
+                : es ? `${seguir.hechas} de ${seguir.total} tarjetas sabidas` : `${seguir.hechas} of ${seguir.total} cards known`}
+            </span>
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line">
+              <span className="block h-full rounded-full bg-acento" style={{ width: `${Math.round((seguir.hechas / seguir.total) * 100)}%` }} />
+            </span>
+          </span>
+          <Arrow className="h-4 w-4 shrink-0 text-faint" />
+        </button>
+      )}
       {!perfil.demo && !trabajando && <ExamenesProximos es={es} onPreparar={prepararExamen} />}
       {!perfil.demo && !trabajando && <ProgresoEstudio es={es} refrescar={apuntadas} />}
       {!perfil.demo && !trabajando && <RepasoDeHoy es={es} refrescar={apuntadas} onEmpezar={empezarRepaso} />}
