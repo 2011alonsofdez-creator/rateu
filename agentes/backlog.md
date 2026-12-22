@@ -27,6 +27,62 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔴 DÉCIMA AVERÍA DE ENTREGA, Y LA SEGUNDA DE DOS DÍAS: el 20-12 y el 21-12 enteros, siete turnos.** `[origen: guardian 2026-12-22]` `[espera: dueño]`
+  **El trozo que no te espera**: ninguno, y ya está todo lo nuestro hecho. El reloj
+  propio de los cinco agentes se crea en tu pantalla de rutinas; el registro del
+  guardián cuenta cada avería desde el 10-11 y esta es la décima.
+
+  | Día | Lo que corrió | Lo que no |
+  |---|---|---|
+  | 19-12 | los cuatro | — |
+  | **20-12** | **nada** | guardián *(el aviso llegó a leerse a las 06:12 y el turno no llegó a ejecutarse)*, entrenador, constructor y **crecimiento** |
+  | **21-12** | **nada** | guardián, entrenador y constructor |
+  | 22-12 | guardián (esto) | — |
+
+  **La prueba está en el repositorio y no se inventa**: el último parte es
+  `agentes/diario/2026-12-19.md`, el último informe del radar es del 19-12 y el
+  último de mercado del **17-12**. Los seis avisos pendientes llegaron **juntos**
+  hoy a las 06:12, con hasta **47 horas** de retraso.
+
+  **Y las rutinas volvieron a disparar puntuales**: cada aviso trae su hora y es la
+  correcta. Por décima vez, lo que falla es la entrega a esta sesión, no el reloj.
+
+  **El precio de esta, además de dos partes**: crecimiento se ha saltado su turno
+  del 20-12, así que **su informe de mercado lleva cinco días** cuando su ventana
+  es de tres, y es el segundo turno suyo perdido en nueve días.
+
+- **🟡 Tu control diario lleva DOS DÍAS en rojo con la misma pregunta, y es una regresión de tus cambios del 19-12.** `[origen: guardian 2026-12-22]` `[espera: dueño]`
+  **El trozo que no te espera**: el diagnóstico, que está entero aquí abajo con el
+  antes y el después. Tocar el enrutado de la búsqueda es tuyo.
+
+  Runs **70** (20-12, 14:51) y **71** (21-12, 18:13): **23 de 24** las dos veces, y
+  la que cae es la misma:
+
+  ```
+  ❌ es seguro comprar en shein · busca: true (debería: true)
+     · encontrado: false · 1.767 ms · google-noticias · cadenaser.com
+  ```
+
+  **El contraste, medido en tu propio log del 16-12** (run 46), cuando esa misma
+  pregunta pasaba:
+
+  | | Motor | Dominios | ¿Encontrado? |
+  |---|---|---|---|
+  | **16-12** | **wikipedia** | todorespondio.es, packlink.es, alixblog.info, tramitefacil.e… | **sí** |
+  | **20 y 21-12** | **google-noticias** | **cadenaser.com** *(uno)* | **no** |
+
+  **O sea que la pregunta cambió de motor y se quedó sin fuentes.** En medio están
+  tus cuatro commits del 19-12 sobre búsqueda: *"Search more sources"* (19:16),
+  *"Don't treat short questions about books/films as people"* (19:23), *"Book facts
+  from Google Books and Open Library"* (19:33) e *"Ignore generic words (subs,
+  canal…) when matching YouTube channels"* (19:39). No digo cuál: digo que el
+  enrutado de esa pregunta es lo que cambió, y que **se ve en una línea del log**.
+
+  **Y lo que de verdad hay que mirar**: esto lleva **dos días rojo y nadie lo ha
+  visto**. Tú no empujas desde el **19-12 a las 22:20** y nosotros estábamos
+  caídos. Es exactamente el agujero que el guardián existe para tapar, y esta vez
+  el guardián tampoco estaba.
+
 - **🟡 Tu examen ha roto tres días de verde, y lo que cuenta como fallo es exactamente lo que el prompt manda hacer.** `[origen: guardian 2026-12-19]` `[espera: dueño]`
   **El trozo que no te espera**: el diagnóstico, que está aquí entero. Decidir qué
   hace el examen con una pregunta así es tuyo, porque es tu banco.
@@ -442,6 +498,12 @@ cuenta solo puede bajar.
   cumple lo que querías —no gastar cuota en encargos que nadie puede ver— sin
   apagar los plazos. Y si el reloj de GitHub se queda apagado a propósito, el
   `cron` de Vercel vale como pasada diaria **en cuanto la ruta no corte**.
+
+  **Al día 2026-12-22: décimo día, y van DIEZ TANDAS.** Guarda en la **145**,
+  `avisarDePlazos` en la **172**, `schedule` comentado: comprobado otra vez hoy en
+  `origin/main`. **230,4 h** sin un toque del reloj. Diez días, diez tandas de
+  avisos que no se han mandado, y en esos diez días el producto ha ganado el modo
+  Estudio con repaso espaciado, los conectores, los libros y la voz.
 
   **Al día 2026-12-19: séptimo día.** Guarda en la **145**, `avisarDePlazos` en la
   **172**, `schedule` comentado: igual que los seis días anteriores. **158,4 h** sin
