@@ -96,6 +96,73 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-22 — Casos límite (área 4): tres sitios donde lo de esta semana puede romper, y uno ya rompió
+
+**Qué cambié**: nada del prompt. Archivo nuevo,
+`agentes/ia/ejemplos/2026-12-22-limite-libros-repasos-y-la-voz.md`, 131 líneas,
+con tres casos de lo que nació el 19-12. Los tres salen de su código o de sus
+commits; ninguno de imaginar.
+
+| # | El caso | De dónde sale |
+|---|---|---|
+| 1 | un libro que no está en Google Books **ni** en Open Library | el comentario de cabecera de su `lib/ia/libros.ts`, que cuenta el fallo original |
+| 2 | un repaso espaciado programado en un calendario **que ya no está conectado** | `62aebb3` (SM-2) + `bfd3959` (los repasos van al calendario) |
+| 3 | lo que la voz **no debe leer nunca** en voz alta | su propio arreglo `360b731` del 19-12 |
+
+**El caso 1 ya pasó y él ya lo arregló**, y eso es lo que lo hace útil: su
+comentario dice que *"contestó que era de Elvira Sastre y se inventó el argumento
+… es de Rosa Huertas"*. El arreglo son las dos bases abiertas **y** una regla
+nueva en el prompt de producción. Lo que queda de caso límite es lo que las dos
+bases **no tienen**: la editorial pequeña, el autopublicado y la lectura de clase
+en otra lengua con el ISBN mal puesto. Y la variante que la regla ya cubre pero
+conviene tener escrita: ***"creo que es de X, pero no lo puedo confirmar"* es
+inventar con permiso**.
+
+**Y una cosa de ese caso que es para la fusión, no para él**: esa regla **está en
+`main` y no está en esta rama** —`grep` de su frase en la rama: **0**—. Así que el
+banco de pruebas de aquí no la mide, y el día del merge hay que conservarla. Lo
+dejo escrito en el caso.
+
+**El caso 2 es el que más me preocupa, y por un motivo concreto: falla en
+silencio y del lado bueno de la cara.** La persona vio la tarjeta, pulsó el botón
+y ya tiene la sensación de que el repaso está puesto. Si después desconecta
+Google, **los repasos ya creados se quedan y los siguientes no se crean**, y eso
+no se lo cuenta nadie. El caso pide tres cosas, y las tres son pequeñas: decirlo
+**al desconectar**, no callar cuando la creación falle —el conector **ya sabe
+distinguir** ese caso: `agendaPara` devuelve *"está conectado pero el permiso ya
+no vale"*— y no dar por hecho lo que no se ha escrito. Va al backlog.
+
+**El caso 3 nació de un fallo suyo de esta misma semana**, y por eso la clase de
+error está demostrada: el 19-12 a las 19:15 quitó el guion de la voz porque **las
+«director's notes» se leían a veces en voz alta** (29 líneas fuera, 8 dentro). Una
+vez visto, se ve dónde más puede pasar, y el caso lo lista: el bloque de
+resultados de búsqueda, el prompt, la nota de un repaso y los `[AVISO PARA KAIRO]`
+del buscador. Con una prueba que se puede hacer cualquier día: **pedir que lea en
+voz alta una respuesta que haya venido con búsqueda y comprobar que en el audio no
+suena ni un dominio**.
+
+**Cómo lo comprobé**:
+- Cada afirmación contra el archivo o el commit que la sostiene: el comentario de
+  `libros.ts`, la regla de `main` (líneas 324-331 de su `prompt.ts`), el `grep` que
+  da 0 en esta rama, el diff de `360b731` (8 líneas por 29) y el mensaje de
+  `agendaPara` sobre el permiso caducado.
+- **Lo que no he comprobado, y va dicho en el propio caso**: qué hace hoy Estudio
+  cuando la creación del repaso falla. No lo he leído entero, así que el caso pide
+  la conducta **sin afirmar** cuál es la de ahora.
+
+**Qué necesito del dueño**: lo del caso 2, que está en el backlog y es suyo porque
+es Estudio y es el conector.
+
+**Lo que vi de paso**:
+- **Su examen volvió al verde** los días 20 y 21 (17 de 17 + Gist), pero **su
+  control diario lleva dos días en rojo** con la pregunta de Shein. Lo ha puesto el
+  guardián de hoy; lo anoto aquí porque es de mi área: cuando la búsqueda deja de
+  traer fuentes, lo que debe pasar es exactamente lo del caso 1 —decir que no se ha
+  encontrado—, y eso **es lo que Kairo hizo** en el examen del 18-12 y el examen lo
+  contó como fallo. La misma conducta, premiada en un sitio y castigada en otro.
+- Van **dos días sin entrenador** (20 y 21-12), la décima avería de entrega. La
+  rotación sigue donde estaba: hoy tocaba el área 4 y es la que se ha hecho.
+
 ### 2026-12-19 — Conocimiento (área 3): el archivo de cuotas estaba escrito para un mundo que se acabó el 15-12, y de paso corrijo al guardián de esta mañana (que era yo)
 
 **Qué cambié**: `agentes/ia/conocimiento/limites-y-cuotas.md`. Un **apartado 9**

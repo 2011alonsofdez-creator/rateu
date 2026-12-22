@@ -27,6 +27,35 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Si alguien desconecta Google, sus repasos espaciados dejan de programarse y nadie se lo dice.** `[origen: entrenador 2026-12-22]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy. El caso está escrito con la conducta
+  que hace falta (`agentes/ia/ejemplos/2026-12-22-limite-libros-repasos-y-la-voz.md`,
+  caso 2) y con el material que ya existe para decirlo bien. Tocar Estudio y el
+  conector es tuyo.
+
+  **Por qué es el caso que más preocupa de los tres de hoy**: falla **en silencio y
+  del lado bueno de la cara**. La persona vio la tarjeta del repaso, pulsó el botón
+  y se queda con que *"está puesto"*. Si luego desconecta Google —desde Conectores o
+  desde su propia cuenta—, **los repasos ya creados se quedan en el calendario y los
+  siguientes no se crean**. Un repaso espaciado sin los siguientes no es un repaso
+  espaciado: es un evento suelto.
+
+  **Tres cosas, las tres pequeñas**:
+
+  1. **Al desconectar, decirlo en esa pantalla**: *"tienes N repasos programados;
+     los que ya están se quedan, pero no se van a crear los siguientes"*. Es una
+     frase, y es el momento en que la persona está mirando.
+  2. **Si la creación falla porque el permiso ya no vale, no callar.** El material
+     ya existe: `agendaPara` distingue ese caso y devuelve *"Google Calendar está
+     conectado pero el permiso ya no vale (quizá se quitó en la cuenta de
+     Google)"*.
+  3. **No dar por hecho lo que no se ha escrito**: si falla, la respuesta dice que
+     no ha podido y por qué, nunca *"te lo he apuntado"*.
+
+  **Lo que no he comprobado y por eso el caso no afirma nada de la conducta de
+  hoy**: qué hace Estudio ahora mismo cuando esa creación falla. No he leído el
+  módulo entero.
+
 - **🔴 DÉCIMA AVERÍA DE ENTREGA, Y LA SEGUNDA DE DOS DÍAS: el 20-12 y el 21-12 enteros, siete turnos.** `[origen: guardian 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: ninguno, y ya está todo lo nuestro hecho. El reloj
   propio de los cinco agentes se crea en tu pantalla de rutinas; el registro del
