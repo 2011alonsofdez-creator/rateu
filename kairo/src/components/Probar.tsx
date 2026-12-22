@@ -162,7 +162,7 @@ export function Probar() {
               onClick={() => void mandar(texto)}
               disabled={!texto.trim() || pensando || agotado}
               aria-label={t("app.send")}
-              className="brand-grad grid h-7 w-7 shrink-0 place-items-center rounded-lg text-on-accent transition enabled:hover:opacity-90 disabled:opacity-40"
+              className="brand-grad grid h-9 w-9 shrink-0 place-items-center rounded-lg text-on-accent transition enabled:hover:opacity-90 disabled:opacity-40"
             >
               <Arrow className="h-3.5 w-3.5" />
             </button>

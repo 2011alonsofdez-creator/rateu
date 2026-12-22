@@ -1317,8 +1317,14 @@ function Chat() {
  
                 Cinco columnas en el ordenador y tres en el móvil: con
                 dos, la quinta se queda sola colgando a un lado. */}
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {CARDS.filter((c) => { const sec = c.href ? seccionDeRuta(c.href) : null; return !sec || seccionVisible(sec); }).map((c) => {
+            {(() => {
+              const visibles = CARDS.filter((c) => { const sec = c.href ? seccionDeRuta(c.href) : null; return !sec || seccionVisible(sec); });
+              /* (22-12) Con cuatro, dos y dos en el móvil (con tres
+                 columnas la cuarta se quedaba sola debajo). */
+              const columnas = visibles.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5";
+              return (
+            <div className={`mt-3 grid ${columnas} gap-2`}>
+              {visibles.map((c) => {
                 const Icon = c.icon;
                 const inner = (
                   <>
@@ -1345,6 +1351,8 @@ function Chat() {
                 );
               })}
             </div>
+              );
+            })()}
           </div>
         </div>
       )}

@@ -560,13 +560,18 @@ function Fila({
       <button
         onClick={onMarcar}
         aria-label={p.estado === "hecho" ? t("paper.isDone") : t("paper.markDone")}
-        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition ${
-          p.estado === "hecho"
-            ? "border-green bg-green text-bg"
-            : "border-line-hi text-transparent hover:border-green"
-        }`}
+        // (22-12) La zona que se toca, de 44 px; el círculo sigue igual de discreto.
+        className="group/hecho -m-2.5 grid h-11 w-11 shrink-0 place-items-center"
       >
-        <Check className="h-3.5 w-3.5" />
+        <span
+          className={`grid h-6 w-6 place-items-center rounded-full border transition ${
+            p.estado === "hecho"
+              ? "border-green bg-green text-bg"
+              : "border-line-hi text-transparent group-hover/hecho:border-green"
+          }`}
+        >
+          <Check className="h-3.5 w-3.5" />
+        </span>
       </button>
 
       <button onClick={onAbrir} className="min-w-0 flex-1 text-left">
