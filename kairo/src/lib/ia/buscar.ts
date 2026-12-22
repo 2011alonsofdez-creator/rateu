@@ -219,8 +219,18 @@ async function buscarHechosAhora(
   const sobreEntidad =
     conWiki ||
     sobreAlguien ||
+    // (22-12) "es seguro comprar en shein": de compras y tiendas también (antes solo si era corta).
+    DE_EMPRESA.test(consulta) ||
     /(empresa|marca|compa[nñ]ia|multinacional|tienda|cadena|grupo|fundador|fund[oó]|due[nñ]o|propietari|ceo|sede|factura|empleados|trabajadores|acciones|bolsa|cotiza|edad|mide|altura|naci[oó]|pareja|novi[oa]|casad[oa]|hijos|patrimonio|equipo|canciones|pel[ií]culas|series|discos|goles|t[ií]tulos)/i.test(consulta);
-  const nombre = nombreDeEntidad(seguimiento ? `${anterior} ${pregunta}` : pregunta);
+  const nombreBruto = nombreDeEntidad(seguimiento ? `${anterior} ${pregunta}` : pregunta);
+  /* Sin las palabras de comprar ("seguro comprar shein" → "shein"): si no,
+     Wikipedia busca "seguro comprar shein" y no trae la tienda. */
+  const nombre =
+    nombreBruto
+      .split(" ")
+      .filter((w) => !DE_EMPRESA.test(w))
+      .join(" ")
+      .trim() || nombreBruto;
   const ficha: Promise<{ ficha: Ficha; titulo: string } | null> =
     sobreEntidad && nombre
       ? entidadDe(
