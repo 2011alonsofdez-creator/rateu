@@ -1667,7 +1667,7 @@ const KairoMessage = memo(function KairoMessage({
   };
 
   return (
-    <div className="flex gap-3">
+    <div className="group/respuesta flex gap-3">
       <Marca className="mt-0.5 h-8 w-8 shrink-0" animada={viva} />
 
       <div className="min-w-0 flex-1">
@@ -1731,7 +1731,14 @@ const KairoMessage = memo(function KairoMessage({
             respuesta se quedaba enterrada debajo de ellos. Ahora son iconos
             sueltos, sin caja, que dicen lo que hacen al pasar por encima;
             y el modelo, en gris, al final. */}
-        <div className="mt-2 -ml-1.5 flex flex-wrap items-center gap-0.5">
+        {/* Los iconos de las respuestas viejas salen al pasar el ratón (o al
+            llegar con el teclado); los de la última, siempre. En pantallas
+            táctiles no hay "pasar por encima": allí se ven siempre. */}
+        <div
+          className={`mt-2 -ml-1.5 flex flex-wrap items-center gap-0.5 transition-opacity duration-150 ${
+            onRegenerar ? "" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/respuesta:opacity-100 focus-within:!opacity-100"
+          }`}
+        >
           <button onClick={copy} title={copied ? t("app.copied") : t("app.copy")} aria-label={t("app.copy")} className={ICONO}>
             {copied ? <Check className="h-[15px] w-[15px] text-green" /> : <Copy className="h-[15px] w-[15px]" />}
           </button>
