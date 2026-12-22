@@ -216,6 +216,34 @@ const PENSAR: RegExp[] = [
   palabra("(explicame|explica(me)? (que|como|por que)|que significa|que diferencia hay|en que consiste|como funciona (el|la|un|una) (cuerpo|corazon|motor|fotosintesis|celula|atomo|cerebro))"),
 ];
 
+/* LO DE CLASE NO SE BUSCA (22-12).
+ *
+ * "qué es la fotosíntesis", "q es el mcm y el mcd", "diferencia entre
+ * mitosis y meiosis", "explícame la segunda guerra mundial pa un examen":
+ * caían en "duda" y, con Gemini sin cuota (casi todas las tardes), en la
+ * duda se buscaba. Eran varios segundos de espera para traer de internet
+ * lo que está en cualquier libro de texto y no cambia. Si la pregunta es de
+ * un tema de clase y nada dice que haga falta un dato de hoy (eso se mira
+ * antes: "hoy", "precio", "noticias de", un año reciente…), se contesta
+ * sin buscar. */
+const DE_CLASE: RegExp[] = [
+  palabra(
+    "(fotosintesis|respiracion celular|celulas?|mitosis|meiosis|adn|arn|genes|genetica|mendel|evolucion de las especies|seleccion natural|ecosistemas?|cadena trofica|" +
+      "sistema (solar|digestivo|nervioso|circulatorio|respiratorio|inmune|endocrino|oseo|muscular)|aparato (digestivo|respiratorio|circulatorio|excretor|reproductor)|" +
+      "atomos?|moleculas?|tabla periodica|enlace (ionico|covalente|metalico)|reaccion(es)? quimicas?|ley(es)? de (newton|ohm|kepler)|gravedad|energia (cinetica|potencial|mecanica)|" +
+      "movimiento rectilineo|aceleracion|densidad|presion atmosferica|ciclo del agua|placas tectonicas|estados de la materia|" +
+      "ecuacion(es)? de (primer|segundo|1º|2º|1er|2do)|ecuacion(es)? de (1|2)(º|o)? grado|sistemas? de ecuaciones|inecuacion(es)?|fracciones|mcm|mcd|minimo comun multiplo|maximo comun divisor|" +
+      "teorema de (pitagoras|tales)|trigonometria|seno y coseno|derivadas?|integrales|logaritmos?|numeros (primos|enteros|racionales|reales)|potencias|raices cuadradas|" +
+      "revolucion (francesa|industrial|rusa)|primera guerra mundial|segunda guerra mundial|guerra fria|edad media|feudalismo|renacimiento|ilustracion|reyes catolicos|imperio romano|antiguo egipto|prehistoria|" +
+      "romanticismo|realismo literario|barroco|generacion del (27|98)|figuras literarias|metafora|sujeto y predicado|analisis sintactico|oracion(es)? (subordinadas?|compuestas?|simples?)|" +
+      "present perfect|past simple|condicionales en ingles|verbos irregulares|" +
+      "platon|aristoteles|descartes|kant|oferta y demanda|" +
+      "repeticion espaciada|tecnica feynman|tecnica pomodoro|comentario de texto|mapa conceptual)",
+  ),
+  // Dicho de frente que es para clase: "pa un examen", "pa clase", "de 4º de la eso".
+  palabra("((pa|para) (un |el )?(examen|control|clase)|(\\d|primero|segundo|tercero|cuarto)(º|o)? de la eso|de bachillerato)"),
+];
+
 export type Veredicto = "si" | "no" | "duda";
 
 /** Lo que dicen las reglas: buscar, no buscar, o no está claro (y
@@ -330,6 +358,7 @@ export function veredicto(pregunta: string, hoy = new Date()): Veredicto {
   if (!llevaAnioViejo(texto, hoy) && DEBILES.some((re) => re.test(texto))) return "si";
 
   if (PENSAR.some((re) => re.test(texto))) return "no";
+  if (DE_CLASE.some((re) => re.test(texto))) return "no";
   return "duda";
 }
 

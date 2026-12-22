@@ -60,6 +60,10 @@ const CONTROLES: Control[] = [
   { pregunta: "5x5", busca: false },
   { pregunta: "como se dice perro en ingles", busca: false },
   { pregunta: "q dia es hoy", busca: false },
+  // (22-12) Lo de clase no se busca: está en cualquier libro y no cambia.
+  { pregunta: "que es la fotosintesis", busca: false },
+  { pregunta: "diferencia entre mitosis y meiosis pa bio", busca: false },
+  { pregunta: "explicame la segunda guerra mundial pa un examen de 4º de la eso", busca: false },
 ];
 
 function igual(a: string, b: string): boolean {
