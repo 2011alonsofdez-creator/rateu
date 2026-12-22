@@ -1398,6 +1398,11 @@ function paraLeer(md: string) {
  * ahora la única salida era volver a escribirla entera debajo y dejar
  * la conversación con las dos. Ahora se edita y se pregunta otra vez
  * desde ahí. */
+/** Editar y copiar tu mensaje: ocultos hasta pasar el ratón (o llegar con
+ *  el teclado); donde no hay ratón, siempre a la vista. */
+const ICONO_MENSAJE =
+  "mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-70 transition hover:bg-panel-hi hover:text-fg hover:opacity-100 focus-visible:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100";
+
 function UserMessage({
   m,
   puedeEditar,
@@ -1495,9 +1500,9 @@ function UserMessage({
           onClick={abrir}
           title={t("app.edit")}
           aria-label={t("app.edit")}
-          /* Siempre a la vista, discreto: en el escritorio antes solo
-             aparecía al pasar el ratón y nadie sabía que se podía editar. */
-          className="mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-70 transition hover:bg-panel-hi hover:text-fg hover:opacity-100 focus-visible:opacity-100 sm:opacity-50 sm:group-hover:opacity-100"
+          /* (22-12) Como copiar y los iconos de las respuestas: sale al pasar
+             el ratón por tu mensaje. En pantallas táctiles, siempre. */
+          className={ICONO_MENSAJE}
         >
           <Pencil className="h-3.5 w-3.5" />
         </button>
@@ -1509,7 +1514,7 @@ function UserMessage({
           aria-label={t("app.copy")}
           /* Como en el resto de chats: aparece al pasar el ratón por
              encima del mensaje; en el móvil, siempre a la vista. */
-          className="mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-faint opacity-70 transition hover:bg-panel-hi hover:text-fg hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          className={ICONO_MENSAJE}
         >
           {copiado ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         </button>
