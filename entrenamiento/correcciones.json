@@ -345,5 +345,15 @@
  {
   "pregunta": "dime 3 libros que ganaron el premio planeta en 2026",
   "borrar": true
+ },
+ {
+  "pregunta": "q es la tecnica feynman y como la uso pa un examen",
+  "buscar": "rehén tu explicación",
+  "cambiar": "rehaz tu explicación"
+ },
+ {
+  "pregunta": "como me organizo pa estudiar 3 examenes en una semana",
+  "buscar": "la primera que rintas",
+  "cambiar": "la primera que tengas"
  }
 ]
