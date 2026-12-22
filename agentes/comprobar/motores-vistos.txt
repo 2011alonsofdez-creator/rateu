@@ -127,3 +127,164 @@
 # tope del proveedor. Es la primera vez que el techo de la capa gratuita se
 # ve **en el examen** y no en un calculo: el 09-12 se escribio que *"los 10 $
 # son el suelo del producto"*; hoy el suelo ha hecho ruido.
+
+
+# --- 22-12: se ponen al día DOCE DÍAS de hueco (runs 33 a 50) -----------
+#
+# El registro se quedó en el run 32 (10-12). Desde entonces el examen ha
+# corrido **dieciocho veces** y este archivo contestaba con la foto de la
+# época anterior: justo la semana en la que el motor que contesta cambió de
+# categoría. Leídos los dieciocho logs con `gh api` (jobs/<id>/logs) y
+# contada una línea por run y nivel. Las 78 líneas de abajo son eso.
+#
+# Un aviso de método, porque cambia lo que las líneas prueban: **los runs
+# 38, 39, 40 y 41 llevaban el modelo FORZADO**. Son cuatro carreras
+# lanzadas a mano en el mismo minuto (15-12, 17:32), cada una con su
+# `MODELO:` en el log —Claude Haiku 5.5, GPT-6 Luna, DeepSeek V4.1 Flash y
+# Qwen 3.8 Flash—: el dueño estaba eligiendo con quién se quedaba. Un
+# modelo forzado que contesta sigue siendo prueba de que la clave alcanza y
+# de que funciona; lo que no prueba es que **esté en la cadena hoy**. De
+# esos cuatro, los dos descartados están dichos en su propio código
+# (`proveedores.ts`: *"Descartados: GPT-6 Luna (se inventó la ordenanza) y
+# DeepSeek V4.1 Flash (dijo algo falso de las elecciones)"*).
+
+2026-12-11  examen run 33 (02:34)  fast    nvidia/nemotron-3.5-super-vl:free             extra  11
+2026-12-11  examen run 33 (02:34)  normal  nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-11  examen run 33 (02:34)  gist    nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-11  examen run 33 (02:34)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-12  examen run 34 (02:25)  fast    nvidia/nemotron-3.5-super-vl:free             extra  11
+2026-12-12  examen run 34 (02:25)  normal  nvidia/nemotron-3.5-super-vl:free             extra  2
+2026-12-12  examen run 34 (02:25)  gist    nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-12  examen run 34 (02:25)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-13  examen run 35 (01:07)  fast    nvidia/nemotron-3.5-super-vl:free             extra  11
+2026-12-13  examen run 35 (01:07)  normal  nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-13  examen run 35 (01:07)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-14  examen run 36 (00:50)  fast    nvidia/nemotron-3.5-lightning:free            extra  1
+2026-12-14  examen run 36 (00:50)  fast    nvidia/nemotron-3.5-super-vl:free             extra  10
+2026-12-14  examen run 36 (00:50)  normal  nvidia/nemotron-3.5-lightning:free            extra  1
+2026-12-14  examen run 36 (00:50)  normal  nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-14  examen run 36 (00:50)  gist    nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-14  examen run 36 (00:50)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 37 (06:34)  fast    nvidia/nemotron-3.5-super-vl:free             extra  11
+2026-12-15  examen run 37 (06:34)  normal  nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-15  examen run 37 (06:34)  gist    nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-15  examen run 37 (06:34)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 38 (17:32)  fast    anthropic/claude-haiku-5.5                    extra  11
+2026-12-15  examen run 38 (17:32)  normal  anthropic/claude-haiku-5.5                    extra  2
+2026-12-15  examen run 38 (17:32)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 39 (17:32)  fast    openai/gpt-6-luna                             extra  11
+2026-12-15  examen run 39 (17:32)  normal  openai/gpt-6-luna                             extra  2
+2026-12-15  examen run 39 (17:32)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 40 (17:32)  fast    deepseek/deepseek-v4.1-flash                  extra  11
+2026-12-15  examen run 40 (17:32)  normal  deepseek/deepseek-v4.1-flash                  extra  2
+2026-12-15  examen run 40 (17:32)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 41 (17:32)  fast    qwen/qwen3.8-flash                            extra  11
+2026-12-15  examen run 41 (17:32)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-15  examen run 41 (17:32)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-15  examen run 42 (17:36)  fast    qwen/qwen3.8-flash                            extra  11
+2026-12-15  examen run 42 (17:36)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-15  examen run 42 (17:36)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-15  examen run 42 (17:36)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-16  examen run 43 (04:17)  fast    qwen/qwen3.8-flash                            extra  11
+2026-12-16  examen run 43 (04:17)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-16  examen run 43 (04:17)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-16  examen run 43 (04:17)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-16  examen run 44 (18:04)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-16  examen run 44 (18:04)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-16  examen run 44 (18:04)  forja   anthropic/claude-sonnet-5.5                   extra  1
+2026-12-16  examen run 44 (18:04)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-16  examen run 44 (18:04)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-16  examen run 45 (19:25)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-16  examen run 45 (19:25)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-16  examen run 45 (19:25)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-16  examen run 45 (19:25)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-16  examen run 45 (19:25)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-17  examen run 46 (15:46)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-17  examen run 46 (15:46)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-17  examen run 46 (15:46)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-17  examen run 46 (15:46)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-17  examen run 46 (15:46)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-18  examen run 47 (15:43)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-18  examen run 47 (15:43)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-18  examen run 47 (15:43)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-18  examen run 47 (15:43)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-18  examen run 47 (15:43)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-19  examen run 48 (14:57)  fast    anthropic/claude-haiku-5.5                    extra  1
+2026-12-19  examen run 48 (14:57)  fast    qwen/qwen3.8-flash                            extra  12
+2026-12-19  examen run 48 (14:57)  normal  qwen/qwen3.8-flash                            extra  1
+2026-12-19  examen run 48 (14:57)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-19  examen run 48 (14:57)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-19  examen run 48 (14:57)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-20  examen run 49 (15:13)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-20  examen run 49 (15:13)  normal  nvidia/nemotron-3.5-super-vl:free             extra  1
+2026-12-20  examen run 49 (15:13)  normal  qwen/qwen3.8-flash                            extra  1
+2026-12-20  examen run 49 (15:13)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-20  examen run 49 (15:13)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-20  examen run 49 (15:13)  fast    calculadora (no es un modelo)                 kairo  1
+2026-12-21  examen run 50 (18:53)  fast    qwen/qwen3.8-flash                            extra  13
+2026-12-21  examen run 50 (18:53)  normal  qwen/qwen3.8-flash                            extra  2
+2026-12-21  examen run 50 (18:53)  forja   qwen/qwen3.8-flash                            extra  1
+2026-12-21  examen run 50 (18:53)  gist    qwen/qwen3.8-flash                            extra  1
+2026-12-21  examen run 50 (18:53)  fast    calculadora (no es un modelo)                 kairo  1
+
+# LO QUE ENSEÑAN LOS DOCE DÍAS QUE FALTABAN
+#
+# **1. Por primera vez se ve contestar a Claude y a GPT.** Hasta el run 32
+# el registro tenía una sola frase grande: *"de Claude, GPT y Gemini,
+# cero"*. Ya no. Claude Haiku 5.5 dio **13 respuestas** en el run 38 y
+# GPT-6 Luna otras **13** en el 39. Con la cautela de arriba: los dos iban
+# forzados.
+#
+# **2. Y Claude ha contestado DOS VECES sin que nadie lo forzara**, que es
+# la prueba que de verdad vale:
+#
+#   - run 44 (16-12, 18:04) · forja · `anthropic/claude-sonnet-5.5` · 1
+#   - run 48 (19-12, 14:57) · fast  · `anthropic/claude-haiku-5.5`  · 1
+#
+# El primero es, exactamente, el que provocó el tope de gasto de ese mismo
+# día. Su comentario en `proveedores.ts` dice *"con Forja contestaba Claude
+# Sonnet, unas 20 veces más caro"*; `99134ab` puso el tope esa tarde. **Y
+# aquí está la medida de que el tope funcionó**: el run 45, una hora y
+# veintiún minutos después, la misma pregunta de forja la contestó Qwen, y
+# desde entonces la contesta Qwen todos los días (runs 45-50). Seis días de
+# forja sin un solo Sonnet.
+#
+# **3. De Gemini, cero. Decimosexto día.** Dieciocho runs más y 264
+# respuestas más de modelo: ni una es de Gemini. Y el 05-12 `revisar.yml`
+# decía "Gemini: 3 clave(s)", que es el único motor del que hay dato de
+# clave positivo. Un motor con clave declarada y cero respuestas en
+# dieciséis días no es una casualidad del orden de la cadena: en `fast` las
+# diez Gemini van primero.
+#
+# **4. El reparto entero del registro, a 22-12** —405 apuntes, de los que
+# **386 son respuestas de modelo** y 19 de la calculadora, en **16 días**
+# (04, 05, 06, 08 y del 10 al 21-12) y **diez modelos distintos**:
+#
+#    156  qwen/qwen3.8-flash                            (de pago)
+#    112  nvidia/nemotron-3.5-super-vl:free
+#     56  baidu/ernie-5.5-flash-preview:free
+#     14  anthropic/claude-haiku-5.5                    (de pago)
+#     13  openai/gpt-6-luna                             (de pago, forzado y descartado)
+#     13  deepseek/deepseek-v4.1-flash                  (de pago, forzado y descartado)
+#     11  nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+#      9  nvidia/nemotron-3.5-lightning:free
+#      1  nvidia/nemotron-3-ultra-550b-a55b:free
+#      1  anthropic/claude-sonnet-5.5                   (de pago)
+#
+# **197 de pago contra 189 gratuitas**, y las 197 son todas de los últimos
+# siete días. El 10-12 este archivo decía que depender de la lista de
+# gratuitos de un tercero *"no es un plan de capacidad: es una cola"*. Desde
+# el 15-12 ya no es una cola.
+#
+# **5. Lo gratuito no se ha ido, y es la red que queda debajo.** El run 49
+# (20-12) tiene una respuesta de `nemotron-3.5-super-vl:free` en `normal`:
+# el de pago no acabó a tiempo y la recogió el gratuito. O sea que la
+# cadena hace lo que promete su orden, y se puede ver.
+#
+# **6. Cuatro respuestas vacías, las cuatro de la misma pregunta.** Los
+# runs 33, 35, 37 y 48 cierran con `ninguno` en `normal`, y en los cuatro
+# es *"resumen de el principito por capitulos"*. No es una caída: es que
+# esa pregunta roza el límite de 50 s del propio examen
+# (`api/control/respuestas/route.ts:133`), que no existe en el chat —ahí la
+# persona va leyendo según sale—. La serie medida está en el backlog, con
+# los nueve tiempos.

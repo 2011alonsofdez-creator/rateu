@@ -27,6 +27,58 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 La pregunta del resumen por capítulos se ha comido su margen: de los últimos cuatro exámenes, tres pasan de 45 s y uno no contestó.** `[origen: constructor 2026-12-22]` `[espera: dueño]`
+  **El trozo que no te espera**: hecho hoy, que era medirlo. Los nueve tiempos
+  están abajo, sacados de los logs de los runs 33 a 50 al alimentar el registro
+  de motores. Subir el límite o cambiar cómo se corrige esa fila es tuyo: vive
+  en `kairo/src/app/api/control/respuestas/route.ts:133`, que es de `main`.
+
+  **La serie entera de *"resumen de el principito por capitulos"***, nivel
+  `normal`, un run por día:
+
+  | run | día | quién contestó | ms |
+  |---|---|---|---|
+  | 33 | 11-12 | `ninguno` | 44.318 |
+  | 34 | 12-12 | nemotron-3.5-super-vl:free | 31.714 |
+  | 35 | 13-12 | `ninguno` | 44.347 |
+  | 36 | 14-12 | nemotron-3.5-lightning:free | 50.001 ❌ *no dice lo que debe* |
+  | 37 | 15-12 | `ninguno` | 44.356 |
+  | 42 | 15-12 | qwen3.8-flash | 29.388 |
+  | 43 | 16-12 | qwen3.8-flash | 29.226 |
+  | 44 | 16-12 | qwen3.8-flash | 21.217 |
+  | 45 | 16-12 | qwen3.8-flash | 37.636 |
+  | 46 | 17-12 | qwen3.8-flash | 29.981 |
+  | 47 | 18-12 | qwen3.8-flash | 45.825 |
+  | 48 | 19-12 | **`ninguno`** | 48.001 |
+  | 49 | 20-12 | nemotron-3.5-super-vl:free | **50.000** |
+  | 50 | 21-12 | qwen3.8-flash | 45.919 |
+
+  **Por qué lo abro y por qué no digo que esté roto.** El límite de 50 s es del
+  **examen**, no del chat, y lo dice su propio comentario: *"Los resúmenes por
+  capítulos son larguísimos: si no acaban antes del límite, se examina lo que ya
+  ha escrito (en el chat, el usuario lo va leyendo según sale)"*. O sea que la
+  persona que pregunta esto en Kairo **no se queda sin respuesta**: la ve salir.
+  Lo que se rompe es la **medida**: el 19-12 el examen apuntó un fallo
+  —`ninguno`, *"sin respuesta"*— de una pregunta que en el chat habría
+  funcionado, y el 20-12 la dio por buena a los **50.000 ms clavados**, que es el
+  corte exacto; esa fila pasó porque lo escrito superaba los 400 caracteres, así
+  que **un ✅ ahí puede ser una respuesta cortada a medias**.
+
+  **Y una cosa que no voy a afirmar**: la subida (30,0 → 45,8 → sin respuesta →
+  50,0 → 45,9) rodea tus cuatro commits de búsqueda del 19-12, pero el 45,8 del
+  run 47 es **del día antes**. Así que hay una serie que sube y no hay una causa
+  demostrada. Decirlo al revés sería inventar.
+
+  **Tres cosas, y cualquiera de las tres vale**:
+
+  1. **Darle más tiempo a esa fila**, que es la única larga del examen: un
+     límite por pregunta en vez de uno para todas.
+  2. **O corregirla distinto**: si la respuesta llegó cortada por el corte,
+     que la fila diga *"cortada"* y no ✅ ni ❌, para que la serie no mienta
+     en ninguno de los dos sentidos.
+  3. **O quitarla del examen diario** y dejarla en uno semanal, si lo que
+     mide ya no compensa el ruido que mete.
+
 - **🟡 Si alguien desconecta Google, sus repasos espaciados dejan de programarse y nadie se lo dice.** `[origen: entrenador 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy. El caso está escrito con la conducta
   que hace falta (`agentes/ia/ejemplos/2026-12-22-limite-libros-repasos-y-la-voz.md`,
@@ -271,6 +323,30 @@ cuenta solo puede bajar.
   mejor contesten»—, que es la decisión que lleva abierta desde el 10-12. Se
   prepara en la rama y se fusiona.
 
+  **Dato nuevo del 22-12, y cambia la decisión de sitio.** Al poner al día el
+  registro de motores (doce días, dieciocho runs) ha salido que **a Claude y a
+  GPT ya se les ha visto contestar**: Claude Haiku 5.5 dio 13 respuestas y GPT-6
+  Luna otras 13 el 15-12 —las dos tandas con el modelo **forzado a mano**, que
+  eran las cuatro carreras con las que elegías—, y **Claude ha contestado dos
+  veces sin que nadie lo forzara** (Sonnet 5.5 en forja el 16-12, Haiku 5.5 en
+  fast el 19-12). **De Gemini sigue sin haber ni una**, decimosexto día, y es el
+  único de los tres del que hay dato de clave positivo (`revisar.yml`, 05-12).
+
+  Así que los tres nombres de la portada ya no están los tres en el mismo sitio:
+
+  | | visto contestar | en la cadena hoy |
+  |---|---|---|
+  | **Claude** | **sí**, 14 respuestas (2 sin forzar) | sí, `anthropic/claude-haiku-5.5` está en `DE_PAGO` |
+  | **GPT** | **sí**, 13 respuestas | **no**: `gpt-6-luna` lo descartaste tú (*"se inventó la ordenanza"*) |
+  | **Gemini** | **no**, cero en 386 respuestas | no se le ha visto |
+
+  Y la letra pequeña que hay que decir sí o sí si se escribe esto en la portada:
+  contestan **por OpenRouter**, con tu clave de OpenRouter. Que Claude conteste
+  ahí **no prueba** que haya una clave directa de Anthropic —ni `motores.py` lo
+  cuenta como tal: `motor_de()` lo clasifica como `extra`, que es lo correcto—.
+  Eso no quita verdad a la frase *"Claude contesta en Kairo"*; quita verdad a
+  *"Kairo tiene a Claude, a Gemini y a GPT"*, que es la de ahora.
+
 - **~~🟡 `/multas` no dice lo único que convence a la primera: lo que cobra un jurista por el mismo recurso.~~ — HECHA el 19-12.** Párrafo nuevo en el apartado *«Lo que cuesta»* de `app/multas`, en los dos idiomas: *"para que tengas con qué compararlo: redactar un recurso con un jurista se mueve entre unos 20 € y unos 100 €, según lo enredado que esté el expediente —es una tarifa orientativa de las que publican los portales del sector, y cada despacho pone la suya—"*. **Y con las tres cautelas que pedía la tarea**: no promete ganar el recurso, no compara la calidad con la de un abogado —la página ya dice en su apartado que no lo es y que no presenta nada por ti—, y acaba devolviendo la decisión: *"lo que sí puede decirte es cuánto cuesta cada camino, y decidir cuál te conviene es tuyo"*. 19 claves por mitad, `tsc --noEmit` 0. `[origen: crecimiento 2026-12-17]` `[espera: nadie]`
   Medido hoy: recurrir una multa con un jurista cuesta **de 20 a 100 €**
   ([eurosistema](https://www.eurosistema.es/cuanto-cobra-un-abogado-por-recurrir-una-multa-en-espana/)),
@@ -362,7 +438,7 @@ cuenta solo puede bajar.
      la acotación correcta; conviene que la versión fusionada **conserve esa
      acotación escrita**, porque sin ella la regla se come a la del dato único.
 
-- **🔧 El registro de motores lleva seis días sin alimentarse, justo cuando el dato que mide acaba de cambiar de categoría.** `[origen: radar 2026-12-16]` `[espera: nosotros]`
+- **~~🔧 El registro de motores lleva seis días sin alimentarse, justo cuando el dato que mide acaba de cambiar de categoría.~~ — HECHA el 22-12.** Puestos al día los **doce días** de hueco: leídos con `gh api` los logs de los **dieciocho** runs que faltaban (33 a 50, del 11 al 21-12) y añadidas **78 líneas** a `agentes/comprobar/motores-vistos.txt`, una por run y nivel. El registro pasa de 123 apuntes a **405** —386 respuestas de modelo y 19 de la calculadora, en 16 días y **diez modelos distintos**— y `motores.py` vuelve a decir `extra · última vez 2026-12-21 (1 d)` donde antes decía `(CADUCADO)`. **Lo que no sabía nadie y ahora está medido**: por primera vez se ha visto contestar a **Claude** (14 respuestas) y a **GPT** (13), y **dos de las de Claude sin que nadie lo forzara** —`claude-sonnet-5.5` en forja el 16-12 y `claude-haiku-5.5` en fast el 19-12—; de **Gemini**, cero por decimosexto día. Y el registro **demuestra que tu tope de gasto funcionó**: el Sonnet del run 44 (18:04) desaparece en el run 45 (19:25), hora y veintiún minutos después, y la forja la contesta Qwen los seis días siguientes. `[origen: radar 2026-12-16]` `[espera: nadie]`
   `agentes/comprobar/motores-vistos.txt` tiene su último apunte el **10-12** (run
   32). Desde entonces han pasado los runs 33 a 43, y el 43 —el de esta
   madrugada— es el que más importa de toda la serie: **las quince respuestas las
