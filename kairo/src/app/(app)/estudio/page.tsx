@@ -15,6 +15,7 @@ import { Tarjetas, Test } from "@/components/estudio/Juego";
 import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
 import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { RepasoDeHoy } from "@/components/estudio/Repaso";
+import { ExamenesProximos } from "@/components/estudio/ExamenesProximos";
 import { Examen as ModoExamen } from "@/components/estudio/Examen";
 import type { AlResponder } from "@/components/estudio/Juego";
 import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
@@ -130,6 +131,20 @@ export default function EstudioPage() {
     };
   }, [mandarCola]);
   const [esRepaso, setEsRepaso] = useState(false);
+  /* (22-12) "Prepararlo" en un examen del calendario: rellena la caja de
+     apuntes con el examen y deja el cursor donde van los temas. */
+  const cajaApuntes = useRef<HTMLTextAreaElement>(null);
+  const prepararExamen = (t: string) => {
+    setTexto(t);
+    setAviso(es ? "Escribe los temas que entran (o pega tus apuntes) y elige Test." : "Add the topics (or paste your notes) and choose Quiz.");
+    requestAnimationFrame(() => {
+      const c = cajaApuntes.current;
+      if (!c) return;
+      c.scrollIntoView({ behavior: "smooth", block: "center" });
+      c.focus();
+      c.setSelectionRange(c.value.length, c.value.length);
+    });
+  };
   /* (22-12) Modo examen: el mismo test con cuenta atrás y nota al final.
      Se vuelve a práctica con cada estudio nuevo. */
   const [modoExamen, setModoExamen] = useState(false);
@@ -421,6 +436,7 @@ export default function EstudioPage() {
         </ol>
       </div>
 
+      {!perfil.demo && !trabajando && <ExamenesProximos es={es} onPreparar={prepararExamen} />}
       {!perfil.demo && !trabajando && <ProgresoEstudio es={es} refrescar={apuntadas} />}
       {!perfil.demo && !trabajando && <RepasoDeHoy es={es} refrescar={apuntadas} onEmpezar={empezarRepaso} />}
 
@@ -467,6 +483,7 @@ export default function EstudioPage() {
             className={`mt-6 rounded-3xl border bg-panel transition ${encima ? "border-acento" : "border-line focus-within:border-line-hi"}`}
           >
             <textarea
+              ref={cajaApuntes}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               rows={7}

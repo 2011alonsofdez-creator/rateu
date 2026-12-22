@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { EventoPropuesto } from "@/lib/google/evento";
 
 /* LA TARJETA DE "APÚNTAME…" (17-12).
@@ -15,7 +16,20 @@ const MOTIVOS: Record<string, string> = {
   sesion: "Se ha cerrado la sesión. Recarga la página y vuelve a probar.",
 };
 
+/* (22-12) Si lo que apuntas es un examen, también te ofrece prepararlo en
+   Estudio: se abre con el examen escrito, para añadir los temas. */
+const ES_EXAMEN = /\b(ex[aá]men(es)?|control|prueba (de|escrita|oral)|parcial|recuperaci[oó]n|selectividad|ebau|evau|oposici[oó]n)\b/i;
+
 export function TarjetaEvento({ evento }: { evento: EventoPropuesto }) {
+  const router = useRouter();
+  const prepararlo = () => {
+    try {
+      sessionStorage.setItem("kairo.estudio.nuevo", `${evento.titulo}\n\nTemas que entran: `);
+    } catch {
+      /* sin almacenamiento: se abre Estudio vacío */
+    }
+    router.push("/estudio");
+  };
   const [estado, setEstado] = useState<"listo" | "enviando" | "hecho" | "error">("listo");
   const [enlace, setEnlace] = useState<string>();
   const [fallo, setFallo] = useState<string>();
@@ -62,7 +76,7 @@ export function TarjetaEvento({ evento }: { evento: EventoPropuesto }) {
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-semibold">{evento.titulo}</p>
         <p className="mt-0.5 text-[13.5px] text-muted">
-          <span className="capitalize">{dia}</span>
+          <span>{dia.charAt(0).toUpperCase() + dia.slice(1)}</span>
           {evento.hora ? ` · ${evento.hora}–${fin}` : " · todo el día"}
           {evento.lugar ? ` · ${evento.lugar}` : ""}
         </p>
@@ -83,6 +97,14 @@ export function TarjetaEvento({ evento }: { evento: EventoPropuesto }) {
               className="rounded-lg bg-acento px-3.5 py-1.5 text-[13px] font-semibold text-on-accent transition hover:opacity-90 disabled:opacity-60"
             >
               {estado === "enviando" ? "Añadiendo…" : "Añadir al calendario"}
+            </button>
+          )}
+          {ES_EXAMEN.test(evento.titulo) && (
+            <button
+              onClick={prepararlo}
+              className="rounded-lg border border-line px-3.5 py-1.5 text-[13px] font-medium transition hover:border-line-hi hover:bg-panel-hi"
+            >
+              Prepararme el examen
             </button>
           )}
         </div>

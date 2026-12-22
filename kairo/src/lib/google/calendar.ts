@@ -59,3 +59,62 @@ export async function agendaPara(supabase: Cliente, zona = "Europe/Madrid"): Pro
       "\nUsa SOLO esto para contestar sobre su agenda. Si pregunta por algo fuera de estos 14 días, dile que solo ves dos semanas. No inventes eventos.",
   };
 }
+
+/* TUS PRÓXIMOS EXÁMENES (22-12).
+ *
+ * Los eventos de las próximas 3 semanas que parecen un examen ("Examen de
+ * mates", "control de inglés", "parcial", "EBAU"…). Estudio los enseña con
+ * un botón para preparar el test de repaso. Fuera los repasos que apunta el
+ * propio Kairo ("Repaso: …"). No se guarda nada. */
+export type ExamenProximo = { id: string; titulo: string; fecha: string; hora?: string; dias: number; nota?: string };
+
+const ES_EXAMEN = /\b(ex[aá]men(es)?|control|prueba (de|escrita|oral)|parcial|recuperaci[oó]n|final de|test de|oposici[oó]n|selectividad|ebau|evau|pau|exam|quiz|midterm)\b/i;
+
+export async function examenesProximos(
+  supabase: Cliente,
+  zona = "Europe/Madrid",
+  dias = 21,
+): Promise<{ conectado: boolean; examenes: ExamenProximo[]; error?: boolean }> {
+  if (!hayGoogle()) return { conectado: false, examenes: [] };
+  const { data } = await supabase.from("conexiones_google").select("token_cifrado").maybeSingle<{ token_cifrado: string }>();
+  if (!data) return { conectado: false, examenes: [] };
+  const refresh = descifrar(data.token_cifrado);
+  const pase = refresh ? await paseDeAcceso(refresh) : null;
+  if (!pase) return { conectado: true, examenes: [], error: true };
+
+  const desde = new Date();
+  desde.setHours(0, 0, 0, 0);
+  const u = new URL("https://www.googleapis.com/calendar/v3/calendars/primary/events");
+  u.searchParams.set("timeMin", desde.toISOString());
+  u.searchParams.set("timeMax", new Date(desde.getTime() + dias * 86_400_000).toISOString());
+  u.searchParams.set("singleEvents", "true");
+  u.searchParams.set("orderBy", "startTime");
+  u.searchParams.set("maxResults", "100");
+  u.searchParams.set("timeZone", zona);
+  const r = await fetch(u, { headers: { authorization: `Bearer ${pase}` }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (!r?.ok) return { conectado: true, examenes: [], error: true };
+  const j = (await r.json().catch(() => null)) as { items?: (Evento & { id?: string; description?: string })[] } | null;
+
+  const diaEn = (d: Date) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const hoy = diaEn(new Date());
+  const entre = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+
+  return {
+    conectado: true,
+    examenes: (j?.items ?? [])
+      .filter((e) => e.summary && ES_EXAMEN.test(e.summary) && !/^\s*(repaso|review)\s*:/i.test(e.summary))
+      .flatMap((e) => {
+        const ini = e.start?.dateTime ? new Date(e.start.dateTime) : null;
+        const fecha = e.start?.date ?? (ini ? diaEn(ini) : "");
+        if (!fecha) return [];
+        const hora = ini
+          ? new Intl.DateTimeFormat("es-ES", { timeZone: zona, hour: "2-digit", minute: "2-digit" }).format(ini)
+          : undefined;
+        // La descripción, sin el enlace que pone Kairo a sus propios eventos.
+        const nota = (e.description ?? "").replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 300) || undefined;
+        return [{ id: e.id ?? `${fecha}-${e.summary}`, titulo: e.summary!.slice(0, 120), fecha, hora, dias: entre(hoy, fecha), nota }];
+      })
+      .slice(0, 8),
+  };
+}
