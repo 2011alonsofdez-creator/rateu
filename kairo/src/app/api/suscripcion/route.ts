@@ -1,4 +1,5 @@
 import { clienteServidor } from "@/lib/supabase/server";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
    todas las demás. */
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ suscripcion: null });
 
   const { data } = await supabase

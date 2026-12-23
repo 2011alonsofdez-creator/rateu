@@ -5,6 +5,7 @@ import { revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { corregir } from "@/lib/ia/corregir";
 import { limpiarFallo } from "@/lib/ia/fallos";
 import { cabePeticion } from "@/lib/limite";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -18,6 +19,7 @@ const fallo = (estado: number, motivo: string) => Response.json({ error: motivo 
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
   const cuerpo = (await req.json().catch(() => null)) as { texto?: unknown; adjuntos?: unknown } | null;
   const escrito = typeof cuerpo?.texto === "string" ? cuerpo.texto.slice(0, 20000) : "";

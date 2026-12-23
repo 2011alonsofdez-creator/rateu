@@ -1,5 +1,6 @@
 import { clienteServidor } from "@/lib/supabase/server";
 import { miPerfil } from "@/lib/supabase/mi-perfil";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const preferredRegion = "fra1";
@@ -25,6 +26,7 @@ const antes = (dia: string, n: number) => {
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
   const c = (await req.json().catch(() => null)) as { tipo?: unknown; bien?: unknown; total?: unknown; estudioId?: unknown } | null;
   const tipo = c?.tipo === "test" || c?.tipo === "tarjetas" ? c.tipo : null;
@@ -43,6 +45,7 @@ export async function POST(req: Request) {
 
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ falta: true });
   const desde = new Date(Date.now() - 400 * 864e5).toISOString();
   const [ses, est] = await Promise.all([

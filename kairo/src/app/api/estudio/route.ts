@@ -7,6 +7,7 @@ import { limpiarFallo } from "@/lib/ia/fallos";
 import { resumir, tipoDeUrl } from "@/lib/ia/gist";
 import { limpiaDeYoutube } from "@/lib/fichas";
 import { cabePeticion } from "@/lib/limite";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 /* (19-12) 120 s: con un enlace (vídeo de YouTube o página) primero se
@@ -28,6 +29,7 @@ const TIPOS: Tipo[] = ["test", "tarjetas", "esquema"];
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = (await req.json().catch(() => null)) as { tipo?: unknown; texto?: unknown; adjuntos?: unknown } | null;
@@ -108,6 +110,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ estudios: [] });
   const id = new URL(req.url).searchParams.get("id") ?? "";
   if (id) {
@@ -125,6 +128,7 @@ export async function DELETE(req: Request) {
   const id = new URL(req.url).searchParams.get("id") ?? "";
   if (!UUID.test(id)) return fallo(400, "id");
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
   const { error } = await supabase.from("estudios").delete().eq("id", id);
   if (error) return fallo(500, "no_se_ha_podido");

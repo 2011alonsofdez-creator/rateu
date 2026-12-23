@@ -1,6 +1,7 @@
 import { clienteServidor } from "@/lib/supabase/server";
 import { faltaColumna } from "@/lib/supabase/compat";
 import { buscarChat, codigoDe, hayTelegram, mandar, nombreDelBot } from "@/lib/telegram";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -54,6 +55,7 @@ async function miPerfil(
 
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ bot: false, vinculado: false, demo: true });
 
   const puesto = hayTelegram();
@@ -78,6 +80,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
   if (!hayTelegram()) return fallo(503, "sin_bot");
 
@@ -122,6 +125,7 @@ export async function POST(req: Request) {
 
 export async function DELETE() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const { perfil } = await miPerfil(supabase);

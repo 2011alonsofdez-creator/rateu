@@ -1,6 +1,7 @@
 import { clienteServidor } from "@/lib/supabase/server";
 import { faltaColumna } from "@/lib/supabase/compat";
 import { limpiarRecuerdo, mismoRecuerdo } from "@/lib/memoria";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const preferredRegion = "fra1";
@@ -48,6 +49,7 @@ async function miPerfil(
 
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ recuerdos: [] });
 
   const { data, error } = await supabase
@@ -68,6 +70,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = await req.json().catch(() => null);
@@ -109,6 +112,7 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = await req.json().catch(() => null);
@@ -139,6 +143,7 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const url = new URL(req.url);

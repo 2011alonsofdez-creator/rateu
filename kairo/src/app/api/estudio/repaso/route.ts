@@ -1,6 +1,7 @@
 import { clienteServidor } from "@/lib/supabase/server";
 import { miPerfil } from "@/lib/supabase/mi-perfil";
 import { claveDeRepaso, NUEVA, siguienteRepaso } from "@/lib/repaso";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const preferredRegion = "fra1";
@@ -39,6 +40,7 @@ function valido(tipo: "test" | "tarjetas", c: Contenido): boolean {
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ error: "demo" }, { status: 503 });
   const cuerpo = (await req.json().catch(() => null)) as { respuestas?: unknown } | null;
   const lista = (Array.isArray(cuerpo?.respuestas) ? cuerpo.respuestas : []).slice(0, 60) as {
@@ -109,6 +111,7 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ falta: true });
   const lista = new URL(req.url).searchParams.get("lista");
   const hoy = hoyEnEspana();

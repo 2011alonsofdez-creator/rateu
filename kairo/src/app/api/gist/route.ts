@@ -6,6 +6,7 @@ import { CREDITOS } from "@/lib/ia/config";
 import { clasificarError } from "@/lib/ia/errores";
 import { limpiarFallo } from "@/lib/ia/fallos";
 import { faltaColumna } from "@/lib/supabase/compat";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 /* Ver un vídeo entero lleva su tiempo. Es el techo de Vercel, y aun así
@@ -34,6 +35,7 @@ const fallo = (estado: number, motivo: string) =>
 
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ fichas: [] });
 
   const { data, error } = await supabase
@@ -53,6 +55,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = await req.json().catch(() => null);
@@ -184,6 +187,8 @@ export async function DELETE(req: Request) {
   if (!UUID.test(id)) return fallo(400, "id_no_valida");
 
   const supabase = await clienteServidor();
+
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const { error } = await supabase.from("fichas").delete().eq("id", id);

@@ -4,6 +4,7 @@ import { clienteServidor } from "@/lib/supabase/server";
 import { miPerfil } from "@/lib/supabase/mi-perfil";
 import { faltaColumna } from "@/lib/supabase/compat";
 import { esTipo, necesitaTemas, recetaDe, preguntaSiBusca } from "@/lib/coworks/recetas";
+import { sinSesion } from "@/lib/supabase/sesion";
 
 export const runtime = "nodejs";
 export const preferredRegion = "fra1";
@@ -52,6 +53,7 @@ const recortar = (v: unknown, tope: number) =>
 
 export async function GET() {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return Response.json({ coworks: [], resultados: [] });
 
   const { data, error } = await supabase
@@ -82,6 +84,7 @@ export async function POST(req: Request) {
   // Co-Works está quitado de la web (12-12): no se crean ni se prueban.
   if (!seccionVisible("coworks")) return Response.json({ error: "no_disponible" }, { status: 403 });
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = await req.json().catch(() => null);
@@ -176,6 +179,7 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const cuerpo = await req.json().catch(() => null);
@@ -230,6 +234,7 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   const supabase = await clienteServidor();
+  { const fuera = await sinSesion(supabase as never); if (fuera) return fuera; }
   if (!supabase) return fallo(503, "demo");
 
   const id = new URL(req.url).searchParams.get("id") ?? "";
