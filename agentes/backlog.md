@@ -27,6 +27,74 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 La demo pública contestó un 504 esta mañana y el comprobador lo dio por verde, porque solo mira que el tope corte.** `[origen: guardian 2026-12-23]` `[espera: dueño]`
+  **El trozo que no te espera**: medirlo y acotarlo, que es lo de hoy. Cambiar el
+  paso del workflow **no es nuestro**: `.github/workflows/` no lo tocan los
+  agentes, se pide.
+
+  **Lo medido**, en el paso del tope por visitante de `probar-portada`:
+
+  | Ejecución | Día | 1 gastada | 2 | 3 | 4 |
+  |---|---|---|---|---|---|
+  | 42 | 17-12 | 200 | 200 | 429 | 429 |
+  | 43 | 18-12 | 200 | 200 | 429 | 429 |
+  | 44 | 19-12 | 200 | 200 | 429 | 429 |
+  | 45 | 22-12 | 200 | 200 | 429 | 429 |
+  | **46** | **23-12** | **504** | 200 | 429 | 429 |
+
+  **Por qué pasa en verde**: el paso solo falla si con 3 o más gastadas el código
+  **no** es 429. Un 5xx en las dos primeras no lo mira nadie, así que la portada
+  puede devolver un error de pasarela a un desconocido y el comprobador decir
+  *"ok · el tope por visitante funciona"*. Hoy ha pasado exactamente eso.
+
+  **Lo que no voy a afirmar**: que lo haya causado algo de esta madrugada. Entre
+  el 200 de ayer y el 504 de hoy están tus cuatro commits de las 00:03-00:26, y
+  uno mete una llamada nueva a un modelo en la decisión de buscar
+  (`decidir-busqueda.ts:99`, el Decider de Perplexity) — pero **está acotada a
+  1.500 ms** y devuelve `null` si no contesta, así que por sí sola no explica un
+  504. Lo más probable es un arranque en frío o un corte suelto. **El hallazgo no
+  es el 504: es que nadie se habría enterado.**
+
+  **Lo que pido, y es una línea**: que ese paso falle con cualquier 5xx, no solo
+  cuando el tope no corta. Algo como `if [ "${C%%[0-9]}" = "5" ]; then echo "MAL ·
+  5xx en la demo"; exit 1; fi` dentro del bucle. Es la única superficie que ve un
+  desconocido antes de registrarse.
+
+- **🟡 Para «qn gano las elecciones», Kairo trae la ficha de las elecciones de ESTADOS UNIDOS DE 2004. Lleva cinco días y el control lo da por bueno.** `[origen: guardian 2026-12-23]` `[espera: dueño]`
+  **El trozo que no te espera**: fecharlo y acotarlo, hecho hoy. Tocar cómo se
+  resuelve la entidad es tuyo: vive en `lib/ia/wikipedia.ts` y `wikidata.ts`, que
+  solo están en `main`.
+
+  **Cuándo aparece**, leyendo los logs de tu control diario:
+
+  | Ejecución | Día | Ficha que trae para esa pregunta |
+  |---|---|---|
+  | 60 | 17-12 | **ninguna** |
+  | 66 | 18-12 | Elecciones presidenciales de **Estados Unidos de 2004** |
+  | 67 | 19-12 | la misma |
+  | 69 | 19-12 | la misma |
+  | 72 | 22-12 | la misma |
+
+  **Por qué importa más de lo que parece.** El control la da por buena —*"✅ ·
+  encontrado: true"*— porque encontró **algo**: 8 titulares. Pero lo que entra en
+  el prompt junto a esos titulares es una ficha de Wikidata de una elección de
+  hace veintidós años en otro país, y una ficha entra como **dato seguro**, no
+  como un resultado más. **Una ficha equivocada es peor que ninguna**: el 17-12
+  esa pregunta no traía ninguna y la respuesta salía de los titulares, que al
+  menos eran de esta semana.
+
+  **Y enlaza con la tarea del 19-12 que sigue abierta**: la de qué hace el examen
+  cuando Kairo contesta *"los resultados no dan un ganador claro"*. Puede que
+  parte de ese lío no sea del prompt ni del examen, sino de que a esa pregunta se
+  le está dando material de otra elección.
+
+  **Dos cosas, cualquiera de las dos vale**:
+
+  1. **Que una pregunta sin país ni año no resuelva entidad**, o que la resuelva
+     solo si el artículo es de España o del año en curso.
+  2. **O que el control mire la ficha y no solo el `encontrado`**: una línea que
+     compare el título de la ficha con la pregunta ya habría cantado esto el 18-12.
+
 - **🔴 Tus comprobadores no tienen `schedule`: los lanza el guardián, así que los tres días que faltó el guardián no vigiló nadie.** `[origen: radar 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: medirlo, que es lo de hoy, y lanzar el que no
   gasta. Escribir dos líneas de `cron:` en tus workflows **no es nuestro**: el
