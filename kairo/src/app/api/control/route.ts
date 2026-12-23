@@ -12,6 +12,7 @@ import { sinBuscadorDePago } from "@/lib/ia/web-libre";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/config";
 import { hayGoogleMaps } from "@/lib/ia/google-places";
+import { gastoOpenRouter, probarDecider, probarVoces } from "@/lib/ia/salud";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -223,5 +224,16 @@ export async function GET(req: Request) {
     tiempo: tiempo?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
     cambio: cambio?.hechos.split("\n").slice(0, 4).join(" · ") ?? "null",
   };
-  return Response.json({ ok: fallos === 0, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, deportes, alDia, resultados });
+  /* (23-12) Salud: dinero de OpenRouter, voces y Decider. Si algo de esto
+     va mal, el control sale en rojo igual que con una pregunta fallada. */
+  const [gasto, voces, decider] = await Promise.all([
+    gastoOpenRouter().catch(() => ({ ok: true, saldo: null, gastadoHoy: null, gastadoSemana: null, nota: "error al mirarlo" })),
+    probarVoces().catch(() => ({ ok: false, gemini: "error", fish: "error" })),
+    probarDecider().catch(() => ({ ok: false, texto: "error" })),
+  ]);
+  const alertas = [
+    !gasto.ok ? `Dinero: ${gasto.nota}` : "",
+    !voces.ok ? `Voz: no funciona ninguna (Gemini: ${voces.gemini}; Fish: ${voces.fish})` : "",
+  ].filter(Boolean);
+  return Response.json({ ok: fallos === 0 && alertas.length === 0, alertas, salud: { gasto, voces, decider }, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, deportes, alDia, resultados });
 }

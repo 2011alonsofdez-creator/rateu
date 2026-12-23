@@ -53,9 +53,15 @@ jobs:
           echo "Fútbol (Madrid): $(jq -r '.deportes.futbol // "?"' control.json)"
           echo "Clasificación LaLiga: $(jq -r '.deportes.tabla // "?"' control.json)"
           echo "Festivos (Madrid): $(jq -r '.deportes.festivos // "?"' control.json)"
+          echo "Dinero OpenRouter: quedan $(jq -r '.salud.gasto.saldo // "?"' control.json) $ · hoy $(jq -r '.salud.gasto.gastadoHoy // "?"' control.json) $ · semana $(jq -r '.salud.gasto.gastadoSemana // "?"' control.json) $ $(jq -r '.salud.gasto.nota // ""' control.json)"
+          echo "Voz de Gemini: $(jq -r '.salud.voces.gemini // "?"' control.json) · voz de repuesto (Fish): $(jq -r '.salud.voces.fish // "?"' control.json)"
+          echo "Decider: $(jq -r '.salud.decider.texto // "?"' control.json)"
           jq -r '.resultados[] | select((.ok | not) or (.intentos | length > 0)) | "── \(.pregunta)\n" + ((.intentos // []) | map("   \(.modelo): \(.resultado) (\(.ms) ms)") | join("\n"))' control.json
           if [ "$(jq -r .ok control.json)" != "true" ]; then
-            echo "::error::Han fallado $(jq -r .fallos control.json) de $(jq -r .total control.json) preguntas de control."
+            if [ "$(jq -r .fallos control.json)" != "0" ]; then
+              echo "::error::Han fallado $(jq -r .fallos control.json) de $(jq -r .total control.json) preguntas de control."
+            fi
+            jq -r '(.alertas // [])[]' control.json | while read -r a; do echo "::error::${a}"; done
             exit 1
           fi
           echo "::notice::Todo bien: $(jq -r .total control.json) de $(jq -r .total control.json)."
