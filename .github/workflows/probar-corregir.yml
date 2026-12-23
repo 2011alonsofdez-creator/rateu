@@ -13,9 +13,9 @@ jobs:
     steps:
       - name: Corregir
         env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
           KAIRO_URL: ${{ secrets.KAIRO_URL }}
         run: |
           url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
-          curl -sS --max-time 150 -H "Authorization: Bearer ${CRON_SECRET}" "${url}/api/control/corregir" -o r.json || true
+          curl -sS --max-time 150 -H "Authorization: Bearer ${KAIRO_CRON_SECRET}" "${url}/api/control/corregir" -o r.json || true
           jq '{ok, ms, modelo, error, resumen: .correccion.resumen, ejercicios: [.correccion.ejercicios[]? | {titulo, veredicto, resumen}]}' r.json || head -c 2000 r.json
