@@ -106,8 +106,16 @@ export async function corregir(
   const gemini = todos.filter((id) => partir(id).proveedor === "gemini" && !/2\.5/.test(id));
   const flash = gemini.filter((id) => !/lite/.test(id)).sort((a, b) => versionDe(b) - versionDe(a));
   const lite = gemini.filter((id) => /lite/.test(id));
+  /* (23-12) Orden para leer una FOTO de una página entera:
+     1) Gemini Flash (gratis, el que mejor lee letra a mano).
+     2) Gemini Flash-Lite: otra cuota, también lee fotos. Antes iba al
+        final y se saltaba: con los Flash sin cuota, no se probaba nunca.
+     3) Los gratis de OpenRouter que ven fotos (Nemotron VL, Gemma 4).
+     4) Claude Haiku (de pago, ~0,3 céntimos con foto). Qwen no ve fotos;
+        sin foto sí entra, antes que Haiku, porque es más barato. */
+  const gratisQueVen = todos.filter((id) => partir(id).proveedor === "extra" && /:free$/.test(id) && /(-vl|gemma-4)/.test(id));
   const deRepuesto = ["extra:qwen/qwen3.8-flash", "extra:anthropic/claude-haiku-5.5"].filter((id) => todos.includes(id));
-  const ids = [...flash.slice(0, 3), ...deRepuesto, ...lite.slice(0, 1)];
+  const ids = [...flash.slice(0, 3), ...lite.slice(0, 2), ...gratisQueVen.slice(0, 2), ...deRepuesto];
   if (!ids.length) throw new Error("sin_modelo");
 
   const pedido = texto.trim() ? `Este es el ejercicio con lo que ha hecho el alumno:\n\n${texto}` : "Mira los ejercicios que te paso en la foto o el archivo.";
@@ -117,11 +125,13 @@ export async function corregir(
   for (const id of ids) {
     const queda = fin - Date.now();
     if (queda < 8000) break;
-    if (partir(id).proveedor === "gemini" && Date.now() - empezo > 22_000) continue;
+    // Si Gemini va lento (no "sin cuota": lento), a los 40 s se pasa a los demás.
+    if (partir(id).proveedor === "gemini" && Date.now() - empezo > 40_000) continue;
     try {
       const { primero, resto } = await arrancar({
         id,
-        plazoInicio: Math.min(partir(id).proveedor === "gemini" ? 20_000 : 28_000, queda),
+        // Una página entera hace pensar más antes de escribir: más margen para empezar.
+        plazoInicio: Math.min(partir(id).proveedor === "gemini" ? 25_000 : 50_000, queda - 5000),
         sistema: SISTEMA,
         mensajes: [{ rol: "user", texto: pedido, adjuntos: adjuntos.length ? adjuntos : undefined }],
         maxSalida: 9000,
