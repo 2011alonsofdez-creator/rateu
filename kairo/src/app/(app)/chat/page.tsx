@@ -16,6 +16,7 @@ import { useCredits } from "@/lib/credits";
 import { usePerfil } from "@/lib/perfil-cliente";
 import { useHistorial } from "@/lib/historial";
 import { saludarA } from "@/lib/saludos";
+import { Gorro, Nieve, useNavidad } from "@/components/Navidad";
 import { callar, hayVozParaLeer, leerEnVozAlta, prepararLectura, prepararVoces } from "@/lib/voz";
 import { borrarDesde } from "@/app/(app)/actions";
 import { esImagen, type Adjunto, type Fuente, type Mente, type MensajeGuardado } from "@/lib/tipos";
@@ -982,6 +983,7 @@ function Chat() {
     ? t(historial.length ? "app.greetingBack" : "app.greetingName").replace("{n}", pila)
     : t("app.greeting");
   const [saludo, ponSaludo] = useState(deSiempre);
+  const navidad = useNavidad();
   useEffect(() => {
     ponSaludo(saludarA(pila, historial.length > 0, lang));
   }, [pila, historial.length, lang]);
@@ -1005,7 +1007,9 @@ function Chat() {
        la parte de arriba se sale por encima y no hay manera de subir
        hasta ella. Un margen automático se queda en cero cuando no sobra
        sitio, y entonces la barra de desplazamiento funciona. */
-    <div className={`relative flex h-full flex-col ${inicio ? "overflow-y-auto" : ""}`}>
+    <div className={`relative isolate flex h-full flex-col ${inicio ? "overflow-y-auto" : ""}`}>
+      {/* Navidad (23-12): nieve detrás de todo, solo en la pantalla de inicio. */}
+      {navidad && inicio && empty && !cargando && <Nieve estilo={navidad} />}
       {/* Compartir (15-12): solo con una conversación guardada. */}
       {!inicio && conversacion && !perfil.demo && !busy && (
         <div className="absolute right-3 top-3 z-10 sm:right-5">
@@ -1053,7 +1057,14 @@ function Chat() {
              como se lee un texto largo. */
           <div className="mx-auto w-full max-w-[680px] text-center">
             <h1 className="text-balance text-[25px] font-bold leading-[1.15] tracking-[-0.03em] sm:text-[28px]">
-              {saludo}
+              {navidad === 3 ? (
+                <span className="relative inline-block">
+                  <Gorro className="absolute -left-[0.55em] -top-[0.62em] h-[0.95em] w-[1.15em] -rotate-[18deg] drop-shadow-sm" />
+                  {saludo}
+                </span>
+              ) : (
+                saludo
+              )}
             </h1>
 
             {/* EL SALUDO VA SOLO.
