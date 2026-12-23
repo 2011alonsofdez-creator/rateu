@@ -80,6 +80,7 @@ function igual(a: string, b: string): boolean {
 }
 
 async function contestar(pregunta: string, forzado?: string, antes?: [string, string]) {
+  let ultimoError = "";
   // Lo mismo que arma el chat: las últimas líneas, con quién dijo qué.
   const contexto = antes ? `Persona: ${antes[0]}\nKairo: ${antes[1].slice(0, 300)}` : "";
   const previos: { rol: "user" | "kairo"; texto: string }[] = antes
@@ -150,9 +151,11 @@ async function contestar(pregunta: string, forzado?: string, antes?: [string, st
       if (texto.trim() && !pareceElPrompt(texto.slice(0, 400), pregunta)) return { texto, modelo: partir(id).modelo, nivel, busca, fuentes, ms: Date.now() - t0 };
     } catch (e) {
       apartar(id, e);
+      // (23-12) El motivo, para saber por qué falla un modelo (cuota, no existe…).
+      ultimoError = (e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").slice(0, 160);
     }
   }
-  return { texto: "", modelo: "ninguno", nivel, busca, fuentes, ms: Date.now() - t0 };
+  return { texto: "", modelo: "ninguno", nivel, busca, fuentes, ms: Date.now() - t0, error: ultimoError };
 }
 
 export async function GET(req: Request) {
@@ -180,7 +183,7 @@ export async function GET(req: Request) {
       const r = await contestar(q.p, forzado, q.antes).catch(() => null);
       const texto = r?.texto ?? "";
       const motivos: string[] = [];
-      if (!texto) motivos.push("sin respuesta");
+      if (!texto) motivos.push(r && "error" in r && r.error ? `sin respuesta (${r.error})` : "sin respuesta");
       if (texto && q.debe && !q.debe.test(texto)) motivos.push("no dice lo que debe");
       if (texto && q.noDebe && q.noDebe.test(texto)) motivos.push("dice algo falso");
       if (q.rapida && r && r.ms > 8000) motivos.push(`lenta (${r.ms} ms)`);
