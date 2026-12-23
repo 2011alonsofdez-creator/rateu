@@ -143,9 +143,9 @@ export async function corregir(
       void resto.return?.(undefined).catch(() => {});
       const correccion = leerCorreccion(salida);
       if (correccion) return { correccion, modelo: partir(id).modelo };
-      motivos.push(`${partir(id).modelo}: no vale (${salida.length} letras)`);
+      motivos.push(`${partir(id).modelo}: no vale (${salida.length} letras, ${Date.now() - empezo} ms, acaba en «${salida.slice(-60).replace(/\s+/g, " ")}»)`);
     } catch (e) {
-      motivos.push(`${partir(id).modelo}: ${limpiarFallo(e).slice(0, 120)}`);
+      motivos.push(`${partir(id).modelo}: ${limpiarFallo(e).slice(0, 120)} (${Date.now() - empezo} ms)`);
     }
   }
   throw new Error(`no_ha_salido · ${motivos.join(" | ")}`);
