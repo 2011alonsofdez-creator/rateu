@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clienteNavegador } from "@/lib/supabase/client";
 import { useUi } from "@/lib/i18n";
 import { completarPerfil } from "@/app/(app)/actions";
 import { Aviso, BotonPrincipal, Campo } from "@/components/Campo";
@@ -16,6 +17,18 @@ export default function BienvenidaPage() {
   const [fecha, setFecha] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  /* (23-12) El nombre ya viene puesto con el de la cuenta de Google:
+     solo hay que confirmarlo (o cambiarlo) y poner la fecha. */
+  useEffect(() => {
+    const supabase = clienteNavegador();
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => {
+      const m = data.user?.user_metadata ?? {};
+      const deGoogle = String(m.given_name || m.full_name || m.name || "").trim().slice(0, 60);
+      if (deGoogle) setNombre((ya) => ya || deGoogle);
+    });
+  }, []);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
