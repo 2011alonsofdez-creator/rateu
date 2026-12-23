@@ -361,3 +361,40 @@ De la especificación, sección 8. Se miran cuando haya datos, no antes:
    gratuito.
 3. **Cuántos vuelven al día siguiente** — si nadie vuelve, ningún precio lo
    arregla.
+
+## Un nicho nuevo en el que Kairo compite desde el 19-12: estudiar (2026-12-23)
+
+Desde el 19-12 Kairo tiene **modo Estudio** con repaso espaciado (SM-2) y, desde
+el 22-12, **examen cronometrado** y los exámenes que ya tienes en Google
+Calendar. Eso la mete en un mercado que no estaba en este archivo. Cifras **de
+resultados de búsqueda, sin abrir ninguna web**, y pendientes de una segunda
+búsqueda salvo donde se diga:
+
+| | Qué cobra | Qué hace |
+|---|---|---|
+| **NotebookLM** (Google) | **gratis** | Preguntar a tus propios apuntes |
+| **Anki** | gratis · iOS 24,99 $ una vez | El estándar del repaso espaciado, con curva de aprendizaje alta |
+| **Revizly** | gratis 2 temas/mes · **34,99 €/año** | Test y flashcards con repetición espaciada, **en español** |
+| **Laxu AI** | 4,99 $/mes · 39,99 $/año | Tarjetas con IA desde PDF, imagen y audio |
+| **SuperOpo** | **9,99-29,99 €/mes** | Oposiciones, con test y repaso espaciado |
+| **Quizlet** | Plus 35,99 $/año | El plan gratis limita bastante |
+
+**Lo que esto cambia para decidir**: en este nicho **Kairo+ es cara mirada sola**
+—9,99 €/mes contra 34,99 €/año de Revizly o gratis de Anki + NotebookLM—, así que
+Estudio no se vende por precio. Se vende por lo único que no hace ninguno de los
+seis: **meter el repaso espaciado en tu Google Calendar** y sacar de ahí el examen
+que ya tienes puesto. Y hoy eso **no está escrito en ninguna página**: es la única
+función de Kairo sin página de intención.
+
+**Y un dato que vale como argumento en `/multas` y en `/contratos`**: Economist &
+Jurist informa de una **sanción de 1.800 € por presentar un recurso con
+jurisprudencia inventada**
+([economistjurist](https://www.economistjurist.es/tag/control-humano/)). Es el
+riesgo real de la IA barata de al lado, y es exactamente lo que el prompt de Kairo
+prohíbe en `NO TE INVENTAS NADA. NUNCA.`
+
+**Corrección de este mismo informe, que conviene que quede aquí**: el aviso de
+plazos **no es exclusivo de Kairo**. GovEasy —el competidor más cercano desde el
+17-10— también vigila plazos y avisa. Lo propio de Kairo es que el aviso salga
+**del papel que tú le has dado** y dentro de un asistente que además contesta, no
+que avise.

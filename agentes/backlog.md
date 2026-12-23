@@ -27,6 +27,82 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Estudio es lo más nuevo y lo más diferencial que tiene Kairo, y es la única función sin página que la busque.** `[origen: crecimiento 2026-12-23]` `[espera: nosotros]`
+  Comprobado hoy con `git ls-tree -rd` sobre `kairo/src/app`: hay **seis** páginas
+  de intención —`multas`, `cartas-de-hacienda`, `avisos-de-plazos`, `contratos`,
+  `sin-suscripcion`, `crear-una-app`—, todas de cosas más viejas y todas solo en
+  la rama. De Estudio solo existe `(app)/estudio`, que **pide cuenta**, así que no
+  la encuentra nadie desde fuera.
+
+  **Y el nicho tiene demanda probada**, con seis competidores y precio publicado
+  (de resultados de búsqueda, sin abrir la web): NotebookLM gratis, Anki gratis,
+  [Revizly](https://revizly.es/mejores-ia-para-estudiar) 34,99 €/año,
+  [Laxu AI](https://laxuai.com/blog/best-spaced-repetition-apps-2026) 4,99 $/mes,
+  [SuperOpo](https://superopo.es/comparativas/mejores-herramientas-ia-oposiciones)
+  9,99-29,99 €/mes, Quizlet 35,99 $/año.
+
+  **Lo que ninguno de los seis hace y Kairo sí desde el 19-12** (`62aebb3` y
+  `bfd3959`): meter el repaso espaciado **en tu Google Calendar**, y desde el
+  22-12 (`741d8b8`) sacar los exámenes que ya tienes puestos ahí con un botón para
+  prepararlos. Eso es lo que tiene que decir la página, porque es lo único que no
+  se puede copiar en una tarde.
+
+  **Lo nuestro, y cabe en una tarde**: `/estudio-con-ia`, en los dos idiomas, con
+  la misma plantilla que las otras seis. **Lo que no es nuestro**: publicarla, que
+  es la fusión.
+
+- **🟡 La página `/multas` compara contra el precio equivocado: el rival no es un jurista de 20-100 €, es otra IA de 4,99 €.** `[origen: crecimiento 2026-12-23]` `[espera: nosotros]`
+  El párrafo que escribimos el 19-12 dice que un jurista cobra 20-100 € por
+  redactar el recurso, y **eso es cierto**: [Consumer](https://www.consumer.es/?p=34959)
+  —que no vende recursos— da hoy **23-45 € por recurso** y suscripciones anuales
+  **desde 55 €**. Lo que la página no cuenta es que **por debajo hay otro escalón
+  entero** *(de resultados de búsqueda, sin abrir la web: la red de la sede sigue
+  cerrada)*:
+
+  | Servicio | Qué cobra | Estado |
+  |---|---|---|
+  | **[GovEasy](https://es.goveasy.eu/en/recurrir-multa)** | sueltos **desde 2,99 €** · **4,99 €/mes** sin permanencia · Free con 2 gestiones | **confirmado**: reaparece en una segunda búsqueda y está en `CONTEXTO.md` desde el 17-10 |
+  | [ZeroMultas](https://zeromultas.com/) · [RecurreTuMulta](https://recurretumulta.online/) · [Recurrium](https://recurrium.com/) · [AnulaTuMulta](https://www.anulatumulta.com/) | gratis · 4,99 € · 9,90-19,90 € · desde 0,69 € | **una sola búsqueda**: no se escriben en la página hasta que reaparezcan |
+
+  **Por qué importa**: para quien tiene **una** multa y nada más, 9,99 € al mes
+  **no es más barato** que 2,99 € sueltos. El argumento de precio tal y como está
+  escrito pierde contra el que compara de verdad.
+
+  **Y dónde gana Kairo, que es lo que la página tiene que decir**: ninguno sirve
+  para la carta de Hacienda, el contrato o el examen de la semana que viene. Se
+  compara el conjunto, no el recurso suelto. **Ojo con una cosa**: GovEasy
+  **también vigila plazos y avisa**, así que el aviso por sí solo ya no es
+  exclusivo; lo que no tiene es la conversación ni el resto del producto.
+
+  **Y un dato nuevo que vale como argumento**: Economist & Jurist informa de una
+  **sanción de 1.800 €** por presentar un recurso con **jurisprudencia inventada**
+  ([economistjurist](https://www.economistjurist.es/tag/control-humano/)). Eso es
+  lo que el prompt de Kairo prohíbe literalmente en `NO TE INVENTAS NADA. NUNCA.`,
+  y dicho con la cifra deja de ser una cautela y pasa a ser una razón para elegirla.
+
+  **Lo nuestro**: reescribir ese párrafo en los dos idiomas, **sin quitar** las
+  tres cautelas del 19-12 (no promete ganar, no compara calidad con un abogado,
+  devuelve la decisión). **Cuidado**: los precios van con su fecha, y solo los
+  confirmados dos veces.
+
+- **🟡 Una sentencia de 2026 podría cambiar el día en que empiezan a contar los diez días de una notificación electrónica, y Paperwork calcula plazos.** `[origen: crecimiento 2026-12-23]` `[espera: dueño]`
+  **El trozo que no te espera**: encontrarlo y acotarlo, que es lo de hoy. Abrir la
+  sentencia **no se puede desde aquí** y dar por buena una regla de plazos leída en
+  un blog es justo lo que no se hace en este producto.
+
+  Varias fuentes mencionan la **STS 740/2026**: los diez días naturales de una
+  notificación electrónica empezarían a contar **desde el día siguiente** a la
+  puesta a disposición, y las guías antiguas dicen otra cosa
+  ([legalmente](https://legalmente.es/articulo/plazo-para-abrir-una-notificacion-electronica),
+  [solium](https://solium.legal/notificacion-electronica-no-abierta-plazo-diez-dias/)).
+  **(de resultados de búsqueda, sin abrir la web, y sin contrastar con el CENDOJ.)**
+
+  **Por qué te lo paso a ti y no lo arreglamos**: si es cierto, el `FECHA_LIMITE`
+  de Paperwork puede estar **un día corrido**, y es lo único que el producto
+  promete calcular. Media hora tuya con la sentencia delante lo cierra en un
+  sentido o en el otro. Si resulta que sí, el arreglo es nuestro y lo hacemos al
+  día siguiente.
+
 - **~~🔧 Producción tiene dos reglas del prompt que la rama no tiene, y una lleva dieciocho días.~~ — HECHA el 23-12, el mismo día, y con una corrección del titular.** Las dos viñetas copiadas **tal cual** de `origin/main` a la misma sección y en el mismo orden (`72f338b`): **ABREVIATURAS Y JERGA** y **NUNCA CONTESTES EN PARALELO A VARIAS LECTURAS**. De paso el tramo entero queda **idéntico** al de producción: la frase *«Devolver una pregunta en vez de una respuesta es el peor resultado posible»*, que la rama tenía pegada a `TU TRABAJO ES CONTESTAR`, vuelve al final de la viñeta del paralelo, que es donde la tiene él. No se pierde nada: se mueve una viñeta más abajo. `tsc --noEmit` **0**; renderizado **376 → 393** líneas en las cinco configuraciones; las cuatro frases aparecen **una sola vez** cada una. **Y la corrección, medida después de commitear**: el titular decía que si el conflicto se resolvía del lado de la rama esas reglas desaparecían, y eso **solo era cierto para una resolución de archivo entero** (`--theirs`, que es lo que se intentó el 04-12). Fusionando el árbol a tres bandas **antes** del cambio, las dos reglas ya aparecían en el resultado: `git merge-tree --write-tree origin/main HEAD~1` las da las dos. Así que el riesgo era menor de lo que escribí esta mañana. Lo que sí arregla el cambio: que la rama **diga lo que Kairo hace**, que es para lo que la lee el entrenador, y que un `--theirs` ya no las pierda. Los choques siguen en **7**, con los mismos tamaños antes y después: esa zona no estaba en ningún choque. `[origen: entrenador 2026-12-23]` `[espera: nadie]`
   Encontrado hoy pasando el banco de pruebas, comparando las once viñetas de
   `NO TE INVENTAS NADA. NUNCA.` de producción contra el prompt entero de la rama.
