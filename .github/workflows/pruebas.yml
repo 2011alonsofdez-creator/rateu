@@ -1,0 +1,44 @@
+name: Pruebas
+
+# En cada cambio: tipos, pruebas de seguridad y pruebas de aislamiento
+# entre cuentas sobre un PostgreSQL de PRUEBAS (nunca la base de datos real).
+
+on:
+  push:
+    paths: ["kairo/**", ".github/workflows/pruebas.yml"]
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pruebas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: kairo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: kairo/package-lock.json
+      - run: npm ci
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Pruebas de seguridad y aislamiento (código)
+        run: npm test
+      - name: Pruebas de aislamiento entre cuentas (base de datos)
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: pruebas
+        run: bash supabase/pruebas/correr.sh

@@ -2,6 +2,7 @@ import { clienteServidor } from "@/lib/supabase/server";
 import { faltaColumna } from "@/lib/supabase/compat";
 import { buscarChat, codigoDe, hayTelegram, mandar, nombreDelBot } from "@/lib/telegram";
 import { sinSesion } from "@/lib/supabase/sesion";
+import { clienteAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -110,10 +111,10 @@ export async function POST(req: Request) {
   const chat = await buscarChat(codigoDe(perfil.id));
   if (!chat) return fallo(404, "no_encontrado");
 
-  const { error } = await supabase
-    .from("perfiles")
-    .update({ telegram_chat_id: chat })
-    .eq("id", perfil.id);
+  /* (23-12) Lo escribe el servidor, no tu sesión: la migración 0037 quita
+     a las cuentas el permiso de poner un Telegram a mano (se podía poner
+     el de otra persona y saltarse el código). El id sale de tu sesión. */
+  const { error } = await escribirTelegram(supabase, perfil.id, chat);
 
   if (error) {
     return faltaColumna(error) ? fallo(503, "falta_migracion") : fallo(500, "no_se_ha_podido");
@@ -133,10 +134,18 @@ export async function DELETE() {
 
   /* Desenlazar tiene que ser tan fácil como enlazar. Si irse cuesta más
      que entrar, deja de ser tuyo. */
-  const { error } = await supabase
-    .from("perfiles")
-    .update({ telegram_chat_id: null })
-    .eq("id", perfil.id);
+  const { error } = await escribirTelegram(supabase, perfil.id, null);
 
   return error ? fallo(500, "no_se_ha_podido") : Response.json({ ok: true });
+}
+
+/* Con la llave del servidor si está puesta; si no, con tu sesión (sirve
+   mientras la migración 0037 no esté pegada). Siempre sobre TU perfil. */
+async function escribirTelegram(
+  supabase: NonNullable<Awaited<ReturnType<typeof clienteServidor>>>,
+  perfilId: string,
+  chat: string | null,
+) {
+  const admin = clienteAdmin();
+  return (admin ?? supabase).from("perfiles").update({ telegram_chat_id: chat }).eq("id", perfilId);
 }

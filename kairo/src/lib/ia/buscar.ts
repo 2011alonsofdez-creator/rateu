@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
 import { apartar, disponible } from "./cuarentena";
 import Anthropic from "@anthropic-ai/sdk";
@@ -136,10 +137,17 @@ const DE_EMPRESA =
 const GUARDADO_MS = 10 * 60_000;
 const recientes = new Map<string, { cuando: number; hallazgo: Hallazgo }>();
 
-function claveDe(pregunta: string, contexto: string, modoEdad: ModoEdad | null): string {
-  const anterior = esSeguimiento(pregunta) ? ([...contexto.matchAll(/^Persona: (.*)$/gm)].pop()?.[1] ?? "") : "";
+/* (23-12, aislamiento entre cuentas) El resumen guardado lo escribe un
+   modelo que VE la conversación ("De qué venían hablando: …"), así que
+   puede llevar trozos de ella. Antes la clave solo miraba la pregunta y la
+   frase anterior: otra persona con la misma pregunta recibía un resumen
+   hecho con la conversación privada de la primera. Ahora la conversación
+   entera va en la clave (resumida con un hash): solo se reutiliza entre
+   quien pregunta lo mismo SIN conversación detrás, o con la misma. */
+export function claveDe(pregunta: string, contexto: string, modoEdad: ModoEdad | null): string {
   const limpio = (t: string) => suelto(t).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
-  return `${modoEdad ?? "?"}|${limpio(anterior)}|${limpio(pregunta)}`;
+  const conversacion = contexto.trim() ? createHash("sha256").update(contexto).digest("base64url").slice(0, 22) : "-";
+  return `${modoEdad ?? "?"}|${conversacion}|${limpio(pregunta)}`;
 }
 
 export async function buscarHechos(

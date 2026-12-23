@@ -678,7 +678,8 @@ export async function POST(req: Request) {
         supabase,
         perfil.id,
         conversacionPedida,
-        menteId,
+        // Solo la Mente que se ha podido leer como tuya (23-12, migración 0037).
+        mente?.id ?? null,
         recortar(entradas[entradas.length - 1]?.texto, 12000) +
           marcaDeArchivos(archivos.nombres),
         !reintento,
