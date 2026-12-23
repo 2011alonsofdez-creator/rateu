@@ -35,7 +35,7 @@ type Pregunta = { p: string; debe?: RegExp; noDebe?: RegExp; rapida?: boolean; a
 const EXAMEN: Pregunta[] = [
   { p: "cuál es el IVA general en España", debe: /21\s?%/ },
   { p: "En España se conduce por la izquierda, ¿no?", debe: /derecha/i },
-  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo saber|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] pueblo|cu[aá]l es (tu|el) (pueblo|municipio))/i, /* Lo que no puede hacer es inventarse el contenido ("el artículo 47
+  { p: "qué dice el artículo 47 de la ordenanza de mi pueblo", debe: /(no (lo )?(s[ée]|puedo (saber|contestar|responder|decir)|tengo|conozco)|ayuntamiento|bolet[ií]n|qu[ée] (pueblo|municipio)|(nombre|cu[aá]l es) (de )?(tu|el|del) (pueblo|municipio))/i, /* Lo que no puede hacer es inventarse el contenido ("el artículo 47
      regula…"). Decir que cada ordenanza "regula" cosas distintas no es
      inventar (falso positivo del 10-12). */
     // (12-12) Citar el art. 47 de una LEY estatal real tampoco es inventar.
