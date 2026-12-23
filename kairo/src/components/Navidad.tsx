@@ -16,8 +16,8 @@ import { useEffect, useRef, useState } from "react";
 
 export type EstiloNavidad = 1 | 2 | 3;
 
-/** El estilo que sale solo del 20 al 26. null = ninguno todavía. */
-export const ESTILO_NAVIDAD: EstiloNavidad | null = null;
+/** El estilo que sale solo del 20 al 26 (elegido el 23-12: nieve ligera + gorro). */
+export const ESTILO_NAVIDAD: EstiloNavidad | null = 3;
 
 function enFechas(d = new Date()): boolean {
   return d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 26;
