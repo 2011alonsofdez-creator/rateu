@@ -1,4 +1,5 @@
 import { ADJUNTOS, esImagen, esTexto, esDocumento, type Adjunto } from "@/lib/tipos";
+import { neutralizar } from "./neutralizar";
 
 /* Revisar los archivos que llegan con una pregunta. Solo servidor.
  *
@@ -97,7 +98,7 @@ export function revisarAdjuntos(crudo: unknown): Revisados {
       }
 
       trozosDeTexto.push(
-        `<<<ARCHIVO ${nombre}\n${contenido}\n${
+        `<<<ARCHIVO ${neutralizar(nombre)}\n${neutralizar(contenido)}\n${
           recortado ? "[…el archivo sigue, pero se ha cortado aquí por tamaño]\n" : ""
         }FIN DEL ARCHIVO>>>`,
       );

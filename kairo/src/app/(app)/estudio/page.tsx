@@ -55,6 +55,7 @@ const FALLOS: Record<string, { es: string; en: string }> = {
   vacio: { es: "Pega tus apuntes, sube un archivo o escribe el tema.", en: "Paste your notes, upload a file or type the topic." },
   enlace: { es: "No he podido ver ese enlace. Si es un vídeo de YouTube, tiene que ser público; si es una página, puede que no deje leerla.", en: "I couldn't open that link. YouTube videos must be public; some pages can't be read." },
   red_social: { es: "Los vídeos de TikTok, Instagram o X no se pueden ver desde el enlace. Prueba con uno de YouTube o pega los apuntes.", en: "TikTok, Instagram or X videos can't be opened from a link. Try YouTube or paste your notes." },
+  demasiadas: { es: "Vas muy rápido: espera unos minutos y vuelve a probar (no se te ha cobrado).", en: "Too many in a row: wait a few minutes and try again (you were not charged)." },
   no_ha_salido: { es: "No ha salido bien esta vez. Vuelve a probar en un momento (no se te ha cobrado).", en: "It didn't work this time. Try again in a moment (you were not charged)." },
 };
 

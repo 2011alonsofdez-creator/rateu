@@ -6,6 +6,7 @@ import { estudiar, type Tipo } from "@/lib/ia/estudio";
 import { limpiarFallo } from "@/lib/ia/fallos";
 import { resumir, tipoDeUrl } from "@/lib/ia/gist";
 import { limpiaDeYoutube } from "@/lib/fichas";
+import { cabePeticion } from "@/lib/limite";
 
 export const runtime = "nodejs";
 /* (19-12) 120 s: con un enlace (vídeo de YouTube o página) primero se
@@ -57,6 +58,8 @@ export async function POST(req: Request) {
     creditos_extra: number;
   }>(supabase, "id, modo_edad, creditos, creditos_extra");
   if (!perfil) return fallo(401, "sin_sesion");
+  // (23-12) Tope compartido entre servidores: 15 cada 10 minutos.
+  if (!(await cabePeticion("estudio", perfil.id, 15, 600))) return fallo(429, "demasiadas");
 
   const coste = CREDITOS.normal;
   if (perfil.creditos + perfil.creditos_extra < coste) return fallo(402, "sin_creditos");

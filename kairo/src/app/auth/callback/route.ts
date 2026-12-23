@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rutaInterna } from "@/lib/ruta-interna";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { clienteServidor } from "@/lib/supabase/server";
 
@@ -36,7 +37,8 @@ export async function GET(request: Request) {
 
   // Solo admitimos rutas internas: si no, un enlace manipulado podría
   // rebotar al usuario a otro sitio justo después de iniciar sesión.
-  const destino = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/chat";
+  // (23-12) Ni "/\otra.com": el navegador lo lee como "//otra.com".
+  const destino = rutaInterna(pedido);
 
   // El propio Supabase dice que el enlace no vale. No hay nada que canjear.
   if (searchParams.get("error") || searchParams.get("error_code")) {

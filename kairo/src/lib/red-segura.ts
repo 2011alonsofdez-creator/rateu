@@ -10,7 +10,7 @@ import { isIP } from "node:net";
  * que el destino es una dirección pública de internet, y se lee como
  * mucho un tope de bytes para que una página enorme no tumbe nada. */
 
-function ipPrivada(ip: string): boolean {
+export function ipPrivada(ip: string): boolean {
   if (isIP(ip) === 6) {
     const v = ip.toLowerCase();
     if (v === "::1" || v === "::") return true;

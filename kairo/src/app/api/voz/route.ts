@@ -1,6 +1,7 @@
 import { clienteServidor } from "@/lib/supabase/server";
 import { hablar, hablarEnFlujo } from "@/lib/ia/voz-gemini";
 import { hablarConFish } from "@/lib/ia/openrouter-extra";
+import { cabePeticion } from "@/lib/limite";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims?.sub;
   if (!id) return Response.json({ error: "sin_sesion" }, { status: 401 });
-  if (!cabe(id)) return Response.json({ error: "demasiadas" }, { status: 429 });
+  if (!cabe(id) || !(await cabePeticion("voz", id, TOPE, VENTANA / 1000))) return Response.json({ error: "demasiadas" }, { status: 429 });
 
   const cuerpo = await req.json().catch(() => null);
   const texto = typeof cuerpo?.texto === "string" ? cuerpo.texto.trim().slice(0, 1200) : "";

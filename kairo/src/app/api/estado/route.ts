@@ -224,7 +224,14 @@ export async function GET() {
   if (hasSupabase) {
     const sesion = await clienteServidor().catch(() => null);
     const { data } = sesion ? await sesion.auth.getUser() : { data: { user: null } };
-    conSesion = Boolean(data.user);
+    /* (23-12) Con sesión NO basta: cualquiera puede crearse una cuenta
+       gratis y ver qué claves hay, qué modelos y qué migraciones faltan.
+       El estado completo es solo para el dueño, que es quien tiene la
+       cuenta "sin límite" (esa columna solo la cambia el servidor). */
+    if (data.user && sesion) {
+      const { data: yo } = await sesion.from("perfiles").select("ilimitado").eq("auth_id", data.user.id).maybeSingle<{ ilimitado: boolean | null }>();
+      conSesion = yo?.ilimitado === true;
+    }
   }
 
   const crudaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -266,7 +273,7 @@ export async function GET() {
   if (!conSesion) {
     return Response.json(
       {
-        resumen: hasSupabase ? "Inicia sesión para ver el estado completo" : "Supabase NO configurado: la app está en modo demo",
+        resumen: hasSupabase ? "El estado completo solo lo ve la cuenta del dueño" : "Supabase NO configurado: la app está en modo demo",
         supabase: { url_valida: SUPABASE_URL.length > 0, clave_anon_valida: SUPABASE_ANON_KEY.length > 0, contesta: salud },
       },
       { headers: { "cache-control": "no-store" } },

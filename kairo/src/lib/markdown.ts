@@ -22,6 +22,9 @@ export function enlaceSeguro(url: string): string | null {
 
   // Ni vacío, ni con espacios o signos que partan el atributo.
   if (!limpio || /[\s<>"'`]/.test(limpio)) return null;
+  /* (23-12) Ni barras invertidas: el navegador lee "/\otra.com" como
+     "//otra.com", es decir, OTRA web, aunque empiece por una barra. */
+  if (limpio.includes("\\")) return null;
 
   // Una dirección web normal.
   if (/^https?:\/\//i.test(limpio)) return limpio;

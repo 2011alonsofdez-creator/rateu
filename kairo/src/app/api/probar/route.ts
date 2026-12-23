@@ -1,6 +1,7 @@
 import { cadenaDe, ESFUERZO, MAX_SALIDA, RAZONAMIENTO } from "@/lib/ia/config";
 import { arrancar, partir } from "@/lib/ia/proveedores";
 import { apartar, disponible } from "@/lib/ia/cuarentena";
+import { cabePeticion, ipDe } from "@/lib/limite";
 
 /** El código HTTP que traía el fallo, si lo traía. Solo el número: el
  *  mensaje entero no sale de aquí. */
@@ -129,6 +130,8 @@ export async function POST(request: Request) {
 
   const ip = (request.headers.get("x-forwarded-for") ?? "desconocida").split(",")[0].trim();
   if (!dentroDelTope(ip)) return respuesta({ error: "muchas_pruebas" }, 429);
+  // (23-12) El tope por IP, compartido entre servidores (no solo en esta instancia).
+  if (!(await cabePeticion("probar", ipDe(request), POR_IP_HORA, 3600))) return respuesta({ error: "muchas_pruebas" }, 429);
 
   /* QUÉ CEREBROS ATIENDEN A UN DESCONOCIDO.
    *

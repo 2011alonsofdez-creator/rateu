@@ -4,6 +4,7 @@ import { CREDITOS } from "@/lib/ia/config";
 import { revisarAdjuntos } from "@/lib/ia/adjuntos";
 import { corregir } from "@/lib/ia/corregir";
 import { limpiarFallo } from "@/lib/ia/fallos";
+import { cabePeticion } from "@/lib/limite";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
     "id, modo_edad, creditos, creditos_extra",
   );
   if (!perfil) return fallo(401, "sin_sesion");
+  if (!(await cabePeticion("corregir", perfil.id, 15, 600))) return fallo(429, "demasiadas");
   const coste = CREDITOS.normal;
   if (perfil.creditos + perfil.creditos_extra < coste) return fallo(402, "sin_creditos");
 

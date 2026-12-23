@@ -52,6 +52,7 @@ import type { Fuente, Mente } from "@/lib/tipos";
 import { cuentaDirecta } from "@/lib/ia/cuentas";
 import { conEspecialistas, encargoDe, pensarPara, salidaMinima } from "@/lib/ia/especialistas";
 import { asomarse, pareceElPrompt } from "@/lib/ia/eco";
+import { cabePeticion } from "@/lib/limite";
 
 export const runtime = "nodejs";
 
@@ -436,6 +437,12 @@ export async function POST(req: Request) {
   }
 
   if (!permitePeticion(perfil.auth_id)) return fallo(429, "demasiadas_peticiones");
+  // (23-12) Y el compartido entre servidores: 20 por minuto y 300 por hora.
+  const [porMinuto, porHora] = await Promise.all([
+    cabePeticion("chat-min", perfil.auth_id, 20, 60),
+    cabePeticion("chat-hora", perfil.auth_id, 300, 3600),
+  ]);
+  if (!porMinuto || !porHora) return fallo(429, "demasiadas_peticiones");
 
   /* La cadena ya viene filtrada: fuera los proveedores sin clave, y en
      modo niño solo los que llevan filtro de contenido. Si queda vacía es

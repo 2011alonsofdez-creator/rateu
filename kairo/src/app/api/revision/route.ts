@@ -86,13 +86,16 @@ export async function GET() {
      se use nunca sin que nada lo diga. */
   let modoEdad: string | null = null;
 
+  // (23-12) Los detalles de configuración (variables, modelos) solo para el dueño.
+  let esDueno = !hasSupabase;
   if (supabase) {
-    const { perfil: mio } = await miPerfil<{ id: string; modo_edad: string | null }>(
+    const { perfil: mio } = await miPerfil<{ id: string; modo_edad: string | null; ilimitado: boolean | null }>(
       supabase,
-      "id, modo_edad",
+      "id, modo_edad, ilimitado",
     );
     perfil = mio?.id ?? null;
     modoEdad = mio?.modo_edad ?? null;
+    esDueno = esDueno || mio?.ilimitado === true;
   }
 
   try {
@@ -111,13 +114,13 @@ export async function GET() {
         modo_edad: modoEdad,
         /* Los nombres con los que han llegado las variables, para poder
            ver de un vistazo si alguna está escrita de otra forma. */
-        variables: variablesDeSupabase(),
+        variables: esDueno ? variablesDeSupabase() : undefined,
         /* Qué cerebros hay puestos y con qué modelo. De las claves solo
            si están; del nombre del modelo sí el valor, porque el fallo
            que hay que cazar es precisamente ese y sin verlo escrito no
            se caza. Lo que no tenga pinta de nombre de modelo no sale:
            ver cerebros.ts. */
-        cerebros: mirarCerebros(),
+        cerebros: esDueno ? mirarCerebros() : undefined,
         de_donde: DE_DONDE,
         commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
         cuando: new Date().toISOString(),
