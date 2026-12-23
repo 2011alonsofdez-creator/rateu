@@ -27,6 +27,35 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🔧 Producción tiene dos reglas del prompt que la rama no tiene, y una lleva dieciocho días. Si el conflicto se resuelve del lado de la rama, desaparecen.** `[origen: entrenador 2026-12-23]` `[espera: nosotros]`
+  Encontrado hoy pasando el banco de pruebas, comparando las once viñetas de
+  `NO TE INVENTAS NADA. NUNCA.` de producción contra el prompt entero de la rama.
+  Nueve están en las dos. Estas dos **no están en la rama**:
+
+  | Regla | Entró en `main` | Qué hace |
+  |---|---|---|
+  | **ABREVIATURAS Y JERGA** — *"fps", "ram", "tfg", "q", "xq", "ns", "tmb", "pa"… léelas como las leería un chaval en España* | **16-12**, `a3beb9a` | Es lo que hace que *"q son los fps"* y *"cuanta ram necesito pa jugar"* no se contesten sobre otra cosa. Su examen las comprueba **a diario** |
+  | **NUNCA CONTESTES EN PARALELO A VARIAS LECTURAS** — *"si te refieres a A…; si te refieres a B…"*, con los tres pasos para decidir | **05-12**, `3fccf90` | Impide devolver una pregunta en vez de una respuesta |
+
+  **Por qué es P1 y no una nota.** `prompt.ts` es el archivo con **siete de los
+  ocho choques** de la fusión. El lado de la rama es el grande —1.253 líneas
+  contra 740—, así que es el lado del que se tiraría; y tirando de ahí **esas dos
+  reglas se caen de producción**. La de las abreviaturas se vería al día siguiente
+  en rojo en su examen, en dos preguntas.
+
+  **Y de dónde viene el agujero, que es nuestro**: la regla de las abreviaturas
+  entró en `main` con **el mismo commit del que el entrenador tomó las reglas de
+  la forma el 17-12**. Ese día se leyó `a3beb9a`, se cogió la parte de
+  `LA FORMA DE UNA BUENA RESPUESTA` y se quedó fuera el glosario que venía al
+  lado. No fue criterio: fue alcance.
+
+  **Qué hay que hacer, y es copiar y pegar**: llevar esas dos viñetas de
+  `origin/main:kairo/src/lib/ia/prompt.ts` a la misma sección de la rama, tal
+  cual, sin reescribirlas. Es trabajo del **área 1** del entrenador, así que le
+  toca el 26-12 por rotación; si el constructor tiene hueco antes, mejor. Después:
+  `npx tsc --noEmit` y renderizar para ver que las dos frases aparecen una sola
+  vez.
+
 - **🟡 La demo pública contestó un 504 esta mañana y el comprobador lo dio por verde, porque solo mira que el tope corte.** `[origen: guardian 2026-12-23]` `[espera: dueño]`
   **El trozo que no te espera**: medirlo y acotarlo, que es lo de hoy. Cambiar el
   paso del workflow **no es nuestro**: `.github/workflows/` no lo tocan los

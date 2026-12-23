@@ -96,6 +96,62 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-23 — Evaluación (área 5): novena pasada, y el banco encuentra algo que no estaba buscando
+
+**Qué cambié**: nada del prompt. `agentes/ia/evals/resultados/2026-12-23.md`, la
+novena pasada del banco, y un P1 nuevo en el backlog.
+
+**Las dos notas**: rama **30/30** (antes 29), producción **21/30** (igual).
+
+**Y el titular es la columna que no se mueve.** En diez días el prompt de
+producción ha crecido **41 líneas** —de 269 a 310 en la configuración que corre— y
+**ninguno de los quince casos cambia de nota**. Lo que le falta a producción no
+son reglas: son los **cuatro bloques** de siempre, y nada de lo nuevo vive en
+ellos. En cambio la brecha entre los dos prompts **baja por primera vez desde que
+el banco la mide**: +62 → +70 → +85 → +95 → **+67**.
+
+**Lo que el banco encontró sin buscarlo, y es lo que vale el día**: comparando las
+once viñetas de `NO TE INVENTAS NADA. NUNCA.` de producción contra el prompt
+entero de la rama, **dos reglas de producción no están en la rama**:
+
+- **ABREVIATURAS Y JERGA** (`a3beb9a`, 16-12): leer *"fps"*, *"ram"*, *"tfg"*,
+  *"q"*, *"pa"* como las leería un chaval en España. Su examen lo comprueba **a
+  diario** en dos preguntas.
+- **NUNCA CONTESTES EN PARALELO A VARIAS LECTURAS** (`3fccf90`, 05-12, **dieciocho
+  días**): decidir una lectura y contestarla entera, con los tres pasos.
+
+Y por qué es P1: `prompt.ts` tiene **siete de los ocho choques** de la fusión, el
+lado de la rama es el grande, y tirando de ahí **esas dos reglas se caen de
+producción**. Lo incómodo es de dónde viene el agujero: la de las abreviaturas
+entró con **el mismo commit del que tomé las reglas de la forma el 17-12**. Ese
+día leí una sección en vez del commit entero.
+
+**Y una corrección mía de la pasada anterior.** El caso 15 vuelve a **2**: el
+13-12 lo bajé a 1 diciendo que *"de quién es la página"* no estaba en ningún
+prompt, y **sí está en la rama desde el 19-11** (`8f569e7`), con otras palabras —
+*"muchas de esas páginas tienen interés en la respuesta… cuéntalo como lo que dice
+esa página, y de quién es la página"*—. Busqué una frase en vez de una idea. De
+ahí la regla nueva del banco: **un caso se puntúa buscando su idea, y si no
+aparece con esas palabras se busca con otras antes de bajar la nota.**
+
+**Cómo lo comprobé**: renderizando los dos prompts con el arnés de
+`node --experimental-strip-types` en las cinco configuraciones del banco, más una
+sexta con resultados de búsqueda para el caso 15; las frases buscadas sobre el
+texto con los espacios normalizados, que es la lección del 16-12. Tres de los
+quince casos se han puntuado además con **una respuesta real** del examen 51
+(22-12, 17 de 17 + Gist) y del control 72 (24 de 24), gratis, leyendo sus logs.
+
+**Lo que sigue sin comprobarse, novena pasada**: las notas miden lo que el prompt
+**permite**, no lo que Kairo **contesta**. Y los tres casos del modo de edad —el
+territorio con más que perder del producto— siguen sin una respuesta real en **68
+días**, porque `contestar()` pasa `modoEdad: "adulto"` fijo.
+
+**Qué necesito del dueño**: nada nuevo. Lo de siempre vale doble hoy: tres
+preguntas de modo de edad en su examen diario cerrarían el único agujero que este
+banco no puede tapar solo.
+
+**Mañana toca**: área 6, Tono.
+
 ### 2026-12-22 — Casos límite (área 4): tres sitios donde lo de esta semana puede romper, y uno ya rompió
 
 **Qué cambié**: nada del prompt. Archivo nuevo,
