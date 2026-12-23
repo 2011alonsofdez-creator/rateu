@@ -56,6 +56,7 @@ jobs:
           echo "Dinero OpenRouter: quedan $(jq -r '.salud.gasto.saldo // "?"' control.json) $ · hoy $(jq -r '.salud.gasto.gastadoHoy // "?"' control.json) $ · semana $(jq -r '.salud.gasto.gastadoSemana // "?"' control.json) $ $(jq -r '.salud.gasto.nota // ""' control.json)"
           echo "Voz de Gemini: $(jq -r '.salud.voces.gemini // "?"' control.json) · voz de repuesto (Fish): $(jq -r '.salud.voces.fish // "?"' control.json)"
           echo "Decider: $(jq -r '.salud.decider.texto // "?"' control.json)"
+          echo "Corregir deberes: $(jq -r '.corregido // "?"' control.json)"
           jq -r '.resultados[] | select((.ok | not) or (.intentos | length > 0)) | "── \(.pregunta)\n" + ((.intentos // []) | map("   \(.modelo): \(.resultado) (\(.ms) ms)") | join("\n"))' control.json
           if [ "$(jq -r .ok control.json)" != "true" ]; then
             if [ "$(jq -r .fallos control.json)" != "0" ]; then

@@ -6,6 +6,7 @@ import { datosDeMapa } from "@/lib/ia/mapas";
 import { enlacesDe, leerEnlaces } from "@/lib/ia/enlaces";
 import { leerEvento } from "@/lib/google/evento";
 import { estudiar } from "@/lib/ia/estudio";
+import { corregir } from "@/lib/ia/corregir";
 import { tituloConIA } from "@/lib/ia/titulo-ia";
 import { datosAlDia } from "@/lib/ia/al-dia";
 import { sinBuscadorDePago } from "@/lib/ia/web-libre";
@@ -188,6 +189,9 @@ export async function GET(req: Request) {
   // Modo estudio (17-12): un test de unos apuntes cortos, a la vez que lo demás.
   const estudioP = estudiar("test", "La Revolución francesa", [], "adulto", 52_000);
   estudioP.catch(() => {});
+  // Corregir deberes (23-12): un ejercicio con el fallo típico de signo.
+  const corregirP = corregir("Resuelve: 2x + 3 = 11\nMi solución:\n2x = 11 + 3\n2x = 14\nx = 7", [], "adolescente", 52_000);
+  corregirP.catch(() => {});
   // El título corto de los chats (16-12).
   const titulos = await Promise.all(
     ["cuantos fps necesito pa jugar bien al fortnite", "me ha llegado una multa de la dgt por ir a 70 en una via de 50 q hago", "resumen del principito por capitulos"].map((q) =>
@@ -235,5 +239,12 @@ export async function GET(req: Request) {
     !gasto.ok ? `Dinero: ${gasto.nota}` : "",
     !voces.ok ? `Voz: no funciona ninguna (Gemini: ${voces.gemini}; Fish: ${voces.fish})` : "",
   ].filter(Boolean);
-  return Response.json({ ok: fallos === 0 && alertas.length === 0, alertas, salud: { gasto, voces, decider }, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, deportes, alDia, resultados });
+  let corregido = "null";
+  try {
+    const { correccion: c, modelo } = await corregirP;
+    corregido = `${c.veredicto} (${modelo}) · ${c.resumen.slice(0, 160)} · fallo: ${c.pasos.find((x) => x.estado === "error")?.tuyo ?? "-"}`;
+  } catch (e) {
+    corregido = `ERROR ${e instanceof Error ? e.message.slice(0, 200) : ""}`;
+  }
+  return Response.json({ corregido, ok: fallos === 0 && alertas.length === 0, alertas, salud: { gasto, voces, decider }, fallos, total: resultados.length, buscadores, votos, mapa: { ...mapa, foto, cercaDeSitio, textoCerca: mcd?.hechos.slice(0, 400) ?? "null" }, enlace, compartir, titulos, apuntar, estudio, deportes, alDia, resultados });
 }

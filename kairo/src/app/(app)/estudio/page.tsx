@@ -17,8 +17,10 @@ import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { RepasoDeHoy } from "@/components/estudio/Repaso";
 import { ExamenesProximos } from "@/components/estudio/ExamenesProximos";
 import { Examen as ModoExamen } from "@/components/estudio/Examen";
+import { VerCorreccion } from "@/components/estudio/Correccion";
+import type { Correccion } from "@/lib/ia/corregir";
 import type { AlResponder, ProgresoTarjetas, ProgresoTest } from "@/components/estudio/Juego";
-import { Arrow, Birrete, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
+import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
 
 /* MODO ESTUDIO (17-12).
  *
@@ -320,6 +322,33 @@ export default function EstudioPage() {
     if (subir.current) subir.current.value = "";
   };
 
+  /* CORREGIR DEBERES (23-12): foto o texto de un ejercicio ya hecho → en
+     qué paso te has equivocado y por qué, con pista y la solución aparte. */
+  const [correccion, setCorreccion] = useState<Correccion | null>(null);
+  const [corrigiendo, setCorrigiendo] = useState(false);
+  const corregirDeberes = async () => {
+    if (!texto.trim() && !adjuntos.length) {
+      setAviso(es ? "Haz una foto a tu ejercicio ya hecho (o escríbelo) y te lo corrijo." : "Take a photo of your finished exercise (or type it) and I'll check it.");
+      return;
+    }
+    setAviso(undefined);
+    setCorrigiendo(true);
+    const r = await fetch("/api/estudio/corregir", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ texto, adjuntos: adjuntos.map(({ nombre, tipo, datos, bytes }) => ({ nombre, tipo, datos, bytes })) }),
+    }).catch(() => null);
+    const j = (await r?.json().catch(() => null)) as { correccion?: Correccion; error?: string; saldo?: { creditos: number; creditosExtra: number } } | null;
+    setCorrigiendo(false);
+    if (r?.ok && j?.correccion) {
+      if (j.saldo) sincronizar(Number(j.saldo.creditos ?? 0), Number(j.saldo.creditosExtra ?? 0));
+      setCorreccion(j.correccion);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setAviso((FALLOS[j?.error ?? ""] ?? FALLOS.no_ha_salido)[es ? "es" : "en"]);
+    }
+  };
+
   const hacer = async (tipo: Tipo) => {
     if (!texto.trim() && !adjuntos.length) {
       setAviso(FALLOS.vacio[es ? "es" : "en"]);
@@ -529,7 +558,30 @@ export default function EstudioPage() {
       {!perfil.demo && !trabajando && <ProgresoEstudio es={es} refrescar={apuntadas} />}
       {!perfil.demo && !trabajando && <RepasoDeHoy es={es} refrescar={apuntadas} onEmpezar={empezarRepaso} />}
 
-      {trabajando ? (
+      {correccion && !trabajando && !corrigiendo ? (
+        <VerCorreccion
+          c={correccion}
+          es={es}
+          onOtro={() => {
+            setCorreccion(null);
+            setTexto("");
+            setAdjuntos([]);
+          }}
+        />
+      ) : corrigiendo ? (
+        <div className="mt-6 rounded-3xl border border-line bg-panel p-6 text-center sm:p-8">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[color-mix(in_oklab,var(--green)_30%,transparent)] bg-[color-mix(in_oklab,var(--green)_12%,transparent)] text-[var(--green)] kairo-estudio-late" aria-hidden>
+            <Check className="h-7 w-7" />
+          </span>
+          <p className="mt-4 text-[16px] font-semibold">{es ? "Corrigiendo tu ejercicio…" : "Checking your exercise…"}</p>
+          <FraseQueCambia
+            frases={es ? ["Leyendo lo que has hecho…", "Resolviéndolo por mi cuenta…", "Mirando paso a paso…", "Buscando dónde está el fallo…"] : ["Reading your work…", "Solving it myself…", "Going step by step…", "Finding the mistake…"]}
+          />
+          <div className="mx-auto mt-5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line">
+            <div className="kairo-estudio-barra h-full rounded-full" style={{ background: "var(--green)" }} />
+          </div>
+        </div>
+      ) : trabajando ? (
         /* Preparando: un panel que se ve que trabaja, en vez de un texto suelto */
         <div className="mt-6 rounded-3xl border border-line bg-panel p-6 text-center sm:p-8">
           <span
@@ -652,6 +704,25 @@ export default function EstudioPage() {
               </button>
             ))}
           </div>
+          <button
+            onClick={corregirDeberes}
+            disabled={perfil.demo}
+            className="group mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-panel p-4 text-left transition hover:-translate-y-0.5 hover:border-line-hi hover:bg-panel-hi disabled:pointer-events-none disabled:opacity-60"
+          >
+            <span
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[color-mix(in_oklab,var(--green)_30%,transparent)] bg-[color-mix(in_oklab,var(--green)_12%,transparent)] text-[var(--green)] transition group-hover:scale-105"
+              aria-hidden
+            >
+              <Check className="h-[22px] w-[22px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15.5px] font-semibold">{es ? "Corregir mis deberes" : "Check my homework"}</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+                {es ? "Sube una foto de tu ejercicio hecho y te digo en qué paso fallas y por qué, sin dártelo hecho" : "Upload a photo of your finished exercise and I'll show where it goes wrong, without doing it for you"}
+              </span>
+            </span>
+            <Arrow className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-fg" />
+          </button>
           {aviso && <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-[13px] text-gold">{aviso}</p>}
 
           {/* Mis estudios: lo guardado, para volver otro día o desde el móvil */}
