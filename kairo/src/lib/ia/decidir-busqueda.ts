@@ -2,6 +2,7 @@ import { arrancar, partir } from "./proveedores";
 import { cadenaDe } from "./config";
 import { apartar, disponible } from "./cuarentena";
 import { veredicto } from "./ahora";
+import { decidirConDecider } from "./openrouter-extra";
 
 /* ¿BUSCAR EN FUENTES O PENSARLO?
  *
@@ -90,6 +91,14 @@ export async function decidirBusqueda(pregunta: string, contexto = ""): Promise<
      (charla, cuentas, redactar, explicar) ya lo dice `veredicto` con un
      "no" claro; lo que llega aquí es dudoso, y buscar de más solo cuesta
      un segundo, mientras que no buscar cuesta una respuesta inventada. */
+  /* EL DECIDER (23-12). Un modelo gratis de OpenRouter que no escribe:
+     contesta "¿hace falta buscar?" con una probabilidad, en ~0,1 s. En la
+     prueba acertó 9 de 10 dudosas ("que es kick" sí; "por qué el cielo es
+     azul" no). Va antes que Gemini para no gastarle cuota y porque es más
+     rápido. Si no contesta, lo de siempre. */
+  const decider = await decidirConDecider(pregunta, contexto, PLAZO);
+  if (decider !== null) return decider;
+
   if (!cadenaDe("fast", "adulto").some((id) => partir(id).proveedor === "gemini" && disponible(id))) {
     return true;
   }
