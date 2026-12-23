@@ -13,6 +13,13 @@ name: Generar ejemplos de Kairo
 # Se lanza a mano desde la pestaña Actions.
 
 on:
+  # (23-12) Reintento solo: si por la mañana Gemini estaba saturado y se
+  # descartaron preguntas, se vuelve a probar a mediodía y por la tarde.
+  # Solo hace las que faltan; si no falta ninguna, acaba al momento. Usa
+  # la cuota gratis de Gemini: no gasta saldo.
+  schedule:
+    - cron: "37 11 * * *"
+    - cron: "37 15 * * *"
   workflow_dispatch:
     inputs:
       modo:
@@ -20,6 +27,11 @@ on:
         type: choice
         options: [generar, mostrar, corregir]
         default: generar
+
+# Nunca dos a la vez (uno a mano y el reintento): el segundo espera.
+concurrency:
+  group: generar-ejemplos
+  cancel-in-progress: false
 
 jobs:
   generar:
