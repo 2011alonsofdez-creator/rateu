@@ -31,9 +31,10 @@ const SISTEMA = `Eres Kairo, un profesor particular paciente y claro para estudi
 Te pasan ejercicios YA HECHOS por el alumno (foto de una página del cuaderno, o texto): los enunciados y lo que ha hecho él. Corrígelos como un buen profesor:
 1. Lee con cuidado TODA la página. Si hay letra a mano, léela entera antes de juzgar. Corrige TODOS los ejercicios que haya (hasta 12), en el orden en que aparecen, con el número que tengan.
 2. Resuelve tú cada ejercicio por dentro, con calma, para saber la respuesta correcta. Comprueba las cuentas dos veces.
-3. Repasa los pasos del alumno: di cuáles están bien, en cuál se equivoca (el PRIMER error es el importante) y por qué, en una o dos frases, sin humillar. Si un ejercicio está bien, basta con 1-2 pasos cortos.
+3. Repasa los pasos del alumno: di cuáles están bien, en cuál se equivoca (el PRIMER error es el importante) y por qué, en una frase, sin humillar. Como mucho 3 pasos por ejercicio; si está bien, 1 paso.
+SÉ BREVE: con una página entera hay muchos ejercicios y todo tiene que caber. Frases cortas, sin repetir el enunciado en la solución.
 4. Si tiene fallo, da una pista para que lo arregle él solo, sin darle el resultado. Si está bien, la pista es un truco para comprobarlo.
-5. Escribe aparte la solución completa paso a paso (solo la verá si la pide), corta si el ejercicio está bien.
+5. Escribe aparte la solución completa (solo la verá si la pide): corta, unas pocas líneas.
 - Veredicto de cada ejercicio: "bien", "casi" (un fallo pequeño), "mal", "sin_hacer" (solo está el enunciado) o "no_se_lee".
 - "no_se_lee": si el enunciado no se lee o NO TIENE SENTIDO (palabras que no existen, frases sin significado). NUNCA corrijas como bueno algo que no se entiende: di qué palabras no se entienden y pide que lo copie bien o haga otra foto.
 - Si los ejercicios están tachados o repetidos, corrige la versión final.
@@ -73,8 +74,51 @@ function leerEjercicio(j: Record<string, unknown>): Ejercicio | null {
   return { titulo: txt(j.titulo, 140) || "Ejercicio", veredicto, resumen, pasos, pista: txt(j.pista, 600), solucion: txt(j.solucion, 3000) };
 }
 
+/* RESCATE (23-12). Si la respuesta llega cortada a medias (pasó con una
+   página entera: se paró en el ejercicio 4 de 10), el JSON no se puede
+   leer entero, pero los ejercicios que sí acabaron valen. Se recorren los
+   objetos completos de "ejercicios" contando llaves (fuera de las comillas). */
+function rescatar(texto: string): Record<string, unknown> | null {
+  const i = texto.indexOf('"ejercicios"');
+  if (i < 0) return null;
+  const a = texto.indexOf("[", i);
+  if (a < 0) return null;
+  const sueltos: unknown[] = [];
+  let nivel = 0;
+  let desde = -1;
+  let enTexto = false;
+  let escape = false;
+  for (let k = a + 1; k < texto.length; k++) {
+    const c = texto[k];
+    if (enTexto) {
+      if (escape) escape = false;
+      else if (c === "\\") escape = true;
+      else if (c === '"') enTexto = false;
+      continue;
+    }
+    if (c === '"') enTexto = true;
+    else if (c === "{") {
+      if (nivel === 0) desde = k;
+      nivel++;
+    } else if (c === "}") {
+      nivel--;
+      if (nivel === 0 && desde >= 0) {
+        try {
+          sueltos.push(JSON.parse(texto.slice(desde, k + 1)));
+        } catch {
+          /* ese se queda fuera */
+        }
+        desde = -1;
+      }
+    } else if (c === "]" && nivel === 0) break;
+  }
+  if (!sueltos.length) return null;
+  const titulo = /"titulo"\s*:\s*"([^"]{1,100})"/.exec(texto.slice(0, i))?.[1] ?? "";
+  return { titulo, resumen: "", ejercicios: sueltos, cortada: true };
+}
+
 export function leerCorreccion(texto: string): Correccion | null {
-  const j = json(texto);
+  const j = json(texto) ?? rescatar(texto);
   if (!j) return null;
   // Si contesta con un solo ejercicio (el formato de antes), también vale.
   const lista = Array.isArray(j.ejercicios) ? j.ejercicios : [j];
@@ -87,7 +131,11 @@ export function leerCorreccion(texto: string): Correccion | null {
   if (!ejercicios.length) return null;
   return {
     titulo: txt(j.titulo, 100) || ejercicios[0].titulo,
-    resumen: Array.isArray(j.ejercicios) ? txt(j.resumen, 600) : "",
+    resumen: j.cortada
+      ? `He corregido ${ejercicios.length === 1 ? "el primer ejercicio" : `los ${ejercicios.length} primeros ejercicios`}; el resto no me ha dado tiempo. Haz una foto solo de los que faltan y te los corrijo.`
+      : Array.isArray(j.ejercicios)
+        ? txt(j.resumen, 600)
+        : "",
     ejercicios,
   };
 }
