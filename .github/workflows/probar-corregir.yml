@@ -1,0 +1,21 @@
+name: Probar corregir deberes
+
+# Manual. Corrige una página de ejercicios de ejemplo con una foto de verdad
+# y enseña cuánto tarda, qué modelo lo hace y qué ha corregido.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Corregir
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+        run: |
+          url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
+          curl -sS --max-time 150 -H "Authorization: Bearer ${CRON_SECRET}" "${url}/api/control/corregir" -o r.json || true
+          jq '{ok, ms, modelo, error, resumen: .correccion.resumen, ejercicios: [.correccion.ejercicios[]? | {titulo, veredicto, resumen}]}' r.json || head -c 2000 r.json
