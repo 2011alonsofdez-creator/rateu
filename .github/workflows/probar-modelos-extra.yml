@@ -1,0 +1,38 @@
+name: Probar modelos nuevos (Decider y Fish Audio)
+
+# A mano: prueba el Decider de Perplexity (¿buscar o no?) con preguntas
+# dudosas y pide a Fish Audio una frase en español. El audio se guarda
+# como artefacto para escucharlo. Son modelos gratis: no gasta saldo.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probar
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+        run: |
+          set -uo pipefail
+          url="${KAIRO_URL#http://}"; url="${url#https://}"; url="https://${url%/}"
+          SECRETO="$(printf '%s' "${KAIRO_CRON_SECRET}" | tr -d '[:space:]')"
+          codigo=$(curl -sS --max-time 90 -o r.json -w "%{http_code}" -H "Authorization: Bearer ${SECRETO}" "${url}/api/control/modelos-extra" || echo 000)
+          echo "HTTP ${codigo}"
+          if [ "${codigo}" != "200" ]; then head -c 400 r.json; echo; exit 1; fi
+          echo "== Decider (¿buscar?)"
+          jq -r '.decider[] | "\(if .ok then "✅" else "❌" end) \(.pregunta) · reglas: \(.reglas) · decider: \(.decider) (debería: \(.deberia)) · \(.ms) ms"' r.json
+          echo "== Fish Audio"
+          jq -r '.voz | "ok: \(.ok) · \(.ms) ms · \(.bytes // 0) bytes · \(.error // "")"' r.json
+          mkdir -p salida
+          jq -r '.voz.mp3 // empty' r.json | base64 -d > salida/fish-audio.mp3 || true
+          ls -la salida
+      - name: Guardar el audio
+        uses: actions/upload-artifact@v4
+        with:
+          name: fish-audio
+          path: salida/
+          if-no-files-found: ignore
