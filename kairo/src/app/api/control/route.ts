@@ -242,7 +242,8 @@ export async function GET(req: Request) {
   let corregido = "null";
   try {
     const { correccion: c, modelo } = await corregirP;
-    corregido = `${c.veredicto} (${modelo}) · ${c.resumen.slice(0, 160)} · fallo: ${c.pasos.find((x) => x.estado === "error")?.tuyo ?? "-"}`;
+    const e = c.ejercicios[0];
+    corregido = `${e.veredicto} (${modelo}) · ${e.resumen.slice(0, 160)} · fallo: ${e.pasos.find((x) => x.estado === "error")?.tuyo ?? "-"}`;
   } catch (e) {
     corregido = `ERROR ${e instanceof Error ? e.message.slice(0, 200) : ""}`;
   }

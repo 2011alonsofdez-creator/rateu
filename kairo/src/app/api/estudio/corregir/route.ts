@@ -6,7 +6,7 @@ import { corregir } from "@/lib/ia/corregir";
 import { limpiarFallo } from "@/lib/ia/fallos";
 
 export const runtime = "nodejs";
-export const maxDuration = 90;
+export const maxDuration = 120;
 export const preferredRegion = "fra1";
 
 /* CORREGIR DEBERES (23-12). POST {texto, adjuntos} → la corrección paso a
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 
   let hecho;
   try {
-    hecho = await corregir(texto, archivos.adjuntos, perfil.modo_edad, 70_000);
+    hecho = await corregir(texto, archivos.adjuntos, perfil.modo_edad, 105_000);
   } catch (e) {
     console.error("[kairo] corregir:", limpiarFallo(e).slice(0, 600));
     return fallo(e instanceof Error && e.message === "sin_modelo" ? 503 : 502, "no_ha_salido");
