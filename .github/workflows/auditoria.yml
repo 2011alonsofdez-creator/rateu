@@ -1,0 +1,52 @@
+name: Auditoría de seguridad
+
+# Manual. Ataca la web de Kairo desde fuera, como lo haría alguien sin
+# cuenta, y comprueba que todo lo privado está cerrado. No usa ninguna
+# clave: si algo de esto pasara sin sesión, sería un fallo grave.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Atacar sin sesión
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+        run: |
+          url="${KAIRO_URL#http://}"; url="${url#https://}"; U="https://${url%/}"
+          mal=0
+          ok() { echo "✅ $1"; }
+          ko() { echo "❌ $1"; mal=$((mal+1)); }
+          h=$(curl -sI "$U/")
+          for c in x-frame-options content-security-policy strict-transport-security x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
+            echo "$h" | grep -qi "^$c:" && ok "cabecera $c" || ko "falta la cabecera $c"
+          done
+          for r in chat voz estudio estudio/corregir memoria gist coworks paperwork compartir telegram revision/buscar coworks/probar; do
+            c=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$U/api/$r" -H 'content-type: application/json' -d '{}')
+            case "$c" in 401|403|404|405|503) ok "POST /api/$r sin sesión → $c";; *) ko "POST /api/$r sin sesión → $c";; esac
+          done
+          for r in memoria gist coworks paperwork estudio estudio/progreso estudio/repaso estudio/examenes conectores/google telegram suscripcion; do
+            b=$(curl -s "$U/api/$r"); c=$(curl -s -o /dev/null -w "%{http_code}" "$U/api/$r")
+            case "$c" in 401|403|404|405|503) ok "GET /api/$r sin sesión → $c";; *) ko "GET /api/$r sin sesión → $c: $(echo "$b" | head -c 120)";; esac
+          done
+          c=$(curl -s -o /dev/null -w "%{http_code}" "$U/api/conversaciones/00000000-0000-0000-0000-000000000000")
+          [ "$c" = 404 ] || [ "$c" = 401 ] && ok "conversación ajena → $c" || ko "conversación ajena → $c"
+          for r in control control/respuestas control/corregir control/modelos-extra coworks/ejecutar; do
+            c=$(curl -s -o /dev/null -w "%{http_code}" "$U/api/$r" -H "Authorization: Bearer falso")
+            case "$c" in 401|403|405|503) ok "/api/$r con secreto falso → $c";; *) ko "/api/$r con secreto falso → $c";; esac
+          done
+          e=$(curl -s "$U/api/estado")
+          echo "$e" | grep -qiE "gemini|claude|openrouter|migraci" && ko "/api/estado sin sesión enseña la configuración" || ok "/api/estado sin sesión no enseña la configuración"
+          rv=$(curl -s "$U/api/revision")
+          echo "$rv" | jq -e '.cerebros != null or .variables != null' >/dev/null 2>&1 && ko "/api/revision sin sesión enseña modelos o variables" || ok "/api/revision sin sesión no enseña modelos ni variables"
+          loc=$(curl -s -o /dev/null -w "%{redirect_url}" "$U/auth/callback?volver=/%5Cevil.com&code=x")
+          echo "$loc" | grep -qi "evil" && ko "redirección trampa → $loc" || ok "redirección trampa bloqueada → $loc"
+          c=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$U/api/pagos/webhook" -H 'x-signature: falsa' -d '{"meta":{"event_name":"subscription_created"}}')
+          case "$c" in 400|401|403|503) ok "webhook de pagos con firma falsa → $c";; *) ko "webhook de pagos con firma falsa → $c";; esac
+          c=$(curl -s -o /dev/null -w "%{http_code}" "$U/api/icono?d=127.0.0.1")
+          [ "$c" = 400 ] && ok "icono con IP interna → 400" || ko "icono con IP interna → $c"
+          echo; echo "Fallos: $mal"
+          [ "$mal" = 0 ]
