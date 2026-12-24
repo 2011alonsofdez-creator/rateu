@@ -125,6 +125,7 @@ COPIA = [
     "kairo/src/app/crear-una-app/contenido.tsx",
     "kairo/src/app/sin-suscripcion/contenido.tsx",
     "kairo/src/app/avisos-de-plazos/contenido.tsx",
+    "kairo/src/app/estudio-con-ia/contenido.tsx",
     "kairo/src/app/legal/contenido.tsx",
 ]
 

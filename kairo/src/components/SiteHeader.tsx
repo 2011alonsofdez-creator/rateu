@@ -112,6 +112,9 @@ export function SiteFooter() {
                 intención sin enlace propio es lo que esta misma lista vino
                 a arreglar el 18-11. */}
             <Link href="/avisos-de-plazos" className="transition hover:text-fg">{t("footer.avisos")}</Link>
+            {/* La séptima, del 24-12. Misma regla que la sexta: una página de
+                intención sin enlace propio en el pie no la encuentra nadie. */}
+            <Link href="/estudio-con-ia" className="transition hover:text-fg">{t("footer.estudiar")}</Link>
           </nav>
           <nav className="flex flex-col gap-2 text-[13px] text-muted">
             <p className="text-[12px] font-medium text-faint">{t("footer.legalTitle")}</p>

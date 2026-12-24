@@ -224,9 +224,11 @@ COPIA = [
     "src/lib/mock.ts",
     "src/app/precios/contenido.tsx",
     "src/components/ElegirPlan.tsx",
-    # Las seis de intención: cuerpo y metadatos. Eran cinco hasta el
-    # 03-12; la sexta se añade aquí el mismo día que se escribe, que es
-    # la única forma de que esta lista no vuelva a ir por detrás.
+    # Las SIETE de intención: cuerpo y metadatos. Eran cinco hasta el
+    # 03-12, seis hasta el 24-12; cada una se añade aquí el mismo día que
+    # se escribe, que es la única forma de que esta lista no vuelva a ir
+    # por detrás. La séptima, `estudio-con-ia`, se añadió el 24-12 en el
+    # mismo commit que la creó.
     "src/app/multas/contenido.tsx",
     "src/app/multas/page.tsx",
     "src/app/cartas-de-hacienda/contenido.tsx",
@@ -239,6 +241,8 @@ COPIA = [
     "src/app/sin-suscripcion/page.tsx",
     "src/app/avisos-de-plazos/contenido.tsx",
     "src/app/avisos-de-plazos/page.tsx",
+    "src/app/estudio-con-ia/contenido.tsx",
+    "src/app/estudio-con-ia/page.tsx",
 ]
 
 
