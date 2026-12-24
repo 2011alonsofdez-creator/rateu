@@ -16,7 +16,8 @@ on:
   # (23-12) Reintento solo: si por la mañana Gemini estaba saturado y se
   # descartaron preguntas, se vuelve a probar a mediodía y por la tarde.
   # Solo hace las que faltan; si no falta ninguna, acaba al momento. Usa
-  # la cuota gratis de Gemini: no gasta saldo.
+  # la cuota gratis de Gemini: no gasta saldo. (24-12: retocado para que
+  # GitHub registre de nuevo los horarios, que el 24 no se lanzaron.)
   schedule:
     - cron: "37 11 * * *"
     - cron: "37 15 * * *"
