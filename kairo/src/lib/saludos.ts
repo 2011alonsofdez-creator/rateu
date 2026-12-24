@@ -87,24 +87,24 @@ const POR_DIA: Record<number, ConHora[]> = {
 const POR_FECHA: Record<string, ConHora[]> = {
   "12-24": [
     { es: "¡Feliz Nochebuena, {n}!", en: "Merry Christmas Eve, {n}!" },
-    { es: "¿Qué tal la Nochebuena, {n}?", en: "How's Christmas Eve going, {n}?", desde: 18 },
-    { es: "¿Todo listo para la cena de Nochebuena, {n}?", en: "Ready for Christmas Eve dinner, {n}?", desde: 12, hasta: 21 },
+    { es: "¿Qué tal la noche, {n}?", en: "How's the night, {n}?", desde: 18 },
+    { es: "¿Listo para cenar, {n}?", en: "Ready for dinner, {n}?", desde: 12, hasta: 21 },
   ],
   "12-25": [
     { es: "¡Feliz Navidad, {n}!", en: "Merry Christmas, {n}!" },
-    { es: "¿Qué te ha traído Papá Noel, {n}?", en: "What did Santa bring you, {n}?", desde: 7 },
+    { es: "¿Qué te ha traído Papá Noel?", en: "What did Santa bring?", desde: 7 },
   ],
   "12-31": [
-    { es: "Último día del año, {n}.", en: "Last day of the year, {n}.", hasta: 19 },
-    { es: "¿Tienes las uvas listas, {n}?", en: "Ready for New Year's, {n}?", desde: 18 },
+    { es: "Último día del año.", en: "Last day of the year.", hasta: 19 },
+    { es: "¿Listo para las uvas?", en: "Ready for midnight?", desde: 18 },
   ],
   "1-1": [
     { es: "¡Feliz Año Nuevo, {n}!", en: "Happy New Year, {n}!" },
-    { es: "¿Empezamos el año, {n}?", en: "Shall we start the year, {n}?", desde: 9 },
+    { es: "¿Empezamos el año?", en: "Shall we start?", desde: 9 },
   ],
   "1-6": [
-    { es: "¡Feliz día de Reyes, {n}!", en: "Happy Three Kings' Day, {n}!" },
-    { es: "¿Qué te han traído los Reyes, {n}?", en: "What did the Three Kings bring you, {n}?", desde: 7 },
+    { es: "¡Felices Reyes, {n}!", en: "Happy Three Kings, {n}!" },
+    { es: "¿Qué te han traído los Reyes?", en: "What did you get?", desde: 7 },
   ],
 };
 
