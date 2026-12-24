@@ -44,6 +44,9 @@ const APPS = [
   { id: "serpiente", p: "El juego de la serpiente con las flechas del teclado y botones en pantalla para el móvil, con puntuación y récord." },
   { id: "pomodoro", p: "Un temporizador pomodoro de 25 minutos de trabajo y 5 de descanso, con botones de empezar, pausar y reiniciar." },
   { id: "conversor", p: "Un conversor de unidades: kilómetros a millas, kilos a libras y grados Celsius a Fahrenheit." },
+  /* Una grande a propósito: que no quepa en un minuto y haya que pedirle
+     que siga, como hace la pantalla. Si sale bien, el "sigue" funciona. */
+  { id: "memoria", p: "Un juego de memoria con parejas de cartas de emojis: tres niveles de dificultad (4x3, 4x4 y 6x5), cronómetro, contador de movimientos, animación al girar las cartas, sonidos hechos con Web Audio, pantalla de victoria con estrellas según los movimientos y una tabla de los 5 mejores tiempos de cada nivel guardada.", grande: true },
 ];
 const CAMBIO = { app: "tareas", pedido: "Añade un botón para borrar todas las tareas hechas de golpe.", busca: /(borrar|eliminar|limpiar|quitar)[^<]{0,30}(hechas|completadas|terminadas)/i };
 
@@ -172,10 +175,27 @@ async function usar(html, nombre) {
   const orden = botones.map((b, i) => ({ b, t: (textos[i] || "").trim() })).sort((a, b) => Number(IMPORTANTE.test(b.t)) - Number(IMPORTANTE.test(a.t)));
   const antesDePulsar = distintos(errores, vigia);
   const pulsados = [];
+  /* Se mira DESPUÉS DE CADA botón si cambió algo. Mirar solo al final
+     engaña: Empezar, Pausar y Reiniciar seguidos dejan un temporizador
+     exactamente como estaba, y parecía que no hacía nada. */
+  let algunoCambia = false;
+  let previo = alAbrir;
+  const ARRANCA = /empezar|iniciar|comenzar|jugar|start|play/i;
   for (const { b, t } of orden.slice(0, 8)) {
     if (PELIGRO.test(t)) continue;
-    await b.click({ timeout: 2000 }).then(() => pulsados.push(t || "(sin texto)")).catch(() => {});
-    await pagina.waitForTimeout(350);
+    const ok = await b.click({ timeout: 2000 }).then(() => true).catch(() => false);
+    if (!ok) continue;
+    pulsados.push(t || "(sin texto)");
+    // Lo que arranca algo (un reloj, un juego) necesita un segundo para notarse.
+    await pagina.waitForTimeout(ARRANCA.test(t) ? 1300 : 350);
+    const ahora = await retrato();
+    if (ahora && previo && (ahora.texto !== previo.texto || ahora.huella !== previo.huella)) algunoCambia = true;
+    /* Un juego que se acaba solo nada más darle a empezar, sin tocar
+       nada, es un juego que no se puede jugar. */
+    if (ARRANCA.test(t) && ahora && /fin del juego|game over|has perdido|has chocado|ha chocado/i.test(ahora.texto) && !/fin del juego|game over|has perdido|chocado/i.test(previo?.texto ?? "")) {
+      pegas.push(`se acaba solo nada más pulsar "${t}", sin tocar nada`);
+    }
+    previo = ahora ?? previo;
   }
   for (const tecla of ["Enter", "Space", "ArrowUp", "ArrowRight", "ArrowDown"]) {
     await pagina.keyboard.press(tecla).catch(() => {});
@@ -190,7 +210,7 @@ async function usar(html, nombre) {
   if (nuevos > 0) pegas.push(`${nuevos} error(es) al usarla`);
   if (!botones.length && !campos.length && !(alAbrir?.lienzos.length)) pegas.push("no tiene nada que tocar");
   if (alAbrir && despues) {
-    const cambio = despues.texto !== alAbrir.texto || despues.huella !== alAbrir.huella;
+    const cambio = algunoCambia || despues.texto !== alAbrir.texto || despues.huella !== alAbrir.huella;
     if (!cambio && (botones.length || campos.length)) pegas.push("usarla no cambia nada en la pantalla");
     const muertos = despues.lienzos.filter((x) => x >= 0 && x <= 1).length;
     if (muertos) pegas.push(`lienzo de un solo color después de usarla (${muertos})`);
