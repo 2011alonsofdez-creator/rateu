@@ -96,6 +96,58 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-24 — Tono (área 6): cuatro de diecisiete respuestas gastan su mejor línea en avisar de que viene una lista
+
+**Qué cambié**: una viñeta nueva en `QUÉ NO HACES NUNCA` de
+`kairo/src/lib/ia/prompt.ts` (+6 líneas). *"**No anuncias la lista.** «Algunos
+detalles útiles:», «Para que te hagas una idea:», «Lo que se sabe ahora mismo:»,
+«Por tramos:» no dicen nada: que viene una lista ya se ve. O esa línea lleva lo
+que resume lo que viene —«**16 GB** es el estándar hoy; por tramos:»— o no va
+ninguna y la lista empieza sola."*
+
+**Por qué**: no sale de una idea, sale de **las diecisiete respuestas reales del
+examen 51** (22-12, 17 de 17). Leídas una a una, **cuatro** llevan una línea cuyo
+único contenido es anunciar la lista que viene debajo:
+
+| Pregunta | La línea |
+|---|---|
+| *qué es un seto* | *"Algunos detalles útiles:"* |
+| *q son los fps* | *"Para que te hagas una idea:"* |
+| *en qué equipo juega messi* | *"Lo que se sabe ahora mismo:"* |
+| *cuanta ram necesito pa jugar* | *"Por tramos:"* |
+
+Es el tic del área 6 en estado puro: **la línea mejor colocada de la respuesta
+—la que va justo antes de lo que la persona va a leer— se gasta en decir que
+viene una lista**, que es exactamente lo que ya se ve sin que nadie lo diga. En
+tres de los cuatro casos esa línea podía haber llevado el dato: en la de la RAM,
+por ejemplo, el **16 GB** ya estaba dos párrafos más arriba y la tabla por tramos
+empieza con *"Por tramos:"*.
+
+**Dónde la puse y por qué ahí**: en `QUÉ NO HACES NUNCA`, que es donde viven los
+tics, **y no en la regla 3 de `LA FORMA`**, que es donde encajaría por tema. El
+17-12 esa sección se dejó **idéntica a la suya** para que ese trozo de la fusión
+sea copiar y pegar, y romperlo por una viñeta sería cambiar un tic por un
+conflicto. La regla se apoya además en una que ya existe ahí: **antes de una
+TABLA la línea es obligatoria y dice qué compara**, porque una tabla leída en voz
+alta no se entiende. Una lista sí se entiende, así que ahí la línea **o informa o
+sobra**, y eso es lo que ahora está escrito.
+
+**Cómo lo comprobé**: `npx tsc --noEmit` → **0**. Renderizado con el arnés:
+**393 → 399** líneas, y las ocho frases comprobadas —la nueva, los cuatro
+ejemplos, la regla de la tabla y las dos viñetas vecinas— aparecen **una sola vez
+cada una**. Y los choques de la fusión medidos **antes y después de commitear**:
+**8 y 8**. La viñeta no encarece el merge.
+
+**Un dato de la fusión que conviene dejar escrito**: ayer `prompt.ts` tenía
+**7** choques y hoy tiene **8**, y no es por nada nuestro: entre medias él ha
+escrito **18 commits** en una noche. La brecha sube sola mientras no se fusione.
+
+**Qué necesito del dueño**: nada. Lo de ayer sigue en pie: tres preguntas de modo
+de edad en su examen diario cerrarían el único agujero que el banco no puede
+tapar solo.
+
+**Mañana toca**: área 7, Recorte.
+
 ### 2026-12-23 — Evaluación (área 5): novena pasada, y el banco encuentra algo que no estaba buscando
 
 **Qué cambié**: nada del prompt. `agentes/ia/evals/resultados/2026-12-23.md`, la
