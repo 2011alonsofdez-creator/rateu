@@ -1,6 +1,5 @@
 "use client";
 
-import { renovarSesion } from "@/lib/supabase/client";
 import { seccionDeRuta, seccionVisible } from "@/lib/version";
 import Link from "next/link";
 import { apuntar } from "@/lib/rastro";
@@ -665,7 +664,7 @@ function Chat() {
       let res = await pedir();
       /* El pase de la sesión caducó con la pestaña en segundo plano: se
          renueva y se manda otra vez, sin enseñarte el error (15-12). */
-      if (res.status === 401 && (await renovarSesion())) res = await pedir();
+      if (res.status === 401 && (await (await import("@/lib/supabase/client")).renovarSesion())) res = await pedir();
 
       if (!res.ok || !res.body) {
         setBusy(false);
