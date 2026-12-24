@@ -27,6 +27,45 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Tu examen lleva cuatro ejecuciones seguidas en rojo, y la última falló 13 de 17 con el mismo motivo: `429 Provider returned error`.** `[origen: guardian 2026-12-24]` `[espera: dueño]`
+  **El trozo que no te espera**: el diagnóstico, hecho hoy, y descartar la causa
+  más temida. Volver a lanzar el examen **no lo hago yo**: son 17 preguntas con
+  modelos de pago y es tu saldo.
+
+  **Lo medido**, en los logs de ayer:
+
+  | Ejecución | Hora | Resultado |
+  |---|---|---|
+  | 52 | 16:34 | ❌ |
+  | 53 | 17:24 | ❌ |
+  | 54 | 17:24 | ❌ |
+  | 55 | 17:29 | ❌ **13 de 17** |
+
+  En la 55, **trece de las diecisiete** cayeron con `sin respuesta (429 Provider
+  returned error)` en 2,5-4,1 s cada una, y **las cuatro que pasaron las contestó
+  `google/gemma-4-26b-a4b-it:free`**, o sea un gratuito, no el de pago.
+
+  **Y lo que NO es, que es la parte tranquilizadora**: no es el saldo. Tu propio
+  control diario de las **21:09** (run **75**, cuatro horas después) dice
+  literalmente *«Dinero OpenRouter: quedan 4.54 $ · hoy 0.027 $ · semana
+  0.089 $»* y pasó **27 de 27**, con `qwen/qwen3.8-flash` contestando las diez del
+  modo estudio. Con 0,027 $ al día, 4,54 $ dan para meses. **Fue una ráfaga del
+  proveedor entre las 16:34 y las 17:29, y a las cuatro horas estaba arreglada.**
+
+  **Lo que queda abierto, y por eso es 🟡 y no se cierra**: el examen **no ha
+  vuelto a correr desde las 17:29**, así que la última foto que hay de él sigue
+  siendo roja y nadie sabe si volvió al verde. Se cierra solo en cuanto corra una
+  vez.
+
+  **Y el mérito del diagnóstico es tuyo**: `5b96532` (ayer, 17:28) hace que el
+  examen **imprima por qué** un modelo no contestó. Es exactamente lo que el
+  22-12 echamos en falta —entonces `ninguno` no decía nada— y gracias a eso esto
+  se ha visto en una lectura en vez de en tres.
+
+  **Lo único que pediría**: que el aviso de saldo que metiste anoche
+  (`KAIRO_ALERTA_SALDO`, `KAIRO_ALERTA_GASTO_DIA`) tenga un umbral puesto en
+  Vercel. Si está sin poner, la alerta no salta, y es la red que faltaba.
+
 - **🟡 Estudio es lo más nuevo y lo más diferencial que tiene Kairo, y es la única función sin página que la busque.** `[origen: crecimiento 2026-12-23]` `[espera: nosotros]`
   Comprobado hoy con `git ls-tree -rd` sobre `kairo/src/app`: hay **seis** páginas
   de intención —`multas`, `cartas-de-hacienda`, `avisos-de-plazos`, `contratos`,
