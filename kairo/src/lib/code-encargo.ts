@@ -36,6 +36,10 @@ Reglas, todas obligatorias:
 - Todo el texto que se vea, en español.
 - Que se vea bien en un móvil.
 - Si hay algo que guardar, usa localStorage.
+- Que no dé NINGÚN error en la consola, ni al abrirla ni al usarla:
+  crea cada variable y cada elemento antes de usarlo, y no dibujes ni
+  muevas nada hasta que todo esté preparado.
+- Si es un juego, que no empiece solo: que espere a que se pulse Jugar.
 
 Contesta SOLO con el archivo entero dentro de un bloque de código.
 Ni una palabra antes ni después.`;

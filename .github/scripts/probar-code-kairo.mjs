@@ -28,7 +28,7 @@ const RAIZ = path.resolve(AQUI, "../../kairo");
 const SALIDA = path.resolve(AQUI, "../../salida-code");
 const jiti = createJiti(fileURLToPath(import.meta.url), { interopDefault: true, alias: { "@": path.join(RAIZ, "src") } });
 
-const { encargo, cambio, seguir, SEGUIDAS, sinRepetir, sinVallas } = await jiti.import(path.join(RAIZ, "src/lib/code-encargo.ts"));
+const { encargo, arreglo, cambio, seguir, SEGUIDAS, sinRepetir, sinVallas } = await jiti.import(path.join(RAIZ, "src/lib/code-encargo.ts"));
 const { documentoHtml } = await jiti.import(path.join(RAIZ, "src/lib/chatear.ts"));
 const { paraVistaPrevia } = await jiti.import(path.join(RAIZ, "src/lib/ejecutar.ts"));
 
@@ -299,6 +299,27 @@ for (const app of APPS) {
   for (const nota of uso.notas) console.log("  · " + nota);
   for (const e of new Set([...uso.errores, ...uso.vigia].map(normal))) console.log("  JS: " + e);
   for (const p of pegas) console.log("  PEGA: " + p);
+
+  /* EL BOTÓN DE ARREGLAR. Si se ha roto, se hace lo que haría quien la
+     pidió en Code: pulsar "Arreglar", que le manda al modelo el error
+     que cazó el vigía y el archivo entero. Y se vuelve a usar. */
+  const fallo = uso.vigia[0] ?? uso.errores[0];
+  if (fallo && !YA_HECHOS) {
+    console.log(`  → Pulso «Arreglar» con: ${normal(fallo)}`);
+    const r = await pedirApp(arreglo(codigo, fallo), app.p);
+    for (const [i, x] of r.rondas.entries()) console.log(`    ronda ${i + 1}: ${x.modelo} · ${(x.ms / 1000).toFixed(1)} s · ${x.chars} caracteres${x.cortado ? " · CORTADA" : ""}`);
+    if (!r.codigo) {
+      console.log("    ❌ El arreglo no devolvió un archivo.");
+    } else {
+      await fs.writeFile(path.join(SALIDA, `${app.id}-arreglada.html`), r.codigo, "utf8");
+      const otra = await usar(r.codigo, `${app.id}-arreglada`);
+      const resto = [...reglas(r.codigo), ...otra.pegas];
+      for (const e of new Set([...otra.errores, ...otra.vigia].map(normal))) console.log("    JS: " + e);
+      if (resto.length) console.log(`    ❌ Sigue con pegas: ${resto.join(" · ")}`);
+      else console.log("    ✅ Arreglada: ya no da errores.");
+      informe.push({ app: `${app.id} (arreglo)`, ok: !resto.length, pegas: resto, modelo: r.rondas[0]?.modelo, rondas: r.rondas.length });
+    }
+  }
   if (!pegas.length) console.log("  ✅ Bien: arranca, se usa y no da errores.");
   informe.push({ app: app.id, ok: !pegas.length, pegas, modelo: rondas[0]?.modelo, rondas: rondas.length, kb: Math.round(codigo.length / 1024) });
 }
