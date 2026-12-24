@@ -34,7 +34,9 @@ Reglas, todas obligatorias:
   funcionar abriendo el archivo con doble clic, sin conexión.
 - Nada de claves ni de cuentas.
 - Todo el texto que se vea, en español.
-- Que se vea bien en un móvil.
+- Que se vea bien en un móvil: que quepa en 360 px de ancho sin
+  moverse de lado (box-sizing: border-box, nada de anchos fijos más
+  grandes; un lienzo de juego, que se ajuste al ancho de la pantalla).
 - Si hay algo que guardar, usa localStorage.
 - Que no dé NINGÚN error en la consola, ni al abrirla ni al usarla:
   crea cada variable y cada elemento antes de usarlo, y no dibujes ni

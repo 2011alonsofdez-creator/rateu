@@ -201,7 +201,10 @@ function PantallaCode() {
      sigue pagando una respuesta que ya no va a ver nadie. */
   useEffect(() => () => cortar.current?.(), []);
 
-  const pedir = (texto: string, modo: Modo) => {
+  /* `sobre`: lo que se le recuerda si hay que pedirle que siga. En un
+     cambio no basta la petición de la app: tiene que saber QUÉ cambio
+     estaba haciendo, o sigue escribiendo la app de antes. */
+  const pedir = (texto: string, modo: Modo, sobre: string = peticion) => {
     if (trabajando) return;
     if (perfil.demo) return setError("app.sinIa");
 
@@ -212,7 +215,7 @@ function PantallaCode() {
     setTrabajando(modo);
 
     let todo = "";
-    const pedida = peticion;
+    const pedida = sobre;
 
     /* UNA RONDA, Y SI SE CORTA, OTRA DESDE DONDE IBA.
      *
@@ -436,7 +439,7 @@ function PantallaCode() {
               const pedido = pedidoCambio.trim();
               if (!pedido || trabajando) return;
               setPedidoCambio("");
-              pedir(cambio(codigo, pedido), "cambiando");
+              pedir(cambio(codigo, pedido), "cambiando", `${peticion}\n\nCon este cambio: ${pedido}`);
             }}
             className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-panel p-2 pl-4 transition focus-within:border-line-hi"
           >
