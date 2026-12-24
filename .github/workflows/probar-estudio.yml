@@ -1,0 +1,29 @@
+name: Probar Kairo Estudio de punta a punta
+
+# Le pasa a Kairo apuntes de verdad (fotosíntesis, ecuaciones de 2º
+# grado) y temas sueltos, le pide tests, tarjetas y esquemas con la MISMA
+# función que la pantalla de Estudio, y los revisa: otro modelo resuelve
+# el test a ciegas (donde no coincide, se enseña la pregunta), y se
+# comprueban las reglas (4 opciones, sin LaTeX, signos de libro de texto,
+# sin datos que no estén en los apuntes…).
+#
+# No cobra créditos a nadie. Usa los secretos KAIRO_URL y KAIRO_CRON_SECRET.
+# Se usa así: Actions -> Probar Kairo Estudio de punta a punta -> Run workflow.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pedir y revisar
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+        run: node .github/scripts/probar-estudio.mjs
