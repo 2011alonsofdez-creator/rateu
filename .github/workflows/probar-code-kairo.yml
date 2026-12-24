@@ -1,0 +1,43 @@
+name: Probar Kairo Code de punta a punta
+
+# Pide cinco apps a Kairo por el MISMO camino que la pantalla de Code
+# (misma cadena de modelos, mismo prompt, mismo minuto de plazo, y si se
+# corta, "sigue" como la pantalla), las abre en el marco aislado de la
+# vista previa y las USA: rellena, pulsa, lee los lienzos, mira si se
+# salen del móvil y si lo que guardan sigue ahí al volver. Al final pide
+# un cambio sobre una y comprueba que no rompe nada.
+#
+# No cobra créditos a nadie. Gasta cuota de los modelos (Gemini gratis
+# primero), como cualquier respuesta. Las apps y las fotos quedan como
+# artefacto. Usa los secretos KAIRO_URL y KAIRO_CRON_SECRET.
+#
+# Se usa así: Actions -> Probar Kairo Code de punta a punta -> Run workflow.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar
+        run: |
+          npm install --no-save --no-package-lock jiti@2 playwright
+          npx playwright install chromium
+      - name: Pedir las apps y usarlas
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+        run: node .github/scripts/probar-code-kairo.mjs
+      - name: Guardar las apps y las fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-de-kairo-code
+          path: salida-code/
+          if-no-files-found: warn

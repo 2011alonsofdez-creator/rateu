@@ -26,29 +26,12 @@ const jiti = createJiti(fileURLToPath(import.meta.url), {
   alias: { "@": path.join(RAIZ, "src") },
 });
 
-/* El encargo vive dentro de la pantalla de Code, que es un componente de
-   React y no se puede importar desde Node. Así que se lee el archivo y
-   se saca la función tal cual está escrita: si alguien la cambia, esto
-   prueba la nueva, que es justo lo que tiene que pasar. */
+/* El encargo es el de la pantalla de Code (desde el 24-12 vive en
+   src/lib/code-encargo.ts, compartido): si alguien lo cambia, esto prueba
+   el nuevo, que es justo lo que tiene que pasar. */
 async function encargoDeKairo() {
-  const fuente = await fs.readFile(
-    path.join(RAIZ, "src/app/(app)/code/page.tsx"),
-    "utf8",
-  );
-
-  const i = fuente.indexOf("function encargo(");
-  if (i === -1) throw new Error("no encuentro encargo() en code/page.tsx");
-
-  // Hasta el cierre de la función, que está a principio de línea.
-  const fin = fuente.indexOf("\n}", i);
-  if (fin === -1) throw new Error("no encuentro el final de encargo()");
-
-  const cuerpo = fuente
-    .slice(i, fin + 2)
-    .replace(/^function encargo\([^)]*\)\s*:\s*string\s*{/, "")
-    .replace(/}\s*$/, "");
-
-  return new Function("peticion", "corta = false", cuerpo);
+  const { encargo } = await jiti.import(path.join(RAIZ, "src/lib/code-encargo.ts"));
+  return encargo;
 }
 
 const { documentoHtml } = await jiti.import(path.join(RAIZ, "src/lib/chatear.ts"));
