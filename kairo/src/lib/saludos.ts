@@ -82,6 +82,32 @@ const POR_DIA: Record<number, ConHora[]> = {
   0: [{ es: "Buen domingo, {n}.", en: "Happy Sunday, {n}.", desde: 8 }],
 };
 
+/* Y los días de fiesta (24-12): esos días el saludo es SOLO de fiesta,
+   y al día siguiente vuelve el normal sin tocar nada. Clave "mes-día". */
+const POR_FECHA: Record<string, ConHora[]> = {
+  "12-24": [
+    { es: "¡Feliz Nochebuena, {n}!", en: "Merry Christmas Eve, {n}!" },
+    { es: "¿Qué tal la Nochebuena, {n}?", en: "How's Christmas Eve going, {n}?", desde: 18 },
+    { es: "¿Todo listo para la cena de Nochebuena, {n}?", en: "Ready for Christmas Eve dinner, {n}?", desde: 12, hasta: 21 },
+  ],
+  "12-25": [
+    { es: "¡Feliz Navidad, {n}!", en: "Merry Christmas, {n}!" },
+    { es: "¿Qué te ha traído Papá Noel, {n}?", en: "What did Santa bring you, {n}?", desde: 7 },
+  ],
+  "12-31": [
+    { es: "Último día del año, {n}.", en: "Last day of the year, {n}.", hasta: 19 },
+    { es: "¿Tienes las uvas listas, {n}?", en: "Ready for New Year's, {n}?", desde: 18 },
+  ],
+  "1-1": [
+    { es: "¡Feliz Año Nuevo, {n}!", en: "Happy New Year, {n}!" },
+    { es: "¿Empezamos el año, {n}?", en: "Shall we start the year, {n}?", desde: 9 },
+  ],
+  "1-6": [
+    { es: "¡Feliz día de Reyes, {n}!", en: "Happy Three Kings' Day, {n}!" },
+    { es: "¿Qué te han traído los Reyes, {n}?", en: "What did the Three Kings bring you, {n}?", desde: 7 },
+  ],
+};
+
 const valeAhora = (s: ConHora, hora: number) =>
   (s.desde === undefined || hora >= s.desde) && (s.hasta === undefined || hora <= s.hasta);
 
@@ -105,7 +131,8 @@ export function saludarA(
 ): string {
   const hora = ahora.getHours();
   const tramo = tramoDe(hora);
-  const lista = [
+  const deFiesta = (POR_FECHA[`${ahora.getMonth() + 1}-${ahora.getDate()}`] ?? []).filter((x) => valeAhora(x, hora));
+  const lista = deFiesta.length ? deFiesta : [
     ...SALUDOS[tramo],
     ...(POR_DIA[ahora.getDay()] ?? []),
     // "¿Por dónde seguimos?" no a las 3 de la mañana.
