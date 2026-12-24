@@ -355,5 +355,20 @@
   "pregunta": "como me organizo pa estudiar 3 examenes en una semana",
   "buscar": "la primera que rintas",
   "cambiar": "la primera que tengas"
+ },
+ {
+  "pregunta": "explicame las capas de la tierra pa un examen de 1º de la eso",
+  "buscar": "Todo el agua de la Tierra",
+  "cambiar": "Toda el agua de la Tierra"
+ },
+ {
+  "pregunta": "q diferencia hay entre el tiempo y el clima",
+  "buscar": "La diferencia principal es el **tiempo**: el tiempo meteorológico es",
+  "cambiar": "La diferencia está en la escala de tiempo: el tiempo meteorológico es"
+ },
+ {
+  "pregunta": "como los murcielagos son ciegos, como se orientan?",
+  "buscar": "apenas usan la ecolocalización y se orientan",
+  "cambiar": "en su mayoría no usan la ecolocalización y se orientan"
  }
 ]
