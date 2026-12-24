@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clienteNavegador } from "./supabase/client";
+/* (24-12) La librería de Supabase (~230 KB) se trae solo cuando hace
+   falta, no al abrir cualquier pantalla con la barra lateral. */
+const clienteNavegador = async () => (await import("./supabase/client")).clienteNavegador();
 
 /* EL HISTORIAL DE CODE.
  *
@@ -36,7 +38,7 @@ export function tituloDe(peticion: string): string {
 }
 
 export async function listarApps(): Promise<AppCode[]> {
-  const sb = clienteNavegador();
+  const sb = await clienteNavegador();
   if (!sb) return [];
   const { data, error } = await sb
     .from("apps_code")
@@ -48,7 +50,7 @@ export async function listarApps(): Promise<AppCode[]> {
 }
 
 export async function cargarApp(id: string): Promise<AppCodeEntera | null> {
-  const sb = clienteNavegador();
+  const sb = await clienteNavegador();
   if (!sb) return null;
   const { data, error } = await sb
     .from("apps_code")
@@ -72,7 +74,7 @@ export async function guardarApp(app: {
   peticion: string;
   codigo: string;
 }): Promise<string | null> {
-  const sb = clienteNavegador();
+  const sb = await clienteNavegador();
   if (!sb) return null;
 
   if (app.id) {
@@ -97,7 +99,7 @@ export async function guardarApp(app: {
 
 export async function renombrarApp(id: string, titulo: string): Promise<boolean> {
   const limpio = titulo.replace(/\s+/g, " ").trim().slice(0, 80);
-  const sb = clienteNavegador();
+  const sb = await clienteNavegador();
   if (!sb || !limpio) return false;
   const { error } = await sb.from("apps_code").update({ titulo: limpio }).eq("id", id);
   if (!error) avisar();
@@ -105,7 +107,7 @@ export async function renombrarApp(id: string, titulo: string): Promise<boolean>
 }
 
 export async function borrarApp(id: string): Promise<boolean> {
-  const sb = clienteNavegador();
+  const sb = await clienteNavegador();
   if (!sb) return false;
   const { error } = await sb.from("apps_code").delete().eq("id", id);
   if (!error) avisar();

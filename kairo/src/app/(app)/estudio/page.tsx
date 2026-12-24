@@ -11,16 +11,24 @@ import type { Resultado, Tipo } from "@/lib/ia/estudio";
 import { Markdown } from "@/components/Markdown";
 import { DescargarRespuesta } from "@/components/DescargarRespuesta";
 import { RepasosCalendario } from "@/components/RepasosCalendario";
-import { Tarjetas, Test } from "@/components/estudio/Juego";
-import { BotonCompartir, PanelCompartir } from "@/components/estudio/Compartir";
+import dynamic from "next/dynamic";
+import { BotonCompartir } from "@/components/estudio/Compartir";
 import { ProgresoEstudio } from "@/components/estudio/Progreso";
 import { RepasoDeHoy } from "@/components/estudio/Repaso";
 import { ExamenesProximos } from "@/components/estudio/ExamenesProximos";
-import { Examen as ModoExamen } from "@/components/estudio/Examen";
-import { VerCorreccion } from "@/components/estudio/Correccion";
+
 import type { Correccion } from "@/lib/ia/corregir";
 import type { AlResponder, ProgresoTarjetas, ProgresoTest } from "@/components/estudio/Juego";
 import { Arrow, Birrete, Check, Clip, Close, Documento, Esquema, Examen, Image as Foto, Mazo } from "@/components/Icons";
+
+/* (24-12) Lo que solo sale DESPUÉS de generar algo (los juegos, el modo
+   examen, la corrección, el panel de compartir) se descarga cuando hace
+   falta, no al abrir Estudio. */
+const Tarjetas = dynamic(() => import("@/components/estudio/Juego").then((m) => m.Tarjetas));
+const Test = dynamic(() => import("@/components/estudio/Juego").then((m) => m.Test));
+const ModoExamen = dynamic(() => import("@/components/estudio/Examen").then((m) => m.Examen));
+const VerCorreccion = dynamic(() => import("@/components/estudio/Correccion").then((m) => m.VerCorreccion));
+const PanelCompartir = dynamic(() => import("@/components/estudio/Compartir").then((m) => m.PanelCompartir));
 
 /* MODO ESTUDIO (17-12).
  *
