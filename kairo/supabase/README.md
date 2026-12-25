@@ -200,3 +200,24 @@ propio cupo.
 
 Cuántas hay puestas se ve en **Ajustes → ¿Algo va mal? → Revisar ahora**, en la
 línea de «Cerebros».
+
+## 9. Correo de bienvenida y de confirmar (25-12)
+
+Al registrarse con correo, Supabase manda un correo para confirmarlo. Ese
+mismo correo es el de bienvenida de Kairo: está en
+`supabase/correos/confirmar-registro.html`.
+
+1. **Authentication → Emails → SMTP Settings**: activa *Enable custom SMTP*
+   con la cuenta de correo de Kairo (Gmail: `smtp.gmail.com`, puerto `465`,
+   usuario = el correo, contraseña = una *contraseña de aplicación* de Google,
+   nunca la de la cuenta). Nombre del remitente: `Kairo`.
+2. **Authentication → Emails → Templates → Confirm signup**: asunto
+   `Te damos la bienvenida a Kairo · confirma tu correo` y, en el cuerpo, el
+   HTML del archivo entero.
+3. **Authentication → Rate Limits**: sube los correos por hora (con el
+   correo de Supabase solo se pueden mandar unos pocos a la hora).
+4. **Authentication → URL Configuration → Site URL** tiene que ser la de la
+   web: el enlace del correo se construye con ella.
+
+El enlace usa `token_hash`, así que funciona aunque el correo se abra en otro
+aparato distinto de donde se hizo el registro.
