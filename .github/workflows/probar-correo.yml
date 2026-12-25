@@ -1,0 +1,30 @@
+name: Mirar el correo de bienvenida
+
+# Dice si Supabase llegó a mandar el correo de confirmar a las últimas
+# cuentas (con el correo tapado) y, con "reenviar", lo vuelve a pedir para
+# la última cuenta sin confirmar y enseña el error exacto si falla.
+# Usa los secretos KAIRO_URL y KAIRO_CRON_SECRET.
+
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "mirar o reenviar"
+        default: "mirar"
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preguntar a Kairo
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+          ACCION: ${{ inputs.accion }}
+        run: |
+          URL="$(echo "$KAIRO_URL" | tr -d '[:space:]' | sed 's#/*$##')"
+          curl -sS -X POST "$URL/api/control/correo" \
+            -H "Authorization: Bearer $(echo "$KAIRO_CRON_SECRET" | tr -d '[:space:]')" \
+            -H "Content-Type: application/json" \
+            -d "{\"accion\":\"$ACCION\"}" | python3 -m json.tool
