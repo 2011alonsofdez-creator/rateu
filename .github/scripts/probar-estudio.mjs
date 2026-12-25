@@ -185,7 +185,7 @@ for (const prueba of PRUEBAS) {
     const cae = /^##\s*Lo que más cae[^\n]*\n([\s\S]*)$/im.exec(e);
     if (!cae) pegas.push('sin la sección "Lo que más cae"');
     else {
-      const puntos = (cae[1].match(/^\s*[-*]\s/gm) ?? []).length;
+      const puntos = (cae[1].match(/^\s*([-*]|\d+[.)])\s/gm) ?? []).length;
       if (puntos < 3 || puntos > 6) avisos.push(`"Lo que más cae" con ${puntos} puntos (se piden 3-5)`);
     }
     pegas.push(...reglasTexto(e));
