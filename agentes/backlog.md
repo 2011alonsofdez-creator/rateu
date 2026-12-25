@@ -270,6 +270,22 @@ cuenta solo puede bajar.
   1,5 s, *"es fiable temu"* incluida. Eso acota el rojo de tu control diario: la
   capa de fichas está sana y lo que cambió es **el enrutado** de esa pregunta.
 
+  **AL DÍA, 25-12: de 20 workflows, 15 solo arrancan a mano.** Contado hoy sobre
+  `origin/main`, y la cuenta ha crecido porque en dos días han nacido seis
+  comprobadores nuevos:
+
+  | | Cuántos | Cuáles |
+  |---|---|---|
+  | Con `cron` | **4** | `control-diario`, `examen-respuestas`, `generar-ejemplos` (dos) y `wikipedia` |
+  | En cada `push` | **1** | **`pruebas.yml`**, el de verdad: tipos, seguridad y aislamiento entre cuentas. **Esto es nuevo y es bueno** |
+  | **Solo a mano** | **15** | `auditoria`, `buscar-modelo`, `busqueda-web`, **`kairo-coworks`** *(con su cron comentado)*, `modelos-gratis`, `probar-code`, `probar-code-kairo`, `probar-corregir`, `probar-correo`, `probar-estudio`, `probar-fichas`, `probar-fuentes`, `probar-modelos-extra`, **`probar-portada`** y **`revisar`** |
+
+  **Los dos en negrita de la última fila son los que lanzo yo cada mañana**, y los
+  tres días que no hubo guardián —14, 20 y 21-12— no corrió ninguno de los dos. Y
+  ahora hay un tercero que pide cron con el mismo argumento: **`auditoria.yml`**,
+  la auditoría de seguridad contra producción que escribió el 23-12. Una auditoría
+  que solo corre cuando alguien se acuerda no es una auditoría.
+
 - **🟡 La pregunta del resumen por capítulos se ha comido su margen: de los últimos cuatro exámenes, tres pasan de 45 s y uno no contestó.** `[origen: constructor 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy, que era medirlo. Los nueve tiempos
   están abajo, sacados de los logs de los runs 33 a 50 al alimentar el registro
