@@ -1694,18 +1694,11 @@ const KairoMessage = memo(function KairoMessage({
       <Marca className="mt-0.5 h-8 w-8 shrink-0" animada={viva} />
 
       <div className="min-w-0 flex-1">
-        {/* ENCIMA de la respuesta, no debajo: es la advertencia de cómo
-            hay que leer lo que viene, y leerla después no sirve. */}
-        {m.sinBusqueda && (
-          <div className="mb-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-[13px] leading-relaxed text-gold">
-            {m.sinBusqueda === "cuota"
-              ? "No he podido buscar en internet: se ha agotado la cuota de hoy. Lo de abajo sale de lo que recuerdo y puede estar desfasado."
-              : "No he podido buscar en internet ahora mismo. Lo de abajo sale de lo que recuerdo y puede estar desfasado."}{" "}
-            <Link href="/revision" className="underline underline-offset-2">
-              Ver qué pasa
-            </Link>
-          </div>
-        )}
+        {/* (25-12) Aquí salía "No he podido buscar en internet: se ha
+            agotado la cuota de hoy… Ver qué pasa". Es un problema interno
+            de Kairo (la cuota del buscador), no algo que el usuario pueda
+            arreglar, y no debe verlo. La marca `sinBusqueda` se sigue
+            guardando, y el fallo sale en /revision para quien lo lleva. */}
 
         <Markdown text={texto} fuentes={m.fuentes} />
 
