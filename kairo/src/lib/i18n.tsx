@@ -710,7 +710,8 @@ const dict = {
     /* (25-12) Ya no se usa al registrarse: allí se enseña lo mismo
        tenga o no cuenta el correo, para no revelarlo. */
     "auth.errExists": "Si ese correo ya tiene cuenta, entra con él o recupera la contraseña.",
-    "auth.checkTo": "Te hemos mandado un enlace a {email}. Ábrelo para activar tu cuenta: hasta entonces no se puede usar el chat, ni subir archivos, ni gastar créditos.",
+    "auth.checkTo": "Hemos enviado el enlace de confirmación a:",
+    "auth.checkWhy": "Ábrelo para activar tu cuenta. Hasta entonces no se puede usar el chat, ni subir archivos, ni gastar créditos.",
     "auth.checkHint": "¿No te llega? Mira en spam. Si ya tenías cuenta con este correo no te llegará otro enlace: entra o recupera la contraseña.",
     "auth.checkExpiry": "El enlace vale una sola vez y caduca en 1 hora.",
     "auth.resendIn": "Podrás pedir otro en {s} s",
@@ -1419,7 +1420,8 @@ const dict = {
       "Your password is correct, but the email is still unconfirmed. Open the link we sent you and come back.",
     "auth.errTooMany": "Too many attempts in a row. Wait a minute and try again.",
     "auth.errExists": "If that email already has an account, sign in with it or reset your password.",
-    "auth.checkTo": "We sent a link to {email}. Open it to activate your account: until then you can't use the chat, upload files or spend credits.",
+    "auth.checkTo": "We sent the confirmation link to:",
+    "auth.checkWhy": "Open it to activate your account. Until then you can't use the chat, upload files or spend credits.",
     "auth.checkHint": "Not arriving? Check spam. If you already had an account with this email you won't get another link: sign in or reset your password.",
     "auth.checkExpiry": "The link works once and expires in 1 hour.",
     "auth.resendIn": "You can request another one in {s} s",

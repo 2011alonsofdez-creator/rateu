@@ -106,9 +106,11 @@ export function RevisaCorreo({ email: inicial, clave }: { email: string; clave: 
     <div className="space-y-4" data-prueba="revisa-correo">
       <div className="rounded-xl border border-green/30 bg-green/10 p-4">
         <p className="text-[15px] font-medium text-green">{t("auth.checkTitle")}</p>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
-          {t("auth.checkTo").replace("{email}", email)}
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{t("auth.checkTo")}</p>
+        <p className="mt-1 break-all text-[16px] font-semibold text-fg" data-prueba="correo-enviado">
+          {email}
         </p>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{t("auth.checkWhy")}</p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-faint">{t("auth.checkExpiry")}</p>
       </div>
 

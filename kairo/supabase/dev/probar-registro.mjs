@@ -134,6 +134,7 @@ await caso("1. Registro nuevo: una cuenta, un perfil vinculado, sin la contrase�
   await page.click('button[type="submit"]');
   await pantallaRevisa(page).waitFor();
   textoNueva = (await pantallaRevisa(page).innerText()).replaceAll(A, "<correo>");
+  igual(await page.locator('[data-prueba="correo-enviado"]').innerText(), A, "se ve a qué correo se ha enviado");
   igual(cuentas(A), 1, "cuentas con ese correo");
   idA = idDe(A);
   igual(perfiles(idA), 1, "perfiles de la cuenta");
@@ -188,6 +189,36 @@ await caso("3. Correo que ya existe: misma pantalla que una cuenta nueva, sin cu
   igual(sql(`select nombre from perfiles where auth_id = ${lit(idA)}`), "Ana", "el perfil sigue siendo el de Ana");
   await dormir(1500);
   igual((await correosPara(A)).length, 1, "correos recibidos");
+  await ctx.close();
+});
+
+await caso("3b. Registrarse otra vez con una cuenta SIN confirmar (pasado el minuto): llega un enlace nuevo", async () => {
+  const R = correo("repite");
+  await anon().auth.signUp({ email: R, password: CLAVE, options: { data: { nombre: "Rita", fecha_nacimiento: "1990-01-01" } } });
+  await esperarCorreos(R, 1);
+  atrasarEnvio(idDe(R), 3600);
+  const { page, ctx } = await pestana();
+  await rellenarRegistro(page, { email: R, nombre: "Rita" });
+  await page.click('button[type="submit"]');
+  await pantallaRevisa(page).waitFor();
+  await esperarCorreos(R, 2);
+  igual(cuentas(R), 1, "cuentas");
+  await ctx.close();
+});
+
+await caso("3c. Registrarse otra vez con una cuenta YA confirmada: misma pantalla y ningún correo", async () => {
+  const Q = correo("quique");
+  await anon().auth.signUp({ email: Q, password: CLAVE, options: { data: { nombre: "Quique", fecha_nacimiento: "1990-01-01" } } });
+  await esperarCorreos(Q, 1);
+  sql(`update auth.users set email_confirmed_at = now(), confirmation_sent_at = now() - interval '2 hours' where id = ${lit(idDe(Q))}`);
+  const { page, ctx } = await pestana();
+  await rellenarRegistro(page, { email: Q, nombre: "Otro" });
+  await page.click('button[type="submit"]');
+  await pantallaRevisa(page).waitFor();
+  igual((await pantallaRevisa(page).innerText()).replaceAll(Q, "<correo>"), textoNueva, "texto de la pantalla");
+  await dormir(1500);
+  igual((await correosPara(Q)).length, 1, "correos");
+  igual(cuentas(Q), 1, "cuentas");
   await ctx.close();
 });
 

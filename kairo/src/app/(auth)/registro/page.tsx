@@ -123,6 +123,18 @@ function Formulario() {
       return;
     }
 
+    /* (25-12) Cuenta que ya existía (Supabase la devuelve sin
+       identidades y NO manda nada). Si estaba sin confirmar, el enlace no
+       llegaba nunca: se pide otro aquí mismo. Si ya estaba confirmada,
+       Supabase no manda nada y contesta igual, así que tampoco se revela.
+       Si el enlace es de hace menos de un minuto, Supabase frena y no
+       pasa nada: el primero ya va de camino. */
+    if (data?.user && (data.user.identities?.length ?? 1) === 0) {
+      await supabase.auth
+        .resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/auth/callback` } })
+        .catch(() => {});
+    }
+
     // Confirmación por correo activada: no hay sesión todavía.
     setRevisaCorreo(true);
     setCargando(false);
