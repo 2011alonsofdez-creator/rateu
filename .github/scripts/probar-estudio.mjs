@@ -85,7 +85,7 @@ async function llamar(cuerpo) {
 
 /* ---------- Reglas de siempre ---------- */
 const LATEX = /\$[^$\n]{1,80}\$|\\(frac|sqrt|cdot|times|left|right|text)\b/;
-const VOSEO = /\b(ten[eé]s|pod[eé]s|sab[eé]s|quer[eé]s|record[aá]|fijate|mir[aá] vos|vos\b)/i;
+const VOSEO = /(?<![a-záéíóúñ])(tenés|podés|sabés|querés|recordá|fijate|decime|mirá|vos)(?![a-záéíóúñ])/i;
 const SIGNOS_ORDENADOR = /(\d\s*\*\s*\d|\^\d|\bsqrt\(|\d\s+(por|entre)\s+\d|elevado a)/i;
 
 function reglasTexto(todo) {
@@ -128,7 +128,7 @@ for (const prueba of PRUEBAS) {
     for (const [i, q] of qs.entries()) {
       if (q.opciones.length !== 4) pegas.push(`P${i + 1}: ${q.opciones.length} opciones (se piden 4)`);
       if (q.opciones.some((o) => /(todas|ninguna) (de )?las (anteriores|opciones)/i.test(o))) pegas.push(`P${i + 1}: "todas/ninguna de las anteriores"`);
-      if (/\b(opci[oó]n|respuesta|letra)\s+[A-D]\b|\bla [A-D]\)|\(([A-D])\)/.test(q.explica)) pegas.push(`P${i + 1}: la explicación dice la letra (se barajan)`);
+      if (/\b(opci[oó]n|respuesta|letra)\s+[A-D]\b|\bla [A-D]\)|\(([A-D])\)/.test(q.explica)) pegas.push(`P${i + 1}: la explicación dice la letra (se barajan): «${q.explica.slice(0, 160)}»`);
       if (!q.explica) avisos.push(`P${i + 1}: sin explicación`);
     }
     const todo = qs.map((q) => [q.p, ...q.opciones, q.explica].join(" ")).join("\n");

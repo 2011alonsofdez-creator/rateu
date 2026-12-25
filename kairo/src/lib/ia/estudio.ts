@@ -200,7 +200,16 @@ export async function estudiar(
   const gemini = todos.filter((id) => partir(id).proveedor === "gemini" && !/2\.5/.test(id));
   const flash = gemini.filter((id) => !/lite/.test(id)).sort((a, b) => versionDe(b) - versionDe(a));
   const lite = gemini.filter((id) => /lite/.test(id));
-  const deRepuesto = ["extra:qwen/qwen3.8-flash", "extra:anthropic/claude-haiku-5.5"].filter((id) => todos.includes(id));
+  /* (24-12) Un ESQUEMA de un tema suelto, sin apuntes, es todo datos de
+     memoria (autores, obras, fechas). La prueba de Estudio pilló a Qwen
+     inventándose obras de la Generación del 27; Haiku se inventa mucho
+     menos. Solo en ese caso va Haiku delante: el resto lo hace bien Qwen,
+     que cuesta menos. Y solo cuando Google está sin cuota. */
+  const soloTema = tipo === "esquema" && !adjuntos.length && texto.trim().length < 300;
+  const deRepuesto = (soloTema
+    ? ["extra:anthropic/claude-haiku-5.5", "extra:qwen/qwen3.8-flash"]
+    : ["extra:qwen/qwen3.8-flash", "extra:anthropic/claude-haiku-5.5"]
+  ).filter((id) => todos.includes(id));
   const ids = [...flash.slice(0, 3), ...deRepuesto, ...lite.slice(0, 1)];
   if (!ids.length) throw new Error("sin_modelo");
 
