@@ -132,6 +132,17 @@ export function rescatar(texto: string, clave: "preguntas" | "tarjetas"): Record
   return lista.length ? { titulo, [clave]: lista } : null;
 }
 
+/* SIN LETRAS (25-12). Las opciones se barajan, así que "la opción C es
+   la respiración" acaba señalando otra opción. Aunque el encargo lo pide,
+   a veces se cuela (la prueba de Estudio lo pilló dos veces seguidas): se
+   quita la frase que nombra una letra y se deja el resto. */
+const LETRA = /\b(?:opci[oó]n(?:es)?|respuesta|letra)\s+[A-D]\b|\b(?:la|las)\s+[A-D](?![\wáéíóúñÁÉÍÓÚÑ])|\(([A-D])\)/;
+export function sinLetras(explica: string): string {
+  if (!LETRA.test(explica)) return explica;
+  const frases = explica.match(/[^.!?]+[.!?]*\s*/g) ?? [explica];
+  return frases.filter((f) => !LETRA.test(f)).join("").trim();
+}
+
 const corto = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** Comprueba lo que ha salido y lo deja limpio. `null` si no vale. */
@@ -156,7 +167,7 @@ export function leerResultado(tipo: Tipo, texto: string, { sinBarajar = false }:
         if (!p || opciones.length < 2 || opciones.length > 5 || !Number.isInteger(correcta) || correcta < 0 || correcta >= opciones.length) return null;
         // Dos opciones iguales = una pregunta mal hecha.
         if (new Set(opciones.map((x) => x.toLowerCase())).size !== opciones.length) return null;
-        const pregunta = { p, opciones, correcta, explica: corto(o?.explica, 500) };
+        const pregunta = { p, opciones, correcta, explica: sinLetras(corto(o?.explica, 500)) };
         return sinBarajar ? pregunta : barajar(pregunta);
       })
       .filter((x): x is Pregunta => x !== null)

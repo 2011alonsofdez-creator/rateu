@@ -34,3 +34,15 @@ test("tarjetas cortadas también se rescatan", () => {
 test("con menos de 3 rescatadas no vale", () => {
   assert.equal(leerResultado("test", `{"titulo":"T","preguntas":[${q(1)},${q(2)},{"p":"x`), null);
 });
+
+import { sinLetras } from "@/lib/ia/estudio";
+
+test("la explicación no nombra letras (las opciones se barajan)", () => {
+  assert.equal(
+    sinLetras("La ecuación correcta es 6 CO2 + 6 H2O → C6H12O6 + 6 O2. La opción C corresponde a la respiración, y la A y la D intercambian reactivos."),
+    "La ecuación correcta es 6 CO2 + 6 H2O → C6H12O6 + 6 O2.",
+  );
+  assert.equal(sinLetras("Falta la vitamina A en la dieta."), "Falta la vitamina A en la dieta.");
+  assert.equal(sinLetras("Es la A) porque sí."), "");
+  assert.equal(sinLetras("Se despeja x y se hace la raíz."), "Se despeja x y se hace la raíz.");
+});
