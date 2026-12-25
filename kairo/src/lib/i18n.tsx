@@ -707,9 +707,9 @@ const dict = {
     "auth.errUnconfirmed":
       "Tu contraseña es correcta, pero falta confirmar el correo. Abre el enlace que te enviamos y vuelve aquí.",
     "auth.errTooMany": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
+    "auth.errExists": "Ese correo ya tiene una cuenta en Kairo. Entra con él (o con Google, si te registraste así).",
     "auth.errOffline":
       "No se ha podido conectar con el servidor. Comprueba tu conexión; si sigue igual, la dirección del servidor está mal configurada.",
-    "auth.errExists": "Ese correo ya tiene cuenta. Entra con tu contraseña o recupérala.",
     "auth.errEmail": "Esa dirección de correo no es válida. Revísala.",
     "auth.errSignupOff": "El registro está cerrado ahora mismo.",
     "auth.errLinkDead": "Ese enlace ya no vale: ha caducado o se ha usado. Pide otro.",
@@ -1403,9 +1403,9 @@ const dict = {
     "auth.errUnconfirmed":
       "Your password is correct, but the email is still unconfirmed. Open the link we sent you and come back.",
     "auth.errTooMany": "Too many attempts in a row. Wait a minute and try again.",
+    "auth.errExists": "That email already has a Kairo account. Sign in with it (or with Google, if that's how you signed up).",
     "auth.errOffline":
       "Could not reach the server. Check your connection; if it keeps failing, the server address is misconfigured.",
-    "auth.errExists": "That email already has an account. Log in with your password or reset it.",
     "auth.errEmail": "That email address is not valid. Please check it.",
     "auth.errSignupOff": "Sign-ups are closed right now.",
     "auth.errLinkDead": "That link is no longer valid: it expired or was already used. Request a new one.",

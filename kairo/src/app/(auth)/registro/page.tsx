@@ -96,6 +96,16 @@ function Formulario() {
       return;
     }
 
+    /* (25-12) Si el correo YA tiene cuenta, Supabase contesta como si todo
+       hubiera ido bien pero no manda ningún correo (para no revelar quién
+       está registrado). Se nota en que la cuenta vuelve sin identidades.
+       Antes salía "Revisa tu correo" y el correo no llegaba nunca. */
+    if (data.user && !data.session && (data.user.identities?.length ?? 1) === 0) {
+      setError(t("auth.errExists"));
+      setCargando(false);
+      return;
+    }
+
     apuntar("registro");
 
     if (data.session) {
