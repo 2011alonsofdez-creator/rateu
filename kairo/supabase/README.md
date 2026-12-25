@@ -221,3 +221,31 @@ mismo correo es el de bienvenida de Kairo: está en
 
 El enlace usa `token_hash`, así que funciona aunque el correo se abra en otro
 aparato distinto de donde se hizo el registro.
+
+## 10. Registro seguro y verificación obligatoria (25-12) · PENDIENTE DE APROBAR
+
+Probado entero en el Supabase de desarrollo (`supabase/dev/README.md`). En
+producción **no se ha tocado nada**. Para activarlo, en este orden:
+
+0. **Antes**, mirar si hay cuentas de correo sin confirmar que se usen
+   (tras la 0038 no entrarán hasta abrir el enlace; pueden pedir otro en
+   la pantalla de entrar):
+   `select count(*) from auth.users where email_confirmed_at is null and last_sign_in_at is not null;`
+1. **SQL Editor**: pegar y ejecutar `migrations/0038_registro_seguro.sql`
+   (es idempotente). Lo que hace: el perfil ya no puede tumbar el registro
+   y se repone solo al entrar; sin correo confirmado no hay chats, archivos
+   ni créditos; y prepara el cambio de correo de una cuenta sin confirmar.
+   Comprobación (debe salir 0):
+   `select count(*) from auth.users u where not exists (select 1 from public.perfiles p where p.auth_id = u.id);`
+2. **Authentication → Sign In / Providers → Email**:
+   - **Confirm email: ACTIVADO**. Imprescindible: con esto apagado Supabase
+     da la cuenta por confirmada al instante y la verificación no sirve.
+   - **Email OTP Expiration: 3600** (1 hora; es lo que dice la pantalla).
+3. **Authentication → Rate Limits**: *emails sent* ≥ 30 por hora y el
+   intervalo mínimo entre correos a la misma cuenta en **60 s** (lo que
+   enseña la cuenta atrás).
+4. **Authentication → URL Configuration**: *Site URL* = la web, y en
+   *Redirect URLs* `https://<la web>/auth/callback`.
+5. Vercel necesita `SUPABASE_SERVICE_ROLE_KEY` (ya la usan los pagos y los
+   Co-Works) para corregir el correo de una cuenta sin confirmar.
+6. Después de 1–5, desplegar el código (rama → `main`).

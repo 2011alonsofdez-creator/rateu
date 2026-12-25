@@ -179,3 +179,57 @@ select pruebas.ok(pruebas.tocadas($q$insert into recuerdos (perfil_id, texto) va
 select pruebas.ok(pruebas.cuantas('select * from mi_perfil()') <= 0, '3 anon: mi_perfil() no devuelve a nadie');
 
 reset role;
+
+-- =============================================================
+-- 4. Registro seguro (0038, 25-12)
+-- =============================================================
+\set C 'cccccccc-0000-4000-8000-00000000000c'
+\set F 'ffffffff-0000-4000-8000-00000000000f'
+-- C se registra y NO confirma el correo.
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at)
+values (:'C', 'c@prueba.dev', '{"nombre":"Ce","fecha_nacimiento":"2000-01-01"}', null);
+select pruebas.ok((select count(*) from perfiles where auth_id = :'C') = 1, '4 C: al registrarse se crea UN perfil vinculado');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'C', false);
+select pruebas.ok(mi_perfil_id() is null, '4 C sin confirmar: mi_perfil_id() no le da perfil');
+select pruebas.ok(pruebas.cuantas('select * from mi_perfil()') = 0, '4 C sin confirmar: mi_perfil() vacío');
+select pruebas.ok(pruebas.cuantas('select 1 from perfiles') = 0, '4 C sin confirmar: no ve su perfil (ni sus créditos)');
+select pruebas.ok(pruebas.tocadas($q$select gastar_creditos(1, 'x')$q$) = -1, '4 C sin confirmar: no puede gastar créditos');
+select pruebas.ok(pruebas.tocadas($q$insert into conversaciones (perfil_id, titulo) select id, 'x' from perfiles$q$) <= 0, '4 C sin confirmar: no puede abrir chats');
+select pruebas.ok(pruebas.tocadas($q$insert into papeles (perfil_id, titulo) values ((select id from perfiles limit 1), 'x')$q$) <= 0, '4 C sin confirmar: no puede guardar archivos');
+select pruebas.ok(asegurar_perfil() = 'sin_confirmar', '4 C sin confirmar: asegurar_perfil() lo dice');
+select pruebas.ok(pruebas.tocadas($q$select completar_perfil('x', '2000-01-01')$q$) = -1, '4 C sin confirmar: no puede completar el perfil');
+
+-- C confirma: ya entra, con su mismo perfil.
+reset role;
+update auth.users set email_confirmed_at = now() where id = :'C';
+update perfiles set creditos = 7 where auth_id = :'C';
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'C', false);
+select pruebas.ok(mi_perfil_id() = (select id from perfiles where auth_id = :'C'), '4 C confirmado: recupera su perfil');
+select pruebas.ok(asegurar_perfil() = 'ok' and (select creditos from mi_perfil()) = 7, '4 C confirmado: asegurar_perfil() no reinicia nada');
+select pruebas.ok((select count(*) from perfiles) = 1, '4 C confirmado: sigue habiendo un perfil');
+
+-- F: el perfil falla al registrarse, la cuenta se crea igual y el perfil se repone.
+reset role;
+alter table perfiles add constraint prueba_falla check (nombre <> 'FALLA') not valid;
+insert into auth.users (id, email, raw_user_meta_data) values (:'F', 'f@prueba.dev', '{"nombre":"FALLA"}');
+select pruebas.ok((select count(*) from auth.users where id = :'F') = 1, '4 F: si el perfil falla, la cuenta se crea igual');
+select pruebas.ok((select count(*) from perfiles where auth_id = :'F') = 0, '4 F: ... sin perfil todavía');
+alter table perfiles drop constraint prueba_falla;
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'F', false);
+select pruebas.ok(asegurar_perfil() = 'ok', '4 F: al entrar, asegurar_perfil() lo repone');
+select asegurar_perfil();
+reset role;
+select pruebas.ok((select count(*) from perfiles where auth_id = :'F') = 1, '4 F: y solo uno, aunque se llame dos veces');
+
+-- Nadie con la clave pública puede usar las funciones del servidor.
+set role authenticated;
+select pruebas.ok(pruebas.tocadas($q$select * from cuenta_sin_confirmar('c@prueba.dev')$q$) = -1, '4: cuenta_sin_confirmar() cerrada a las cuentas');
+select pruebas.ok(pruebas.tocadas($q$select crear_perfil_de(gen_random_uuid(), 'x@x.x', '{}')$q$) = -1, '4: crear_perfil_de() cerrada a las cuentas');
+reset role;
+set role anon;
+select pruebas.ok(pruebas.tocadas($q$select * from cuenta_sin_confirmar('c@prueba.dev')$q$) = -1, '4: cuenta_sin_confirmar() cerrada a anon');
+reset role;

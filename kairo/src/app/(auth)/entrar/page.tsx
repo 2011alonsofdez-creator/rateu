@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
+import { useCuentaAtras } from "@/lib/cuenta-atras";
 import { useUi } from "@/lib/i18n";
 import { clienteNavegador } from "@/lib/supabase/client";
 import { SUPABASE_HOST, hasSupabase } from "@/lib/supabase/config";
@@ -10,6 +11,7 @@ import { BotonGoogle } from "@/components/BotonGoogle";
 import { razonDeAuth, textoDeRazon, type Razon } from "@/lib/supabase/errores";
 import { Aviso, BotonPrincipal, Campo } from "@/components/Campo";
 import { ModoDemo } from "@/components/ModoDemo";
+import { ESPERA_REENVIO } from "@/lib/supabase/registro";
 
 function Formulario() {
   const { t } = useUi();
@@ -27,14 +29,24 @@ function Formulario() {
   /* El motivo, no el mensaje. El mensaje se saca de aquí al pintar, y
      además hay motivos que traen su propio botón. */
   const [razon, setRazon] = useState<Razon | null>(
-    // El callback rebota aquí cuando un enlace del correo ya no vale.
-    params.get("error") ? "enlace_caducado" : null,
+    /* /auth/salir manda aquí a quien tenía sesión sin el correo
+       confirmado; el callback, cuando un enlace del correo ya no vale. */
+    params.get("aviso") === "sin_confirmar"
+      ? "sin_confirmar"
+      : params.get("error")
+        ? "enlace_caducado"
+        : null,
   );
   const [cargando, setCargando] = useState(false);
   const [reenviado, setReenviado] = useState(false);
+  // Cuenta atrás del reenvío: la misma que en la pantalla de registro.
+  const [espera, setEspera] = useCuentaAtras(0);
+  const enviando = useRef(false);
 
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (enviando.current) return;
+    enviando.current = true;
     setRazon(null);
     setReenviado(false);
     setCargando(true);
@@ -43,6 +55,7 @@ function Formulario() {
     if (!supabase) {
       setRazon("otro");
       setCargando(false);
+      enviando.current = false;
       return;
     }
 
@@ -57,6 +70,7 @@ function Formulario() {
          Ahora se dice lo que ha fallado de verdad. */
       setRazon(razonDeAuth(err));
       setCargando(false);
+      enviando.current = false;
       return;
     }
 
@@ -71,9 +85,10 @@ function Formulario() {
      caso más habitual de "mi contraseña es la buena y no me deja". */
   const reenviar = async () => {
     const supabase = clienteNavegador();
-    if (!supabase) return;
+    if (!supabase || espera > 0) return;
 
     setCargando(true);
+    setEspera(ESPERA_REENVIO);
     const { error: err } = await supabase.auth.resend({
       type: "signup",
       email: email.trim(),
@@ -116,10 +131,10 @@ function Formulario() {
             <button
               type="button"
               onClick={reenviar}
-              disabled={cargando || !email.trim()}
+              disabled={cargando || !email.trim() || espera > 0}
               className="w-full rounded-xl border border-line-hi px-4 py-2 text-[13.5px] font-medium transition enabled:hover:bg-panel-hi disabled:opacity-50"
             >
-              {t("auth.resendCta")}
+              {espera > 0 ? t("auth.resendIn").replace("{s}", String(espera)) : t("auth.resendCta")}
             </button>
           )}
         </div>

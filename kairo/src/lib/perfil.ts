@@ -23,6 +23,30 @@ export function perfilDemo(): Perfil {
   };
 }
 
+/** Por qué no sale tu perfil.
+ *  - "ok": hay perfil y el correo está confirmado (se acaba de reponer).
+ *  - "sin_confirmar": hay cuenta, pero falta abrir el enlace del correo.
+ *  - "sin_sesion": esta sesión no tiene cuenta detrás (borrada, caducada).
+ *  - "error": no se ha podido preguntar (la base de datos no contesta, o
+ *    falta la migración 0038). No se echa a nadie por esto. */
+export type EstadoCuenta = "ok" | "sin_confirmar" | "sin_sesion" | "error";
+
+type ClienteServidor = NonNullable<Awaited<ReturnType<typeof clienteServidor>>>;
+
+export async function estadoDeCuenta(supabase?: ClienteServidor | null): Promise<EstadoCuenta> {
+  try {
+    const cliente = supabase ?? (await clienteServidor());
+    if (!cliente) return "error";
+    const { data: claims } = await cliente.auth.getClaims();
+    if (!claims?.claims?.sub) return "sin_sesion";
+    const { data, error } = await cliente.rpc("asegurar_perfil");
+    if (error) return "error";
+    return data === "ok" || data === "sin_confirmar" || data === "sin_sesion" ? data : "error";
+  } catch {
+    return "error";
+  }
+}
+
 type FilaPerfil = {
   id: string;
   nombre: string | null;
@@ -55,13 +79,15 @@ export async function obtenerPerfil(): Promise<Perfil | null> {
      la que carga el nombre, el plan y el saldo de TODA la web: con mala
      suerte, un adulto entraba a Kairo con la cuenta de su hijo delante.
      `miPerfil` pide la tuya por su nombre. */
-  const { perfil: data } = await miPerfil<FilaPerfil>(
-    supabase,
-    "id, nombre, email, plan, creditos, creditos_extra, modo_edad, tono, idioma, renueva_el",
-  );
+  const COLUMNAS = "id, nombre, email, plan, creditos, creditos_extra, modo_edad, tono, idioma, renueva_el";
+  let { perfil: data } = await miPerfil<FilaPerfil>(supabase, COLUMNAS);
 
-  // El disparador crea el perfil al registrarse. Si por lo que sea aún no
-  // está, devolvemos null y la app manda a completar el registro.
+  /* El disparador crea el perfil al registrarse. Si aquella vez falló, se
+     crea ahora (25-12, migración 0038): una sola vez, sin tocarlo si ya
+     estaba, y sin que la persona tenga que registrarse de nuevo. */
+  if (!data && (await estadoDeCuenta(supabase)) === "ok") {
+    ({ perfil: data } = await miPerfil<FilaPerfil>(supabase, COLUMNAS));
+  }
   if (!data) return null;
 
   /* La marca de "sin límite" va en una consulta aparte y sin romper nada

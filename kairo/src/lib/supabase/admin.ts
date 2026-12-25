@@ -26,6 +26,9 @@ import { SUPABASE_URL } from "./config";
  *                                 resultado, que es justo lo que un
  *                                 usuario no puede hacer a mano.
  *     Ninguna otra. Si aparece una cuarta, hay que preguntarse por qué.
+ *     (25-12) Y se preguntó: /api/cuenta/correo la usa para cambiar el
+ *     correo de una cuenta SIN confirmar, y solo después de que Supabase
+ *     Auth haya comprobado la contraseña de esa cuenta.
  *   - Nunca se escribe en un log, ni se devuelve en ninguna respuesta.
  *
  * Si no está puesta, esto devuelve null y cada ruta responde que eso no

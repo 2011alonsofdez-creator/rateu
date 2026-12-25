@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { obtenerPerfil } from "@/lib/perfil";
+import { estadoDeCuenta, obtenerPerfil } from "@/lib/perfil";
+import { CuentaSinPreparar } from "@/components/CuentaSinPreparar";
 import { listarConversaciones } from "@/lib/conversaciones";
 import { hasSupabase } from "@/lib/supabase/config";
 import { AppShell } from "@/components/AppShell";
@@ -25,7 +26,14 @@ export default async function AppLayout({
     listarConversaciones(),
   ]);
 
-  if (!perfil) redirect("/entrar");
+  /* Sin perfil, antes se mandaba a /entrar... y el proxy, al ver la
+     sesión, devolvía a /chat: un bucle sin fin. Ahora se mira el motivo.
+     (obtenerPerfil ya ha intentado reponer el perfil si faltaba.) */
+  if (!perfil) {
+    const estado = await estadoDeCuenta();
+    if (estado === "sin_confirmar" || estado === "sin_sesion") redirect(`/auth/salir?motivo=${estado}`);
+    return <CuentaSinPreparar />;
+  }
 
   // Quien entró con Google no dio fecha de nacimiento: hay que preguntarla
   // antes de dejarle usar nada, porque de ella depende la moderación.

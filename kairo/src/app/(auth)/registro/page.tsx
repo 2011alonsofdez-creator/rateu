@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useUi } from "@/lib/i18n";
 import { CREDITOS_PLAN } from "@/lib/planes";
 import { apuntar } from "@/lib/rastro";
 import { clienteNavegador } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/config";
-import { razonDeAuth, textoDeRazon } from "@/lib/supabase/errores";
+import { textoDeRazon } from "@/lib/supabase/errores";
+import { trasRegistro } from "@/lib/supabase/registro";
+import { RevisaCorreo } from "@/components/RevisaCorreo";
 import { Aviso, BotonPrincipal, Campo } from "@/components/Campo";
 import { ModoDemo } from "@/components/ModoDemo";
 import { BotonGoogle } from "@/components/BotonGoogle";
@@ -36,9 +38,15 @@ function Formulario() {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [revisaCorreo, setRevisaCorreo] = useState(false);
+  /* El botón se desactiva al pulsarlo, pero React tarda un instante en
+     pintarlo: un doble clic rápido llegaba a mandar dos altas. Esto corta
+     la segunda en seco. (Y aunque pasara, Supabase no deja dos cuentas
+     con el mismo correo: la segunda acaba en la misma pantalla.) */
+  const enviando = useRef(false);
 
   const registrar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (enviando.current) return;
     setError("");
 
     if (pass.length < 8) {
@@ -69,46 +77,48 @@ function Formulario() {
       return;
     }
 
+    enviando.current = true;
     setCargando(true);
     const supabase = clienteNavegador();
     if (!supabase) {
       setError(t("auth.errGeneric"));
       setCargando(false);
+      enviando.current = false;
       return;
     }
 
-    const { data, error: err } = await supabase.auth.signUp({
-      email: email.trim(),
-      password: pass,
-      options: {
-        // El disparador de la base de datos lee estos datos para crear
-        // el perfil y calcular el modo de edad.
-        data: { nombre: nombre.trim(), fecha_nacimiento: fecha },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    /* Si se corta la red a mitad, la cuenta puede haberse creado sin que
+       llegue la respuesta. Volver a pulsar no crea otra: Supabase ve el
+       mismo correo y contesta como a una cuenta que ya existe, que aquí
+       acaba en la misma pantalla de "Revisa tu correo". */
+    const { data, error: err } = await supabase.auth
+      .signUp({
+        email: email.trim(),
+        password: pass,
+        options: {
+          // El disparador de la base de datos lee estos datos para crear
+          // el perfil y calcular el modo de edad. La contraseña NO va aquí:
+          // la guarda Supabase Auth, cifrada, y no pasa por el perfil.
+          data: { nombre: nombre.trim(), fecha_nacimiento: fecha },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      .catch((e: Error) => ({ data: { session: null, user: null }, error: { message: e.message, status: 0 } }));
 
-    if (err) {
-      /* El mensaje de Supabase viene en inglés y de cara al que programa
-         ("User already registered"). Aquí se traduce a qué hacer. */
-      setError(t(textoDeRazon(razonDeAuth(err))));
-      setCargando(false);
-      return;
-    }
+    /* (25-12) Ya no se mira si el correo tenía cuenta: trasRegistro manda
+       a "Revisa tu correo" tanto si es nueva como si ya existía. */
+    const paso = trasRegistro(Boolean(data?.session), err);
 
-    /* (25-12) Si el correo YA tiene cuenta, Supabase contesta como si todo
-       hubiera ido bien pero no manda ningún correo (para no revelar quién
-       está registrado). Se nota en que la cuenta vuelve sin identidades.
-       Antes salía "Revisa tu correo" y el correo no llegaba nunca. */
-    if (data.user && !data.session && (data.user.identities?.length ?? 1) === 0) {
-      setError(t("auth.errExists"));
+    if (paso.paso === "error") {
+      setError(t(textoDeRazon(paso.razon)));
       setCargando(false);
+      enviando.current = false;
       return;
     }
 
     apuntar("registro");
 
-    if (data.session) {
+    if (paso.paso === "dentro") {
       window.location.assign("/chat"); // recarga entera: cuenta nueva, Kairo nuevo
       return;
     }
@@ -116,16 +126,10 @@ function Formulario() {
     // Confirmación por correo activada: no hay sesión todavía.
     setRevisaCorreo(true);
     setCargando(false);
+    enviando.current = false;
   };
 
-  if (revisaCorreo) {
-    return (
-      <div className="rounded-xl border border-green/30 bg-green/10 p-4">
-        <p className="text-[15px] font-medium text-green">{t("auth.checkTitle")}</p>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{t("auth.checkSub")}</p>
-      </div>
-    );
-  }
+  if (revisaCorreo) return <RevisaCorreo email={email.trim()} clave={pass} />;
 
   return (
     <form onSubmit={registrar} className="space-y-4">
