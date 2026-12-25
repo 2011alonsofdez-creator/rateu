@@ -286,6 +286,14 @@ cuenta solo puede bajar.
   la auditoría de seguridad contra producción que escribió el 23-12. Una auditoría
   que solo corre cuando alguien se acuerda no es una auditoría.
 
+  **Y el 25-12 esa última frase dejó de ser retórica.** Leído el log de la
+  **primera** ejecución de `auditoria.yml` (23-12, 21:55): **encontró 14 agujeros**
+  en su propio producto a la primera. Seis endpoints privados contestaban **200
+  sin sesión** —`/api/paperwork`, `/api/estudio`, `/api/estudio/progreso`,
+  `/api/estudio/repaso`, `/api/telegram` y `/api/suscripcion`—. Los cerró esa
+  misma noche con `af1e2c2` y **los runs 2 y 3 pasaron**. O sea: **la primera vez
+  que corrió valió la pena, y solo corre a mano.** Un `cron` semanal basta.
+
 - **🟡 La pregunta del resumen por capítulos se ha comido su margen: de los últimos cuatro exámenes, tres pasan de 45 s y uno no contestó.** `[origen: constructor 2026-12-22]` `[espera: dueño]`
   **El trozo que no te espera**: hecho hoy, que era medirlo. Los nueve tiempos
   están abajo, sacados de los logs de los runs 33 a 50 al alimentar el registro
@@ -1463,6 +1471,21 @@ cuenta solo puede bajar.
      `control-diario.yml` contra `api/control/*`, y el propio `/api/estado` ya
      publica `cron_secret_recibida`, así que la variable está ahí.
   2. En `revisar.yml`, mandar esa cabecera, igual que los otros dos.
+
+  **AL DÍA, 25-12: la puerta se estrechó a propósito, y la misma llave abre una
+  segunda cosa.** Con `af1e2c2` y `5eec179` (23-12), el estado completo pasó de
+  *«hace falta sesión»* a *«hace falta la cuenta con `perfiles.ilimitado`»*
+  (`api/estado/route.ts:225-234`), y el cambio **está bien hecho**: su comentario
+  lo explica —cualquiera podía abrirse una cuenta gratis y ver qué claves hay—.
+  Así que esto ya no se pide como *«abre el endpoint»* sino como **una segunda
+  llave además de la cuenta del dueño**, que es como estaba escrito arriba desde
+  el principio.
+
+  **Y lo segundo que abre esa misma llave**: `api/revision/route.ts` está detrás
+  de la **misma** puerta (`ilimitado`, línea 98), y es el único sitio que dice
+  **qué migraciones están aplicadas**. Van por la **0037** y de las cinco últimas
+  no consta en ninguna parte. Por eso no abro una tarea aparte para las
+  migraciones: es esta misma llave.
 
   Mientras no esté, **las comprobaciones 3 y 5 del guardián no valen** y las
   filas del checklist que dependían de ellas quedan en ⚪.
