@@ -370,5 +370,45 @@
   "pregunta": "como los murcielagos son ciegos, como se orientan?",
   "buscar": "apenas usan la ecolocalización y se orientan",
   "cambiar": "en su mayoría no usan la ecolocalización y se orientan"
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, que productos lo llevan?",
+  "buscar": "El tipo del **2 %** es una medida temporal (aplicada en los últimos meses de 2024) para ciertos alimentos básicos de primera necesidad.",
+  "cambiar": "El **2 %** fue una rebaja temporal que solo se aplicó entre octubre y diciembre de 2024 a algunos alimentos básicos, y ya terminó."
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, que productos lo llevan?",
+  "buscar": "### Productos al 2 % (tipo temporal de alimentación)",
+  "cambiar": "### Lo que estuvo al 2 % (solo de octubre a diciembre de 2024)"
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, que productos lo llevan?",
+  "buscar": "* **Medicamentos:** fármacos",
+  "cambiar": "* **Alimentos básicos:** pan, harinas panificables, leche, quesos, huevos, frutas, verduras, hortalizas, legumbres, tubérculos y cereales.\n* **Medicamentos:** fármacos"
+ },
+ {
+  "pregunta": "como el iva superreducido es del 2 %, que productos lo llevan?",
+  "buscar": "**En resumen:** El 2 % solo afecta a la cesta básica de la compra como rebaja transitoria; el tipo superreducido fijado por ley sigue siendo el 4 %.",
+  "cambiar": "**En resumen:** El 2 % fue una rebaja transitoria de la cesta básica que ya acabó; el IVA superreducido es el 4 %."
+ },
+ {
+  "pregunta": "q es el teorema de pitagoras y pa q sirve, con un ejemplo",
+  "buscar": "avergüar",
+  "cambiar": "averiguar"
+ },
+ {
+  "pregunta": "explicame el ciclo del agua pa un examen de 1º de la eso",
+  "buscar": "regresa al mar por los ríos o el subterráneo",
+  "cambiar": "regresa al mar por los ríos o bajo tierra"
+ },
+ {
+  "pregunta": "resumeme la segunda guerra mundial en 6 puntos",
+  "buscar": "unas seis millones de personas judías",
+  "cambiar": "unos seis millones de judíos"
+ },
+ {
+  "pregunta": "dame un plan pa estudiar mates la semana antes del examen",
+  "buscar": "el 80% del tiempo",
+  "cambiar": "el 80 % del tiempo"
  }
 ]
