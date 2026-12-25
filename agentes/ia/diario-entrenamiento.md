@@ -96,6 +96,63 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-25 — Recorte (área 7): el resumen de cierre se decía en tres sitios y dos se contradecían, y la contradicción era nuestra
+
+**Qué cambié**: dos cortes en `kairo/src/lib/ia/prompt.ts`, los dos sobre lo
+mismo. **399 → 398 líneas renderizadas y 24.297 → 24.218 caracteres.**
+
+**Por qué**: busqué duplicados midiendo —comparé los 110 bloques de más de 60
+caracteres del prompt renderizado por palabras compartidas— y el único parecido
+alto que salió era falso: las tres *"ficha corta"* de `SEGÚN LO QUE TE PIDAN` son
+de tres encargos distintos (resumen, reseña, quién es alguien) y piden campos
+distintos. Así que el recorte de hoy no sale de la máquina, sale de leer: **el
+resumen de cierre estaba dicho en tres sitios y dos chocaban en su literal.**
+
+| Dónde | Qué decía |
+|---|---|
+| `LA FORMA`, regla 5 | *"En respuestas largas, una línea final «**En resumen:** …» con la idea clave"* |
+| `QUÉ NO HACES NUNCA` | *"**Nada de «en resumen»** ni «en definitiva» para repetir en cuatro líneas…"* |
+| `SEGÚN LO QUE TE PIDAN`, *explicar algo para estudiar* | *"…los errores típicos y **un mini-resumen de 3 viñetas al final**"* |
+
+La intención de las dos primeras es compatible —una línea sí, cuatro no— pero
+**el literal no lo es**: una manda escribir *"En resumen:"* y la otra dice *"nada
+de «en resumen»"*. Y la tercera pide justo lo que la segunda prohíbe, y además
+tres viñetas, que es más de lo que la primera permite.
+
+**Y lo que hay que decir con todas las letras: la contradicción es nuestra.**
+Producción tiene el mini-resumen (`prompt.ts:139` de `main`) y **no tiene** la
+regla de no resumir —`grep` da 0—, así que ahí no choca nada. Choca en esta rama
+porque aquí la añadimos nosotros.
+
+**Los dos cortes**:
+
+1. La viñeta de `QUÉ NO HACES NUNCA` pierde el *"nada de «en resumen» ni «en
+   definitiva»"*, que era lo que chocaba, y gana una línea que **nombra la
+   excepción**: *"La única excepción es la línea final de la regla 5, y es UNA
+   línea."* De 4 líneas a 3.
+2. El *"mini-resumen de 3 viñetas"* sale del encargo de estudiar. No se pierde
+   nada: ese encargo ya cierra con **los errores típicos**, y para la respuesta
+   larga sigue estando la línea de la regla 5.
+
+**Importa para la fusión, y por eso va escrito en el commit**: este corte **solo
+tiene sentido junto con la regla de no resumir**, y las dos llegan a producción en
+el mismo merge. Quitar el mini-resumen sin llevar la otra dejaría producción sin
+ninguna de las dos.
+
+**Cómo lo comprobé**: `npx tsc --noEmit` → **0**. Renderizado y medido:
+**399 → 398** líneas, **−79 caracteres**. Ocho comprobaciones de frase sobre el
+texto normalizado: la regla 5 sigue entera, la excepción aparece nombrada una
+vez, el *"nada de «en resumen»"* y el *"mini-resumen"* dan **0**, y lo de ayer
+—*"No anuncias la lista"*— y el *"no cierras ofreciéndote"* siguen cada uno una
+vez. Y los choques de la fusión, medidos antes y después de commitear: **8 y 8**.
+
+**Qué necesito del dueño**: nada. Pero conviene que sepa esto, porque es suyo:
+**en `main` el mini-resumen de las 3 viñetas sigue vivo** y seguirá dándole a
+quien estudia un recap que repite la explicación. Se arregla solo el día de la
+fusión.
+
+**Mañana toca**: área 1, Prompt maestro.
+
 ### 2026-12-24 — Tono (área 6): cuatro de diecisiete respuestas gastan su mejor línea en avisar de que viene una lista
 
 **Qué cambié**: una viñeta nueva en `QUÉ NO HACES NUNCA` de
