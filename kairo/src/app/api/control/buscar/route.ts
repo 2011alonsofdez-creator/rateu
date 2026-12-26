@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { buscarHechos, type Diario } from "@/lib/ia/buscar";
+import { buscadorPagadoApagado, modeloDeBusqueda } from "@/lib/ia/buscar-web";
+import { claveExtra, EXTRA_URL, esOpenRouter } from "@/lib/ia/proveedores";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +34,37 @@ export async function POST(req: Request) {
   const t = Date.now();
   const h = await buscarHechos(pregunta, "", "adulto", diario).catch((e) => ({ error: String(e).slice(0, 200) }));
   const hallazgo = h && "busco" in h ? h : null;
+  /* Qué le falta a cada buscador, sin enseñar ninguna clave. */
+  let ddg: number | string = "?";
+  let ddgResultados = 0;
+  try {
+    const r = await fetch("https://html.duckduckgo.com/html/", {
+      method: "POST",
+      signal: AbortSignal.timeout(6000),
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      },
+      body: new URLSearchParams({ q: pregunta, kl: "es-es" }).toString(),
+      cache: "no-store",
+    });
+    ddg = r.status;
+    ddgResultados = ((await r.text()).match(/class="result__a"/g) ?? []).length;
+  } catch (e) {
+    ddg = String(e).slice(0, 80);
+  }
+  const motores = {
+    pagado: {
+      apagadoAMano: buscadorPagadoApagado(),
+      hayClaveOpenRouter: Boolean(claveExtra()),
+      urlEsOpenRouter: esOpenRouter(EXTRA_URL()),
+      modelo: modeloDeBusqueda() || null,
+    },
+    duckduckgo: { estado: ddg, resultados: ddgResultados },
+    hayClaveClaude: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+  };
   return Response.json({
+    motores,
     pregunta,
     ms: Date.now() - t,
     busco: hallazgo?.busco ?? false,
