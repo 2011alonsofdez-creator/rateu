@@ -1,0 +1,38 @@
+name: Probar Kairo como un usuario
+
+# Recorre la web publicada como lo haría una persona: sin cuenta y con una
+# cuenta de usar y tirar (kairo-prueba-…@example.com, se borra al final).
+# Deja un informe y capturas como artefacto.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Playwright (aparte, sin tocar el proyecto)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Probar
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          cp kairo/scripts/probar-como-usuario.mjs /tmp/pw/probar.mjs
+          cd /tmp/pw && (node probar.mjs || true)
+          cp -r /tmp/pw/capturas /tmp/pw/informe.md "$GITHUB_WORKSPACE/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-usuario
+          path: |
+            capturas
+            informe.md
