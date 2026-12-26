@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
   const admin = clienteAdmin();
   if (!admin) return Response.json({ error: "sin_service_role" }, { status: 503 });
-  const cuerpo = (await req.json().catch(() => null)) as { accion?: string } | null;
+  const cuerpo = (await req.json().catch(() => null)) as { accion?: string; huella?: string } | null;
 
   const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (error) return Response.json({ error: `listUsers: ${error.message}` });
@@ -53,6 +53,41 @@ export async function POST(req: Request) {
     correoEnviado: u.confirmation_sent_at ?? null,
     confirmada: u.email_confirmed_at ?? null,
   }));
+
+  /* "diagnostico" (26-12): manda un enlace mágico a un ALIAS del correo
+     cuya huella (sha256, primeros 12) se pasa, p. ej. pepe+kairodiag1@x.
+     Llega al mismo buzón, así se ve si el SMTP entrega y desde dónde. El
+     correo nunca va en la petición ni en la respuesta (repo público).
+     "limpiar" borra las cuentas de prueba +kairodiag. */
+  if (cuerpo?.accion === "diagnostico" || cuerpo?.accion === "limpiar") {
+    const huella = (c: string) => createHash("sha256").update(c.toLowerCase()).digest("hex").slice(0, 12);
+    if (cuerpo.accion === "limpiar") {
+      const prueba = usuarios.filter((u) => /\+kairodiag\d*@/i.test(u.email ?? ""));
+      for (const u of prueba) await admin.auth.admin.deleteUser(u.id);
+      return Response.json({ borradas: prueba.length });
+    }
+    const dueno = usuarios.find((u) => u.email && huella(u.email) === cuerpo.huella);
+    if (!dueno?.email) return Response.json({ error: "huella_sin_cuenta" });
+    const [local, dominio] = dueno.email.split("@");
+    const alias = `${local}+kairodiag${Date.now() % 100000}@${dominio}`;
+    const anon = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const r = await anon.auth.signInWithOtp({ email: alias, options: { shouldCreateUser: true } });
+    const pendiente = usuarios.find((u) => !u.email_confirmed_at && u.app_metadata?.provider === "email");
+    return Response.json({
+      enviadoA: tapar(alias),
+      ok: !r.error,
+      error: r.error ? { mensaje: r.error.message, estado: r.error.status, codigo: (r.error as { code?: string }).code ?? null } : null,
+      // Pistas sobre la cuenta sin confirmar (sin revelar el correo).
+      pendiente: pendiente && {
+        correo: tapar(pendiente.email),
+        largo: pendiente.email?.length,
+        dominioRaro: !/^[a-z0-9._%+-]+@(gmail|googlemail|hotmail|outlook|yahoo|icloud)\.(com|es)$/i.test(pendiente.email ?? ""),
+        espacios: /\s/.test(pendiente.email ?? ""),
+        cambioDeCorreo: Boolean((pendiente as { new_email?: string }).new_email),
+        identidades: pendiente.identities?.length ?? null,
+      },
+    });
+  }
 
   if (cuerpo?.accion !== "reenviar") return Response.json({ total: usuarios.length, ultimas });
 

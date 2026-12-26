@@ -9,8 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       accion:
-        description: "mirar o reenviar"
+        description: "mirar, reenviar, diagnostico o limpiar"
         default: "mirar"
+      huella:
+        description: "solo para diagnostico: sha256 del correo, 12 primeros"
+        default: ""
 
 jobs:
   mirar:
@@ -22,9 +25,10 @@ jobs:
           KAIRO_URL: ${{ secrets.KAIRO_URL }}
           KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
           ACCION: ${{ inputs.accion }}
+          HUELLA: ${{ inputs.huella }}
         run: |
           URL="$(echo "$KAIRO_URL" | tr -d '[:space:]' | sed 's#/*$##')"
           curl -sS -X POST "$URL/api/control/correo" \
             -H "Authorization: Bearer $(echo "$KAIRO_CRON_SECRET" | tr -d '[:space:]')" \
             -H "Content-Type: application/json" \
-            -d "{\"accion\":\"$ACCION\"}" | python3 -m json.tool
+            -d "{\"accion\":\"$ACCION\",\"huella\":\"$HUELLA\"}" | python3 -m json.tool
