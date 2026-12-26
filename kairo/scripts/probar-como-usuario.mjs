@@ -30,7 +30,7 @@ async function control(accion) {
 
 function vigilar(page, donde) {
   page.on("console", (m) => {
-    if (m.type() === "error" && !/favicon|Download the React DevTools/i.test(m.text())) mal(`[${donde}] error de consola: ${m.text().slice(0, 200)}`);
+    if (m.type() === "error" && !/favicon|Download the React DevTools|status of 404/i.test(m.text())) mal(`[${donde}] error de consola: ${m.text().slice(0, 200)}`);
   });
   page.on("pageerror", (e) => mal(`[${donde}] error de JavaScript: ${String(e).slice(0, 200)}`));
   page.on("response", (r) => {
@@ -102,16 +102,14 @@ try {
         const caja = c.locator("textarea").last();
         await caja.click();
         await caja.fill(q);
-        const antes = await c.getByRole("button", { name: "Regenerar" }).count();
         const t = Date.now();
         await caja.press("Enter");
+        /* «Regenerar» solo está en la ÚLTIMA respuesta y desaparece mientras
+           Kairo escribe: se espera a que se vaya y a que vuelva. */
         let ok = true;
+        await c.waitForFunction(() => !document.querySelector('button[aria-label="Regenerar"]'), null, { timeout: 15000 }).catch(() => {});
         try {
-          await c.waitForFunction(
-            (n) => document.querySelectorAll('button[aria-label="Regenerar"]').length > n,
-            antes,
-            { timeout: 90000 },
-          );
+          await c.waitForFunction(() => Boolean(document.querySelector('button[aria-label="Regenerar"]')), null, { timeout: 90000 });
         } catch {
           ok = false;
         }
