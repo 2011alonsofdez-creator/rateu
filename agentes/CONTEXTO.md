@@ -398,3 +398,29 @@ plazos **no es exclusivo de Kairo**. GovEasy —el competidor más cercano desde
 17-10— también vigila plazos y avisa. Lo propio de Kairo es que el aviso salga
 **del papel que tú le has dado** y dentro de un asistente que además contesta, no
 que avise.
+
+## GovEasy, al día (2026-12-26)
+
+El competidor más cercano desde el 17-10, revisado hoy y **reaparecido en una
+segunda búsqueda dirigida**, que es lo que lo mantiene en este mapa. Cifras **de
+resultados de búsqueda, sin abrir la web**:
+
+- **Su IA se llama «Tramití» y no solo informa: RELLENA formularios oficiales y
+  VIGILA PLAZOS.** Lo segundo es lo que Kairo llama suyo.
+- **Su plan gratuito da 30 consultas al día**; uno superior, 100.
+- **Está en España y Portugal**, con *«un asistente por país, fuentes oficiales
+  separadas»*.
+- **Tiene red de gestores humanos** con **comisión del 12 %** sobre lo cobrado al
+  ciudadano, y su IA les pre-cualifica los contactos. **Kairo no tiene salida
+  humana.**
+- **Sus precios no cuadran ni entre sus propias páginas**: 4,99 €/mes con plan
+  gratuito sin permanencia, sueltos desde 2,99 €, y un *«Ciudadano Pro»* a
+  **9,99 €** en los datos estructurados de su portada.
+
+**Y una corrección de nuestro informe del 23-12**: allí se escribió que GovEasy es
+*«el doble de barato»* que Kairo+. Eso vale para su **entrada**; **su plan alto de
+ciudadano cuesta 9,99 €, lo mismo que Kairo+**.
+
+**La comparación que más escuece, y es del plan gratuito**: Tramití da **30
+consultas al día** y Kairo Free da **40 créditos = 20 preguntas** en nivel rápido
+(`lib/planes.ts`). El competidor más cercano regala **la mitad más de preguntas**.

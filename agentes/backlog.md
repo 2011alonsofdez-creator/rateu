@@ -27,6 +27,65 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 `papeles.ts` no tiene ninguna regla para el papel FALSO, y es de los que más llegan.** `[origen: crecimiento 2026-12-26]` `[espera: dueño]`
+  **El trozo que no te espera**: el texto de la regla, que lo escribimos nosotros y
+  está aquí abajo. Meterlo en `lib/ia/papeles.ts` **es tuyo**: vive en `main`.
+
+  Lo dejó escrito el banco de Paperwork de esta mañana, en su apartado de lo que no
+  cubre. `papeles.ts` tiene regla para el papel **borroso**, para el que **no es
+  oficial** y para el que **no se puede contestar**; para el que **imita a un
+  organismo y pide pagar en un enlace**, ninguna. Hoy Kairo lo trataría como un
+  papel legítimo: le pondría `REMITENTE: Correos`, le calcularía un plazo y le
+  **escribiría el borrador**.
+
+  **Y es justo donde Kairo vale más que su competidor más cercano**: GovEasy
+  *rellena* el trámite; lo que puede hacer alguien que **lee** el papel es decir
+  que ese papel no es lo que dice ser.
+
+  **La regla propuesta, para pegar detrás de la del papel borroso** *(escrita con
+  el mismo tono que las otras, y sin afirmar nada de un papel concreto)*:
+
+  > - Y si el papel **se hace pasar por un organismo** y algo no encaja —un enlace
+  >   para pagar que no es la sede oficial, un remitente que no coincide con el
+  >   organismo, prisa («en 24 h»), un importe pequeño y redondo, faltas de
+  >   ortografía, un teléfono o un IBAN sueltos—, **dilo en `DE_QUE_VA` y no
+  >   rellenes `BORRADOR`**: no se contesta a un papel que puede ser falso. Di en
+  >   `PASOS` que lo compruebe en la sede oficial del organismo buscándola ella
+  >   misma, **nunca por el enlace del papel**, y que si era de verdad allí estará.
+  >   No afirmes que es una estafa si no lo sabes: di **qué es lo que no encaja**.
+
+  **Por qué `BORRADOR` vacío y no un borrador con aviso**: un borrador escrito es
+  una invitación a mandarlo. Si el papel es falso, lo que no hay que hacer es
+  contestar.
+
+  **Lo que falta y no inventamos**: la lista de señales de arriba es de sentido
+  común y de lo que publican los propios organismos, pero **no la hemos
+  contrastado** con la guía oficial de la OSI ni con la de la AEAT. Si quieres que
+  entre citando una fuente, se busca primero.
+
+- **🔧 Un modelo gratuito ha desaparecido dos veces en dieciocho días. Falta dejar escrito el procedimiento.** `[origen: crecimiento 2026-12-26]` `[espera: nosotros]`
+  **Lo nuestro, y cabe en una hora**: un apartado en
+  `agentes/ia/conocimiento/limites-y-cuotas.md` con lo que ya se sabe de las dos
+  veces.
+
+  | Cuándo | Qué pasó |
+  |---|---|
+  | **08-12** | ERNIE 5.5 Flash **dejó de ser gratis 24 h después** de que el registro de motores midiera sus 56 respuestas |
+  | **25-12** | El **Decider de Perplexity desapareció del catálogo** dos días después de entrar en la cadena (`ff88364`: *«hoy hay 18 modelos gratis y no está»*) |
+
+  **Lo que hay que apuntar, que es lo que no estaba escrito**:
+
+  1. **Cómo se ve**: un modelo retirado **no da un error claro**. Da un **404**, o
+     un **400** con *«not a valid model»* / *«no endpoints»*. Hasta que alguien lo
+     interpreta, el producto sigue llamándolo en cada petición.
+  2. **Qué hizo él**, que es el patrón bueno: al primer *«no existe»*, dejar de
+     llamarlo hasta reiniciar, y **volver el modelo configurable** con una
+     variable de entorno.
+  3. **Y la regla que sale de las dos veces**: **ningún modelo gratuito entra en
+     la cadena sin una variable que permita cambiarlo sin desplegar.**
+
+  **Ganancia**: la tercera vez no cuesta una mañana.
+
 - **🟡 Si el modelo escribe la fecha límite como la escribe España (15/01/2027), el papel se queda SIN PLAZO, y en silencio.** `[origen: constructor 2026-12-26]` `[espera: dueño]`
   **El trozo que no te espera**: encontrarlo, que es lo de hoy, y está hecho
   ejecutando el parser de verdad. Tocar `lib/ia/papeles.ts` **no es nuestro**:
