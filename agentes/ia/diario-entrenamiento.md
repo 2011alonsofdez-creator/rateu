@@ -96,6 +96,61 @@ cambiaría las respuestas:
 
 ## Entradas
 
+### 2026-12-26 — Prompt maestro (área 1): el prompt ofrecía un remedio que no cura, y él mismo lo quitó ayer de la interfaz
+
+**Qué cambié**: una viñeta de `BUSCAS ANTES DE CONTESTAR`, partida en dos.
+**398 → 406 líneas renderizadas.**
+
+**El problema, y no es teórico.** La viñeta de *«tener buscador no es haber
+buscado»* acababa diciendo, **en todos los casos**: *"di que para el dato de hoy
+conviene ponerlo en «Buscar: siempre» (el interruptor que hay junto al chat)"*.
+Eso está bien cuando Kairo **no buscó**. No está bien cuando **la búsqueda
+falló**, porque entonces el interruptor ya estaba puesto y **no arregla nada**:
+mandar a alguien a pulsar algo que ya está pulsado es hacerle perder un minuto y
+dejarle la sensación de que ha hecho algo mal.
+
+**Y hoy ese es justo el caso que más se da.** Su diagnóstico de búsqueda de esta
+madrugada (`diagnostico-busqueda.yml`, runs 1-4, 02:12-02:23) dice dos cosas:
+**las tres claves de Gemini están en 429** y el buscador de pago está *«no
+configurado (o apagado con `KAIRO_SIN_BUSCADOR_PAGADO`)»*. La búsqueda sale
+adelante por la vía gratis, pero cuando no sale, lo que ha fallado es la
+herramienta, no el interruptor.
+
+**Y lo mejor del hallazgo es que la dirección ya la marcó él ayer.** `4bdd91f`
+(25-12, 22:29) quitó del chat el aviso *«No he podido buscar en internet: se ha
+agotado la cuota de hoy… Ver qué pasa»*, y dejó el motivo escrito en el código:
+*"es un problema interno de Kairo (la cuota del buscador), no algo que el usuario
+pueda arreglar, y no debe verlo"*. **Si la interfaz ya no ofrece un remedio que no
+cura, el prompt tampoco debería.** Eso es exactamente lo que el área 1 llama
+*resolver una contradicción*: no entre dos párrafos del prompt, sino entre el
+prompt y una decisión de producto de hace catorce horas.
+
+**El cambio**: la viñeta se parte en dos.
+
+1. **La regla de fondo**, intacta y más corta: si das un dato que cambia y en
+   este mensaje no lo has buscado, no lo cuentes como comprobado; di qué sabes y
+   di de cuándo es.
+2. **La del remedio**, nueva, con los dos casos separados: si **no buscaste**, el
+   interruptor sí vale; si **la búsqueda falló** —no contestó, se agotó, dio
+   error—, **no se ofrece**, se dice **dónde se comprueba** el dato (la web
+   oficial, el BOE, la tienda) y se sigue con lo que sí se pueda contestar.
+
+**Cómo lo comprobé**: `npx tsc --noEmit` → **0**. Renderizado **398 → 406**
+líneas. Cinco comprobaciones de frase sobre el texto normalizado, todas a 1 —la
+regla de fondo, el caso del interruptor, el *«no arregla nada»*, el *«dónde se
+comprueba»* y la frase de cierre— y una a **0**, que es la que importa: el
+*«conviene ponerlo en «Buscar: siempre»»* **ya no aparece como cura general**. Y
+la configuración **sin buscador** sigue entera: `SIN INTERNET` presente y sin
+mencionar el interruptor, que ahí no existe. Los choques de la fusión, medidos
+antes y después de commitear: **8 y 8**.
+
+**Qué necesito del dueño**: nada. Pero el dato de su diagnóstico merece una
+lectura suya: con las tres claves de Gemini en 429 y el buscador de pago sin
+configurar, **la búsqueda de Kairo vive hoy entera de `google-noticias` y
+Wikipedia**.
+
+**Mañana toca**: área 2, Ejemplos.
+
 ### 2026-12-25 — Recorte (área 7): el resumen de cierre se decía en tres sitios y dos se contradecían, y la contradicción era nuestra
 
 **Qué cambié**: dos cortes en `kairo/src/lib/ia/prompt.ts`, los dos sobre lo
