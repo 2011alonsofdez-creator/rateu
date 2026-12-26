@@ -27,6 +27,51 @@ cuenta solo puede bajar.
 
 ## P1
 
+- **🟡 Si el modelo escribe la fecha límite como la escribe España (15/01/2027), el papel se queda SIN PLAZO, y en silencio.** `[origen: constructor 2026-12-26]` `[espera: dueño]`
+  **El trozo que no te espera**: encontrarlo, que es lo de hoy, y está hecho
+  ejecutando el parser de verdad. Tocar `lib/ia/papeles.ts` **no es nuestro**:
+  vive en `main`.
+
+  **Lo medido**, corriendo `fechaValida()` suelta con `node --experimental-strip-types`
+  (función pura, sin red y sin coste):
+
+  | Lo que le entra | Lo que devuelve | |
+  |---|---|---|
+  | `2027-01-15` | `2027-01-15` | ✅ |
+  | `2019-03-01` | *(vacío)* | ✅ a propósito |
+  | `2040-01-01` | *(vacío)* | ✅ a propósito |
+  | **`15/01/2027`** | **(vacío)** | 🔴 |
+  | `mañana` | *(vacío)* | ✅ |
+
+  **Por qué importa más de lo que parece.** `FECHA_LIMITE` es, según el comentario
+  de tu propio módulo, *«lo más importante del papel y lo que peor se ve»*. El
+  prompt pide `AAAA-MM-DD` y casi siempre lo cumple, pero el día que no, el papel
+  **pierde el plazo sin que salte nada**: no hay error, hay un hueco. Y tu guarda
+  de los años (±5/+10) está pensada para *«mejor sin fecha que con una falsa»*;
+  una fecha en formato español **no es falsa, es otro formato**.
+
+  **El arreglo, y es una línea**: antes del `match` de `fechaValida`, reconocer
+  también `D/M/AAAA` y `D-M-AAAA` y darles la vuelta. Algo como
+  `crudo = crudo.replace(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\b/, (_, d, m, a) => `${a}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`)`.
+  Con eso `15/01/2027` entra y las guardas de año siguen aplicándose igual.
+
+- **🟡 Si el modelo envuelve su respuesta en una valla de markdown, el borrador del papel acaba siendo la propia valla.** `[origen: constructor 2026-12-26]` `[espera: dueño]`
+  **El trozo que no te espera**: medido hoy. El arreglo es de `main`.
+
+  **Lo medido**: metiéndole a `leerPapel()` una respuesta envuelta en ```` ``` ````,
+  las nueve piezas salen bien **menos una**: `borrador` vale exactamente
+  ```` ``` ````, porque el cierre de la valla va detrás de `BORRADOR:` y no hay
+  más etiquetas por delante que lo corten. Un usuario vería un borrador que es
+  una valla de código.
+
+  **Por qué puede pasar**: el prompt dice *«contesta EXACTAMENTE con este formato,
+  sin nada antes ni después»*, y casi siempre se cumple; pero envolver en vallas
+  es el tic más común de un modelo al que se le pide un formato.
+
+  **El arreglo, también de una línea**: quitar las vallas al principio del parser,
+  antes de buscar etiquetas —`limpio.replace(/^```[a-z]*\n?|\n?```$/g, "")`—. No
+  cambia nada cuando no hay vallas.
+
 - **🟡 Tu examen lleva cuatro ejecuciones seguidas en rojo, y la última falló 13 de 17 con el mismo motivo: `429 Provider returned error`.** `[origen: guardian 2026-12-24]` `[espera: dueño]`
   **El trozo que no te espera**: el diagnóstico, hecho hoy, y descartar la causa
   más temida. Volver a lanzar el examen **no lo hago yo**: son 17 preguntas con
@@ -6074,7 +6119,7 @@ cuenta solo puede bajar.
   `/resumir-video` y la de "sin suscripción", porque es el tono de las tres.
   El texto son diez minutos; la decisión es suya.
 
-- **Paperwork no tiene banco de pruebas, y es el diferencial.** `[origen: entrenador 2026-10-16]` `[espera: nosotros]`
+- **~~Paperwork no tiene banco de pruebas, y es el diferencial.~~ — HECHA el 26-12, setenta y un días después.** `agentes/ia/evals/banco-paperwork.md` (126 líneas), y no es una copia del banco grande: **tiene una mitad que se ejecuta**. **Primera mitad, doce casos** que se juzgan leyendo `papeles.ts` —los tres que ya vivían en el banco grande se mudan aquí y allí quedan apuntados, más nueve nuevos: el canje del pronto pago contra alegar, la multa municipal **sin porcentaje escrito**, el requerimiento de Hacienda con días hábiles, la notificación electrónica que **vence por silencio**, el contrato sin plazo ni importe único, la carta del banco que no pide nada, el papel en otra lengua cooficial, el papel con dos importes, y el **papel falso**—. **Segunda mitad, siete casos ejecutados hoy** sobre `leerPapel()` y `fechaValida()`, que son funciones puras: **6 de 7**, con el orden de las etiquetas, la palabra `PASOS:` dentro del borrador, la fecha inventada y el texto vacío resueltos bien. **Y dos defectos encontrados a la primera**, los dos abiertos arriba como P1 con su parche de una línea: la **fecha en formato español se cae** y el papel pierde el plazo en silencio, y una **valla de markdown** acaba siendo el borrador. **Lo que el banco deja dicho que no cubre**: el caso del papel falso **no tiene regla en el prompt**, así que se puntúa 0 y lo que mide es el hueco, no a Kairo. `[origen: entrenador 2026-10-16 · hecha por el constructor]` `[espera: nadie]`
   Su prompt vive en `lib/ia/papeles.ts` y no se parece al maestro: pide un
   formato fijo con etiquetas. El banco actual no lo toca, así que el caso 3
   quedó sin evaluar. Necesita su propia tabla de casos. Le toca al entrenador

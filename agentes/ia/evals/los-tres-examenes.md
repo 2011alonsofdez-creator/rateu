@@ -14,6 +14,14 @@ sistemas de evaluación de la IA y no se conocen"* (radar, 28-11, quince días).
 **Los tres dicen "cómo va la IA de Kairo" y ninguno sabe de los otros dos.** Lo
 que sigue es el puente, en los dos sentidos.
 
+> **Y desde el 26-12 son cuatro**, aunque el cuarto no cambia nada de este mapa:
+> [`banco-paperwork.md`](banco-paperwork.md), que mide lo que **ninguno de los
+> tres mira**, porque Paperwork no usa el prompt maestro sino el suyo
+> (`lib/ia/papeles.ts`, nueve etiquetas y formato fijo). Tiene además una mitad
+> que **sí se ejecuta**: `leerPapel()` y `fechaValida()` son funciones puras, sin
+> red y sin coste, y en su primera pasada sacaron **6 de 7 con un defecto**. Los
+> casos 3, 9 y 10 de este banco se mudaron allí.
+
 ---
 
 ## 1. Sus 14 preguntas diarias, pasadas por nuestro método
