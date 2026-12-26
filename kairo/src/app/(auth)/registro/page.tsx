@@ -7,7 +7,7 @@ import { CREDITOS_PLAN } from "@/lib/planes";
 import { apuntar } from "@/lib/rastro";
 import { clienteNavegador } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/config";
-import { textoDeRazon } from "@/lib/supabase/errores";
+import { razonDeAuth, textoDeRazon } from "@/lib/supabase/errores";
 import { trasRegistro } from "@/lib/supabase/registro";
 import { RevisaCorreo } from "@/components/RevisaCorreo";
 import { Aviso, BotonPrincipal, Campo } from "@/components/Campo";
@@ -123,15 +123,19 @@ function Formulario() {
       return;
     }
 
-    /* (25-12) Cuenta que ya existía (Supabase la devuelve sin
-       identidades y NO manda nada). Si estaba sin confirmar, el enlace no
-       llegaba nunca: se pide otro aquí mismo. Si ya estaba confirmada,
-       Supabase no manda nada y contesta igual, así que tampoco se revela.
-       Si el enlace es de hace menos de un minuto, Supabase frena y no
-       pasa nada: el primero ya va de camino. */
-    if (data?.user && (data.user.identities?.length ?? 1) === 0) {
+    /* (26-12) CORREO QUE YA TENÍA CUENTA: que llegue algo SIEMPRE.
+       Supabase lo devuelve sin identidades (o con "ya existe") y no manda
+       nada, así que quien se registraba con un correo ya dado de alta
+       (con contraseña, con Google o sin confirmar) se quedaba esperando un
+       correo que no llegaba nunca. Ahora se le manda el enlace de
+       "entrar / cambiar la contraseña": abrirlo también confirma el
+       correo si estaba sin confirmar. La pantalla es la misma que con una
+       cuenta nueva, así que sigue sin revelarse quién está registrado. Si
+       se pidió hace menos de un minuto, Supabase frena y no pasa nada. */
+    const yaExistia = (data?.user && (data.user.identities?.length ?? 1) === 0) || (err && razonDeAuth(err) === "ya_existe");
+    if (yaExistia) {
       await supabase.auth
-        .resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/auth/callback` } })
+        .resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth/callback?volver=/nueva-clave` })
         .catch(() => {});
     }
 

@@ -206,7 +206,7 @@ await caso("3b. Registrarse otra vez con una cuenta SIN confirmar (pasado el min
   await ctx.close();
 });
 
-await caso("3c. Registrarse otra vez con una cuenta YA confirmada: misma pantalla y ningún correo", async () => {
+await caso("3c. Registrarse otra vez con una cuenta YA confirmada: misma pantalla y le llega el enlace para entrar", async () => {
   const Q = correo("quique");
   await anon().auth.signUp({ email: Q, password: CLAVE, options: { data: { nombre: "Quique", fecha_nacimiento: "1990-01-01" } } });
   await esperarCorreos(Q, 1);
@@ -217,7 +217,7 @@ await caso("3c. Registrarse otra vez con una cuenta YA confirmada: misma pantall
   await pantallaRevisa(page).waitFor();
   igual((await pantallaRevisa(page).innerText()).replaceAll(Q, "<correo>"), textoNueva, "texto de la pantalla");
   await dormir(1500);
-  igual((await correosPara(Q)).length, 1, "correos");
+  igual((await correosPara(Q)).length, 2, "correos (alta + enlace para entrar)");
   igual(cuentas(Q), 1, "cuentas");
   await ctx.close();
 });
