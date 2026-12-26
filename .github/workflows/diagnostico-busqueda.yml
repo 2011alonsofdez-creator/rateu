@@ -1,0 +1,30 @@
+name: Diagnóstico de la búsqueda del chat
+
+# Hace UNA búsqueda por el mismo camino que el chat de verdad y enseña,
+# paso a paso, qué buscador se probó y por qué falló. Usa KAIRO_URL y
+# KAIRO_CRON_SECRET. Puede gastar una búsqueda de pago (céntimos).
+
+on:
+  workflow_dispatch:
+    inputs:
+      pregunta:
+        description: "Qué buscar"
+        default: "películas de navidad para ver en familia"
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Buscar como el chat
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+          PREGUNTA: ${{ inputs.pregunta }}
+        run: |
+          URL="$(echo "$KAIRO_URL" | tr -d '[:space:]' | sed 's#/*$##')"
+          jq -n --arg p "$PREGUNTA" '{pregunta:$p}' > cuerpo.json
+          curl -sS -m 90 -X POST "$URL/api/control/buscar" \
+            -H "Authorization: Bearer $(echo "$KAIRO_CRON_SECRET" | tr -d '[:space:]')" \
+            -H "Content-Type: application/json" \
+            --data @cuerpo.json | python3 -m json.tool
