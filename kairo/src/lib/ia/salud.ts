@@ -1,6 +1,6 @@
 import { EXTRA_URL, esOpenRouter } from "./proveedores";
 import { hablarEnFlujo } from "./voz-gemini";
-import { decidirConDecider, hablarConFish } from "./openrouter-extra";
+import { decidirConDecider, deciderNoExiste, hablarConFish, MODELO_DECIDIR } from "./openrouter-extra";
 
 /* LA SALUD DE KAIRO, CADA DÍA (23-12). Lo mira el control diario y, si
  * algo va mal, sale en rojo y llega un correo de GitHub:
@@ -80,6 +80,8 @@ export async function probarDecider(): Promise<{ ok: boolean; texto: string }> {
     decidirConDecider("que es kick", "", 5000),
     decidirConDecider("por que el cielo es azul", "", 5000),
   ]);
+  if (deciderNoExiste())
+    return { ok: false, texto: `${MODELO_DECIDIR} ya no existe en OpenRouter (Kairo decide con las reglas y Gemini; se cambia con KAIRO_MODELO_DECIDIR)` };
   if (kick === null || cielo === null) return { ok: false, texto: "no contesta (Kairo busca en la duda, como antes)" };
   const bien = kick === true && cielo === false;
   return { ok: bien, texto: `"que es kick" → ${kick ? "busca" : "no busca"}; "por qué el cielo es azul" → ${cielo ? "busca" : "no busca"}` };

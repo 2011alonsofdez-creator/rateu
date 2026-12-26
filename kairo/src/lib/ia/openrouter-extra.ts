@@ -11,7 +11,16 @@ import { EXTRA_URL, esOpenRouter } from "./proveedores";
  * Los dos van por la misma conexión de OpenRouter que los modelos de
  * repuesto (KAIRO_EXTRA_URL y KAIRO_EXTRA_KEY), y solo los ":free". */
 
-export const MODELO_DECIDIR = "perplexity/pplx-decider-flash-v1.3:free";
+/* (26-12) El Decider gratis desapareció del catálogo de OpenRouter el
+   25-12 (hoy hay 18 modelos gratis y no está). Si sale otro, se pone en
+   Vercel con KAIRO_MODELO_DECIDIR sin tocar código. Mientras no exista,
+   cada pregunta dudosa le hacía una llamada que fallaba: ahora, al primer
+   "no existe" (404), deja de llamarlo hasta que se reinicie el servidor,
+   y Kairo decide como antes (reglas y, si hay cuota, Gemini). */
+export const MODELO_DECIDIR = (process.env.KAIRO_MODELO_DECIDIR ?? "").trim() || "perplexity/pplx-decider-flash-v1.3:free";
+let deciderRetirado = false;
+/** ¿OpenRouter ha dicho que el Decider ya no existe? */
+export const deciderNoExiste = (): boolean => deciderRetirado;
 export const MODELO_VOZ = "fish-audio/s3-pro:free";
 
 function conexion(): { base: string; clave: string } | null {
@@ -29,7 +38,7 @@ const PREGUNTA_BUSCAR =
 /** ¿Buscar? true/false, o null si no ha contestado a tiempo. */
 export async function decidirConDecider(pregunta: string, contexto = "", plazo = 1500): Promise<boolean | null> {
   const c = conexion();
-  if (!c) return null;
+  if (!c || deciderRetirado) return null;
   try {
     const r = await fetch(`${c.base}/decisions`, {
       method: "POST",
@@ -41,7 +50,12 @@ export async function decidirConDecider(pregunta: string, contexto = "", plazo =
       }),
       signal: AbortSignal.timeout(plazo),
     });
-    if (!r.ok) return null;
+    if (!r.ok) {
+      // "No existe": 404, o 400 diciendo que el modelo no vale.
+      const cuerpo = r.status === 400 ? await r.text().catch(() => "") : "";
+      if (r.status === 404 || /not a valid model|model.*(not found|does not exist)|no endpoints/i.test(cuerpo)) deciderRetirado = true;
+      return null;
+    }
     const j = (await r.json()) as { answers?: { buscar?: { noul?: number } } };
     const p = j.answers?.buscar?.noul;
     return typeof p === "number" ? p >= 0.5 : null;
