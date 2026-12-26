@@ -1,0 +1,13 @@
+<!-- Plantilla "Reset Password" de Supabase (asunto: "Entra en Kairo").
+     Llega cuando alguien se registra con un correo que ya tiene cuenta, o
+     pide recuperar la contraseña. El botón deja dentro, en el chat. -->
+<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1a1a1a">
+  <h2 style="margin:0 0 12px">Entra en Kairo</h2>
+  <p>Alguien (seguramente tú) ha intentado crear una cuenta o recuperar el acceso con este correo, y ya tienes cuenta en Kairo.</p>
+  <p>Pulsa el botón para entrar y elegir una contraseña nueva:</p>
+  <p style="margin:24px 0">
+    <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&volver=/nueva-clave"
+       style="background:#ff5a1f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Entrar en Kairo</a>
+  </p>
+  <p style="font-size:13px;color:#666">El enlace vale una sola vez y caduca en 1 hora. Si no has sido tú, ignora este correo: tu cuenta sigue igual.</p>
+</div>

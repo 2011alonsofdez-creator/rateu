@@ -141,6 +141,13 @@ export default function AjustesPage() {
               </div>
             </div>
             {!perfil.demo && (
+              <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/nueva-clave"
+                className="rounded-xl border border-line-hi px-4 py-2 text-[13.5px] font-medium transition hover:bg-panel-hi"
+              >
+                {t("auth.changePassword")}
+              </a>
               <form
                 action={cerrarSesion}
                 /* Lo que esta cuenta dejó guardado en el navegador (borrador,
@@ -155,6 +162,7 @@ export default function AjustesPage() {
                   {t("auth.logout")}
                 </button>
               </form>
+              </div>
             )}
           </div>
         </Card>

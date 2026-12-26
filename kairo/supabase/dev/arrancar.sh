@@ -69,6 +69,8 @@ docker run -d --name kairo-auth --network host \
   -e GOTRUE_MAILER_OTP_EXP=3600 \
   -e GOTRUE_MAILER_URLPATHS_CONFIRMATION=/auth/v1/verify \
   -e GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://127.0.0.1:54321/plantillas/confirmar-registro.html \
+  -e GOTRUE_MAILER_TEMPLATES_RECOVERY=http://127.0.0.1:54321/plantillas/entrar-kairo.html \
+  -e GOTRUE_MAILER_SUBJECTS_RECOVERY="Entra en Kairo" \
   -e "GOTRUE_MAILER_SUBJECTS_CONFIRMATION=Te damos la bienvenida a Kairo · confirma tu correo" \
   supabase/gotrue:v2.180.0 >/dev/null
 # GoTrue crea su esquema (auth.users...) al arrancar; las migraciones de Kairo van después.

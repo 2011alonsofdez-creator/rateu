@@ -220,6 +220,12 @@ await caso("3c. Registrarse otra vez con una cuenta YA confirmada: misma pantall
   igual((await correosPara(Q)).length, 2, "correos (alta + enlace para entrar)");
   igual(cuentas(Q), 1, "cuentas");
   await ctx.close();
+  // El botón del correo, abierto en OTRO navegador, deja dentro y en el chat.
+  const otro = await pestana();
+  await otro.page.goto(await ultimoEnlace(Q, 2));
+  await otro.page.waitForURL(/\/chat/, { timeout: 15000 });
+  igual(new URL(otro.page.url()).pathname, "/chat", "a dónde lleva el botón");
+  await otro.ctx.close();
 });
 
 const D = correo("doble");

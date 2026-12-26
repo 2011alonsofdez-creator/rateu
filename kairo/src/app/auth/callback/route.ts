@@ -31,9 +31,12 @@ export async function GET(request: Request) {
   const protocolo = request.headers.get("x-forwarded-proto") ?? "https";
   const base = reenviado ? `${protocolo}://${reenviado}` : origin;
 
-  /* Recuperar contraseña acaba siempre en la pantalla de la contraseña
-     nueva, aunque el enlace no traiga a dónde volver. */
-  const pedido = volver ?? (tipo === "recovery" ? "/nueva-clave" : "/chat");
+  /* (26-12) Cualquier botón de un correo de Kairo (confirmar, entrar,
+     recuperar) deja DENTRO y en el chat, desde el móvil, otro navegador o
+     donde sea: el enlace ya abre la sesión. Antes "recuperar" llevaba a la
+     pantalla de contraseña nueva; ahora eso está en Ajustes → "Cambiar
+     contraseña", para quien la quiera. */
+  const pedido = !volver || volver === "/nueva-clave" ? "/chat" : volver;
 
   // Solo admitimos rutas internas: si no, un enlace manipulado podría
   // rebotar al usuario a otro sitio justo después de iniciar sesión.

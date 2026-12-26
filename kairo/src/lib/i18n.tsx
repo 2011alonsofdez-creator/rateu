@@ -723,6 +723,7 @@ const dict = {
     "auth.cancel": "Cancelar",
     "auth.goLoginShort": "Ya lo he confirmado: entrar",
     "auth.errAccount": "No hemos podido preparar tu cuenta. No hace falta registrarse otra vez: vuelve a probar en un momento.",
+    "auth.changePassword": "Cambiar contraseña",
     "auth.retry": "Volver a probar",
     "auth.errOffline":
       "No se ha podido conectar con el servidor. Comprueba tu conexión; si sigue igual, la dirección del servidor está mal configurada.",
@@ -1433,6 +1434,7 @@ const dict = {
     "auth.cancel": "Cancel",
     "auth.goLoginShort": "I've confirmed it: sign in",
     "auth.errAccount": "We couldn't get your account ready. No need to sign up again: try again in a moment.",
+    "auth.changePassword": "Change password",
     "auth.retry": "Try again",
     "auth.errOffline":
       "Could not reach the server. Check your connection; if it keeps failing, the server address is misconfigured.",
