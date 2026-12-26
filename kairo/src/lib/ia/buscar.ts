@@ -277,7 +277,7 @@ async function buscarHechosAhora(
           )
       : Promise.resolve([]),
     // Buscadores web (DuckDuckGo sin clave; Tavily/Brave si hay) + leer las mejores páginas.
-    hayBuscadorLibre() ? buscarYLeer(consulta, clave, 9000).catch(() => []) : Promise.resolve([]),
+    hayBuscadorLibre() ? buscarYLeer(consulta, clave, 9000, [], true).catch(() => []) : Promise.resolve([]),
     /* Si es sobre una persona (o un creador), su canal de YouTube: nombre,
        suscriptores y de qué va, que es lo que más se pregunta. */
     sobreAlguien
@@ -310,6 +310,15 @@ async function buscarHechosAhora(
   /* Sin buscador con clave, al menos se LEEN las 2 primeras páginas que
      ha encontrado el buscador principal (3 s como mucho): un fragmento
      dice que hay algo; el párrafo dice qué. */
+  /* (26-12) Gemini (y los de repuesto) no han podido buscar, o solo han
+     sacado titulares: AHORA sí se gastan los buscadores con cupo
+     (Tavily, Brave), solo en este caso. */
+  const flojo = !principal?.busco || /noticias|wikipedia/i.test(principal.modelo ?? "");
+  if (flojo && hayBuscadorLibre()) {
+    const conCupo = await buscarYLeer(consulta, clave, 8000).catch(() => []);
+    const ya = new Set(todasWeb.map((w) => w.url));
+    todasWeb.push(...conCupo.filter((w) => !ya.has(w.url)));
+  }
   const webs = todasWeb.length
     ? todasWeb
     : principal?.busco && principal.fuentes.length

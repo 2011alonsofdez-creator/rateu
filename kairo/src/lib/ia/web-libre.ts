@@ -457,12 +457,19 @@ export async function buscarYLeer(
   clave: string[],
   plazo: number,
   extrasALeer: string[] = [],
+  /** (26-12) Sin los buscadores con cupo (Tavily, Brave): para la vuelta
+   *  que va EN PARALELO con Gemini. Si Gemini busca, no hacen falta; si
+   *  no, se les llama después. Antes iban siempre, y las 1.000 búsquedas
+   *  gratis al mes de Tavily se acababan en pocos días sin servir de
+   *  nada justo la noche en que Gemini se quedaba sin cuota. */
+  soloSinCupo = false,
 ): Promise<Resultado[]> {
   const inicio = Date.now();
+  const conCupo = !soloSinCupo;
   const [o, a, b, c] = await Promise.all([
-    DE_TRAMITES.test(consulta) ? tavily(consulta, plazo - 1500, true) : Promise.resolve([]),
-    tavily(consulta, plazo - 1500),
-    brave(consulta, plazo - 1500),
+    conCupo && DE_TRAMITES.test(consulta) ? tavily(consulta, plazo - 1500, true) : Promise.resolve([]),
+    conCupo ? tavily(consulta, plazo - 1500) : Promise.resolve([]),
+    conCupo ? brave(consulta, plazo - 1500) : Promise.resolve([]),
     duckduckgo(consulta, Math.min(6000, plazo - 1500)),
   ]);
 
