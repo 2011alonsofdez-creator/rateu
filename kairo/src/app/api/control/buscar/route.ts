@@ -53,7 +53,26 @@ export async function POST(req: Request) {
   } catch (e) {
     ddg = String(e).slice(0, 80);
   }
+  /* Buscadores gratis sin clave: ¿cuáles deja entrar Vercel? (26-12) */
+  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+  const q = encodeURIComponent(pregunta);
+  const probar = async (url: string, patron: RegExp) => {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { "user-agent": UA, "accept-language": "es-ES,es;q=0.9" }, cache: "no-store" });
+      const t = await r.text();
+      return { estado: r.status, resultados: (t.match(patron) ?? []).length };
+    } catch (e) {
+      return { estado: String(e).slice(0, 60), resultados: 0 };
+    }
+  };
+  const [bingRss, ddgLite, mojeek, startpage] = await Promise.all([
+    probar(`https://www.bing.com/search?format=rss&setlang=es&cc=ES&q=${q}`, /<item>/g),
+    probar(`https://lite.duckduckgo.com/lite/?q=${q}&kl=es-es`, /class=['"]result-link['"]/g),
+    probar(`https://www.mojeek.com/search?q=${q}&lb=es`, /class="ob"/g),
+    probar(`https://www.startpage.com/do/search?q=${q}&language=espanol`, /class="[^"]*result-link/g),
+  ]);
   const motores = {
+    gratis: { bingRss, ddgLite, mojeek, startpage },
     pagado: {
       apagadoAMano: buscadorPagadoApagado(),
       hayClaveOpenRouter: Boolean(claveExtra()),
