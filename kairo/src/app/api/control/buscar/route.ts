@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { buscarHechos, type Diario } from "@/lib/ia/buscar";
 import { buscadorPagadoApagado, modeloDeBusqueda } from "@/lib/ia/buscar-web";
 import { claveExtra, EXTRA_URL, esOpenRouter } from "@/lib/ia/proveedores";
@@ -28,7 +28,19 @@ export async function POST(req: Request) {
   const recibida = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!igual(recibida, secreto)) return Response.json({ error: "no_autorizado" }, { status: 401 });
 
-  const cuerpo = (await req.json().catch(() => null)) as { pregunta?: string } | null;
+  const cuerpo = (await req.json().catch(() => null)) as { pregunta?: string; huellaGemini?: string } | null;
+  /* (26-12) ¿La clave de Gemini del generador de ejemplos (GitHub) es una
+     de las del chat? Si lo es, el generador se come la cuota del chat. Se
+     compara la huella (sha256), nunca la clave, y solo se devuelve cuántas
+     coinciden. */
+  if (cuerpo?.huellaGemini) {
+    const huella = (t: string) => createHash("sha256").update(t.trim()).digest("hex");
+    const delChat = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3, ...(process.env.GEMINI_API_KEYS ?? "").split(",")]
+      .map((k) => k?.trim())
+      .filter((k): k is string => Boolean(k));
+    const cual = delChat.findIndex((k) => huella(k) === cuerpo.huellaGemini);
+    return Response.json({ clavesDelChat: delChat.length, generadorUsaLaDelChat: cual >= 0, cual: cual >= 0 ? cual + 1 : null });
+  }
   const pregunta = (cuerpo?.pregunta ?? "").trim().slice(0, 300) || "películas de navidad para ver en familia";
   const diario: Diario = { modelos: [], intentos: [] };
   const t = Date.now();

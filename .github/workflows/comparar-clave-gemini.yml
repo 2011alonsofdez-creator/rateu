@@ -1,0 +1,27 @@
+name: ¿El generador gasta la cuota del chat?
+
+# Compara la clave de Gemini del generador de ejemplos (secreto de GitHub)
+# con las del chat (Vercel) por su huella sha256. No enseña ninguna clave
+# ni huella: solo dice si coincide y con cuál (1, 2 o 3).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Comparar
+        env:
+          KAIRO_URL: ${{ secrets.KAIRO_URL }}
+          KAIRO_CRON_SECRET: ${{ secrets.KAIRO_CRON_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          URL="$(echo "$KAIRO_URL" | tr -d '[:space:]' | sed 's#/*$##')"
+          H="$(printf '%s' "$(echo "$GEMINI_API_KEY" | tr -d '[:space:]')" | sha256sum | cut -d' ' -f1)"
+          jq -n --arg h "$H" '{huellaGemini:$h}' > cuerpo.json
+          curl -sS -m 60 -X POST "$URL/api/control/buscar" \
+            -H "Authorization: Bearer $(echo "$KAIRO_CRON_SECRET" | tr -d '[:space:]')" \
+            -H "Content-Type: application/json" \
+            --data @cuerpo.json | python3 -m json.tool
