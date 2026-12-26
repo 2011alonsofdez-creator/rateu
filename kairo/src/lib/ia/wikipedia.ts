@@ -206,32 +206,56 @@ export async function anexoDe(pregunta: string, plazo = 5000): Promise<Articulo[
     .replace(/\s+/g, " ")
     .trim();
   if (!terminos) return [];
-  const q = new URLSearchParams({
-    action: "query",
-    format: "json",
-    formatversion: "2",
-    generator: "search",
-    gsrsearch: `intitle:Anexo ${terminos}`,
-    gsrlimit: "1",
-    prop: "extracts|info",
-    inprop: "url",
-    explaintext: "1",
-    exchars: String(POR_ANEXO),
-  });
+  /* Los anexos están en su propio espacio de nombres (104), no en el de
+     los artículos: "intitle:Anexo" no encuentra ninguno. Y el buscador
+     de Wikipedia, ahí, ordena regular ("películas navidad" sacaba los
+     Muppets): se coge el primero cuyo TÍTULO tenga alguna palabra de la
+     pregunta. Si no hay ninguno así, nada: mejor nada que otra lista. */
+  const raiz = (t: string) => sinTildes(t.toLowerCase()).slice(0, 5);
+  const raices = terminos.split(" ").filter((w) => w.length >= 4).map(raiz);
+  if (!raices.length) return [];
+  const api = "https://es.wikipedia.org/w/api.php?";
+  const cabeceras = { "User-Agent": QUIEN_SOY, "Api-User-Agent": QUIEN_SOY };
+  const empezo = Date.now();
   try {
-    const r = await fetch(`https://es.wikipedia.org/w/api.php?${q}`, {
-      signal: AbortSignal.timeout(plazo),
-      headers: { "User-Agent": QUIEN_SOY, "Api-User-Agent": QUIEN_SOY },
+    const busca = new URLSearchParams({
+      action: "query", format: "json", formatversion: "2", list: "search",
+      srnamespace: "104", srlimit: "10", srprop: "", srsearch: terminos,
     });
+    const r = await fetch(api + busca, { signal: AbortSignal.timeout(plazo), headers: cabeceras });
     if (!r.ok) return [];
-    const paginas = ((await r.json()) as { query?: { pages?: { title?: string; fullurl?: string; extract?: string }[] } }).query?.pages ?? [];
-    return paginas
-      .filter((p) => p.title?.startsWith("Anexo:") && (p.extract ?? "").trim().length > 200)
-      .map((p) => ({
-        titulo: p.title as string,
-        url: p.fullurl ?? `https://es.wikipedia.org/wiki/${encodeURIComponent((p.title as string).replace(/ /g, "_"))}`,
-        extracto: (p.extract as string).replace(/\n{2,}/g, "\n").replace(/[ \t]+/g, " ").trim().slice(0, POR_ANEXO),
-      }));
+    const titulos = (((await r.json()) as { query?: { search?: { title?: string }[] } }).query?.search ?? [])
+      .map((x) => x.title ?? "")
+      .filter(Boolean);
+    /* "películas navidad": tiene que salir "navidad" en el título, no
+       basta con "películas" (si no, valdría la de los Muppets). Solo si
+       no hay más que la categoría ("mejores animes") vale con ella. */
+    const CATEGORIAS = new Set(["pelic", "serie", "libro", "novel", "video", "juego", "anime", "manga", "docum", "canci", "disco", "comic", "podca", "youtu", "grupo", "canta"]);
+    const tema = raices.filter((x) => !CATEGORIAS.has(x));
+    const exigidas = tema.length ? tema : raices;
+    const cat = raices.filter((x) => CATEGORIAS.has(x));
+    const palabrasDe = (t: string) => sinTildes(t.toLowerCase()).replace(/^anexo:/, "").split(/[^a-z0-9ñ]+/).map((w) => w.slice(0, 5));
+    const validos = titulos.filter((t) => exigidas.some((x) => palabrasDe(t).includes(x)));
+    // "libros de terror" quiere la lista de libros, no la de películas.
+    const elegido = validos.find((t) => !cat.length || !tema.length || cat.some((x) => palabrasDe(t).includes(x)));
+    if (!elegido) return [];
+    const lee = new URLSearchParams({
+      action: "query", format: "json", formatversion: "2", titles: elegido,
+      prop: "extracts|info", inprop: "url", explaintext: "1", exchars: String(POR_ANEXO),
+    });
+    const r2 = await fetch(api + lee, {
+      signal: AbortSignal.timeout(Math.max(1000, plazo - (Date.now() - empezo))),
+      headers: cabeceras,
+    });
+    if (!r2.ok) return [];
+    const p = (((await r2.json()) as { query?: { pages?: { title?: string; fullurl?: string; extract?: string }[] } }).query?.pages ?? [])[0];
+    const texto = (p?.extract ?? "").replace(/\n{2,}/g, "\n").replace(/[ \t]+/g, " ").trim();
+    if (!p?.title || texto.length < 200) return [];
+    return [{
+      titulo: p.title,
+      url: p.fullurl ?? `https://es.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+      extracto: texto.slice(0, POR_ANEXO),
+    }];
   } catch {
     return [];
   }
