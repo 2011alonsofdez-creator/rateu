@@ -183,6 +183,60 @@ export async function articulosDe(
   }
 }
 
+/* LISTAS DE WIKIPEDIA PARA RECOMENDAR (26-12).
+ *
+ * "pelis de navidad", "libros de miedo", "mejores animes": cuando Gemini
+ * se queda sin cuota, Wikipedia solo traía el primer párrafo de un
+ * artículo suelto. Pero tiene páginas enteras que SON la respuesta: los
+ * anexos ("Anexo:Películas de Navidad", "Anexo:Novelas de terror"...).
+ * Gratis, sin clave y sin cupo. Se trae el mejor anexo con su texto
+ * (no solo la entradilla, que en un anexo no dice nada). */
+export const ES_RECOMENDACION =
+  /(recomi[eé]nd|recomendaci|\bmejores\b|\blista de\b|\btop ?\d+|\b(pel[ií]culas|pelis|series|libros|novelas|juegos|videojuegos|animes?|mangas?|documentales|canciones|discos|c[oó]mics|podcasts|youtubers|grupos|cantantes)\b)/i;
+
+const POR_ANEXO = 3500;
+
+export async function anexoDe(pregunta: string, plazo = 5000): Promise<Articulo[]> {
+  const terminos = terminosDe(pregunta)
+    .replace(/\b(recomi[eé]nd\w*|recomendaci\w*|mejores|lista|top|dime|algun[ao]s?|buen[ao]s?|ver|leer|jugar)\b/gi, " ")
+    // Wikipedia no dice "pelis": se busca como está escrito allí.
+    .replace(/\bpelis\b/gi, "películas")
+    .replace(/\bpeli\b/gi, "película")
+    .replace(/\banimes\b/gi, "anime")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!terminos) return [];
+  const q = new URLSearchParams({
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    generator: "search",
+    gsrsearch: `intitle:Anexo ${terminos}`,
+    gsrlimit: "1",
+    prop: "extracts|info",
+    inprop: "url",
+    explaintext: "1",
+    exchars: String(POR_ANEXO),
+  });
+  try {
+    const r = await fetch(`https://es.wikipedia.org/w/api.php?${q}`, {
+      signal: AbortSignal.timeout(plazo),
+      headers: { "User-Agent": QUIEN_SOY, "Api-User-Agent": QUIEN_SOY },
+    });
+    if (!r.ok) return [];
+    const paginas = ((await r.json()) as { query?: { pages?: { title?: string; fullurl?: string; extract?: string }[] } }).query?.pages ?? [];
+    return paginas
+      .filter((p) => p.title?.startsWith("Anexo:") && (p.extract ?? "").trim().length > 200)
+      .map((p) => ({
+        titulo: p.title as string,
+        url: p.fullurl ?? `https://es.wikipedia.org/wiki/${encodeURIComponent((p.title as string).replace(/ /g, "_"))}`,
+        extracto: (p.extract as string).replace(/\n{2,}/g, "\n").replace(/[ \t]+/g, " ").trim().slice(0, POR_ANEXO),
+      }));
+  } catch {
+    return [];
+  }
+}
+
 /** Los artículos, escritos como los hechos que espera el prompt. */
 export function comoHechos(articulos: Articulo[]): string {
   if (!articulos.length) return "";

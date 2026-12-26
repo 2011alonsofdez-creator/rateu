@@ -8,7 +8,7 @@ import { cadenaDe } from "./config";
 import { clavesDeGemini, esDeCuota } from "./claves";
 import { limpiarFallo } from "./fallos";
 import { partir } from "./proveedores";
-import { articulosDe, comoFuentes, comoHechos, entidadDe, nombreDeEntidad } from "./wikipedia";
+import { anexoDe, articulosDe, comoFuentes, comoHechos, entidadDe, ES_RECOMENDACION, nombreDeEntidad } from "./wikipedia";
 import { fichaDe, type Ficha } from "./wikidata";
 import { comoFuentes as noticiasComoFuentes, comoHechos as noticiasComoHechos, consultaDe, noticiasDe } from "./noticias";
 import { hayBuscadorPagado, modeloDeBusqueda, preguntarConBuscador } from "./buscar-web";
@@ -135,6 +135,14 @@ const DE_EMPRESA =
  * que dice internet). Cuenta la pregunta y, si es de seguimiento, la
  * anterior, porque "¿y cuántos años tiene?" depende de quién se hable. */
 const GUARDADO_MS = 10 * 60_000;
+/* (26-12) Lo que no cambia en el día ("pelis de navidad", "quién es
+   Ibai", "de qué va el libro X") se guarda 6 horas: la misma pregunta de
+   otra persona ya no gasta cuota de Gemini. Lo que cambia (hoy, último,
+   resultado, precio, tiempo...) sigue con 10 minutos. */
+const GUARDADO_LARGO_MS = 6 * 60 * 60_000;
+const CAMBIA_RAPIDO =
+  /(\bhoy\b|ahora|ahorita|anoche|\bayer\b|ma[nñ]ana|esta (semana|tarde|noche)|[uú]ltim|reciente|en directo|en vivo|resultado|marcador|gan[oó]|partido|clasificaci|precio|cu[aá]nto (cuesta|vale)|cotiza|bolsa|tiempo (que hace|en)|temperatura|lluvia|huelga|noticia|qu[eé] (ha )?pas|estreno|sale|lanzamiento|horario|abierto|directo)/i;
+const guardadoPara = (pregunta: string) => (CAMBIA_RAPIDO.test(pregunta) ? GUARDADO_MS : GUARDADO_LARGO_MS);
 const recientes = new Map<string, { cuando: number; hallazgo: Hallazgo }>();
 
 /* (23-12, aislamiento entre cuentas) El resumen guardado lo escribe un
@@ -160,8 +168,8 @@ export async function buscarHechos(
   const pregunta = normalizarParaBuscar(preguntaCruda);
   const clave = claveDe(pregunta, contexto, modoEdad);
   const guardado = recientes.get(clave);
-  if (guardado && Date.now() - guardado.cuando < GUARDADO_MS) {
-    diario?.intentos.push({ modelo: "guardado", ms: 0, resultado: "la misma búsqueda de hace menos de 10 minutos" });
+  if (guardado && Date.now() - guardado.cuando < guardadoPara(pregunta)) {
+    diario?.intentos.push({ modelo: "guardado", ms: 0, resultado: "la misma búsqueda, hecha hace poco" });
     return guardado.hallazgo;
   }
   const hallazgo = await buscarHechosAhora(pregunta, contexto, modoEdad, diario);
@@ -291,9 +299,11 @@ async function buscarHechosAhora(
        sinopsis de Google Books y Open Library. Sin esto, con pocas
        fuentes el modelo se inventaba el autor y el argumento. */
     deLibro || porCorta ? librosDe(tituloLibro, palabrasClave(tituloLibro), 5000).catch(() => []) : Promise.resolve([]),
+    // (26-12) Para recomendaciones, la lista de Wikipedia (Anexo:…).
+    ES_RECOMENDACION.test(consulta) ? anexoDe(tema, 5000).catch(() => []) : Promise.resolve([]),
   ]);
   const principal = await buscarConModelos(consulta, contexto, modoEdad, diario);
-  const [todasNoticias, todosArticulos, webSola, canalesSolos, fichasLibro] = await libres;
+  const [todasNoticias, todosArticulos, webSola, canalesSolos, fichasLibro, anexos] = await libres;
   /* Si una pregunta corta resulta ser un libro (hay ficha cuyo título casa
      con TODO lo preguntado), los canales de YouTube sobran. */
   const sinTilde = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -341,9 +351,15 @@ async function buscarHechosAhora(
   /* Wikipedia es la de los homónimos: con "la casa de los gemelos" traía
      "Héroes Gemelos" (18-12). Si el tema tiene dos o más palabras clave,
      el artículo tiene que hablar de al menos dos. */
-  const articulos = todosArticulos.filter(
-    (a) => habla(`${a.titulo} ${a.extracto}`, clave) && (claveTema.length < 2 || cuantasHabla(`${a.titulo} ${a.extracto}`, claveTema) >= 2),
-  );
+  const articulos = [
+    ...anexos,
+    ...todosArticulos.filter(
+      (a) =>
+        !anexos.some((x) => x.titulo === a.titulo) &&
+        habla(`${a.titulo} ${a.extracto}`, clave) &&
+        (claveTema.length < 2 || cuantasHabla(`${a.titulo} ${a.extracto}`, claveTema) >= 2),
+    ),
+  ];
   if (diario) {
     diario.intentos.push({
       modelo: "noticias+wikipedia (en paralelo)",
@@ -942,7 +958,11 @@ async function deRepuesto(
   }
 
   const antes = Date.now();
-  const articulos = await articulosDe(pregunta, "es", queda);
+  const [anexosR, sueltos] = await Promise.all([
+    ES_RECOMENDACION.test(pregunta) ? anexoDe(pregunta, queda).catch(() => []) : Promise.resolve([]),
+    articulosDe(pregunta, "es", queda),
+  ]);
+  const articulos = [...anexosR, ...sueltos.filter((a) => !anexosR.some((x) => x.titulo === a.titulo))];
 
   /* Sin artículos se devuelve null, y no un hallazgo vacío. La
      diferencia la nota el usuario: un hallazgo vacío hace que Kairo diga
