@@ -410,5 +410,35 @@
   "pregunta": "dame un plan pa estudiar mates la semana antes del examen",
   "buscar": "el 80% del tiempo",
   "cambiar": "el 80 % del tiempo"
+ },
+ {
+  "pregunta": "hazme un esquema de los tipos de rocas pa naturales",
+  "buscar": "**piedra pómez** (piedra púa) y **obsidiana**",
+  "cambiar": "**piedra pómez** y **obsidiana**"
+ },
+ {
+  "pregunta": "resumeme la revolucion francesa en 6 puntos pa un examen",
+  "buscar": "para subirlos impuestos",
+  "cambiar": "para subir los impuestos"
+ },
+ {
+  "pregunta": "resumeme la revolucion francesa en 6 puntos pa un examen",
+  "buscar": "pagaba todos los impuestos mientras la nobleza y el clero no pagaban nada",
+  "cambiar": "cargaba con casi todos los impuestos, mientras la nobleza y el clero estaban exentos de la mayoría"
+ },
+ {
+  "pregunta": "como se calcula la media, la mediana y la moda con un ejemplo de notas",
+  "buscar": "51 / 7 = **7,28**",
+  "cambiar": "51 / 7 ≈ **7,29**"
+ },
+ {
+  "pregunta": "como se calcula la media, la mediana y la moda con un ejemplo de notas",
+  "buscar": "la nota promedio (7,28)",
+  "cambiar": "la nota promedio (7,29)"
+ },
+ {
+  "pregunta": "como los toros se enfadan con el color rojo, por que los toreros usan capa roja?",
+  "buscar": "- **Tradición**: mientras que el capote de brega inicial es rosa capote y amarillo, la muleta se estandarizó en rojo desde el siglo XVIII.",
+  "cambiar": "- **Tradición**: el capote de los primeros tercios es rosa y amarillo, y la muleta se ha quedado en rojo por costumbre."
  }
 ]
