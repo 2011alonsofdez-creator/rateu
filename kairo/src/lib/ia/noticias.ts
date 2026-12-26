@@ -87,6 +87,16 @@ export function leerRss(xml: string, max = 8): Noticia[] {
   return out.slice(0, max);
 }
 
+/* (26-12) "plazo para presentar la declaración de la renta" traía
+   Colombia, Cuba e Italia aunque se pida la edición de España: Google
+   mezcla. Kairo es para España, así que si hay al menos 3 titulares de
+   medios .es, se quedan solo esos; si hay menos, van primero. */
+export function deEspanaPrimero(noticias: Noticia[], max = 8): Noticia[] {
+  const es = noticias.filter((n) => /\.es$/i.test(n.dominio));
+  if (es.length >= 3) return es.slice(0, max);
+  return [...es, ...noticias.filter((n) => !es.includes(n))].slice(0, max);
+}
+
 /** Busca titulares de los últimos días. Nunca lanza: si falla, lista vacía. */
 /** `dias`: de cuántos días atrás. 3 para "qué pasa"; 30 para una persona. */
 export async function noticiasDe(pregunta: string, plazo: number, dias = 3): Promise<Noticia[]> {
@@ -103,7 +113,7 @@ export async function noticiasDe(pregunta: string, plazo: number, dias = 3): Pro
       cache: "no-store",
     });
     if (!r.ok) return [];
-    return leerRss(await r.text());
+    return deEspanaPrimero(leerRss(await r.text(), 25));
   } catch {
     return [];
   }
